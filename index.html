@@ -62,6 +62,11 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 #jar::before{left:-10px}#jar::after{right:-10px}
 #jar.nd{border-color:transparent;box-shadow:none;background:none}
 #jar.nd::before,#jar.nd::after{display:none}
+#jar .jbtn{position:absolute;top:6px;display:none;width:38px;min-height:38px;padding:0;border-radius:999px;background:rgba(61,75,37,.88);align-items:center;justify-content:center}
+#setBtn{right:6px}#camReset{right:50px}
+#jar.nd #setBtn,#jar.nd #camReset.on{display:flex}
+.card .setnote{font-size:13px;color:#8a2f1d;margin:0 0 4px}
+.card .setnote:empty{display:none}
 .urow{display:none;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--trav-dim)}
 .urow.on{display:flex}
 .urow input{flex:1;min-height:30px;accent-color:#9a6cf0}
@@ -193,7 +198,7 @@ button.primary{background:var(--yolk);color:#1c2410}
   </header>
 
   <div id="stage">
-    <div id="jar"><canvas id="game" aria-label="Cocchiodromo" data-ta="aria-label:jar"></canvas></div>
+    <div id="jar"><canvas id="game" aria-label="Cocchiodromo" data-ta="aria-label:jar"></canvas><button id="camReset" type="button" class="jbtn" aria-label="Ripristina vista" data-ta="aria-label:viewReset"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4.5v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 15a7.8 7.8 0 1 0 1.6-8.1L4 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="setBtn" type="button" class="jbtn" aria-label="Impostazioni" data-ta="aria-label:setT"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h11M19 7h2M3 17h4M12 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.5" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div>
     <div id="over" class="ovl" role="dialog" aria-modal="true" aria-labelledby="overTitle">
       <div class="card">
         <h2 id="overTitle">Cocchiodromo pieno</h2>
@@ -262,6 +267,22 @@ button.primary{background:var(--yolk);color:#1c2410}
     <h2 id="langTitle" data-t="language">Lingua</h2>
     <div class="langs" id="langList"></div>
     <div class="row"><button id="langClose" type="button" data-t="close">Chiudi</button></div>
+  </div>
+</div>
+
+<div id="setDlg" class="ovl full" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="card">
+    <h2 id="setTitle" data-t="setT">Impostazioni</h2>
+    <h3 data-t="tiltH">Accelerometro</h3>
+    <p data-t="tiltP">Nei cocchiodromi 3D, inclinando il telefono giri il cocchiodromo.</p>
+    <div class="seg" role="group" aria-labelledby="setTitle"><button id="tiltN" type="button" aria-pressed="true" data-t="no">No</button><button id="tiltY" type="button" aria-pressed="false" data-t="yes">Sì</button></div>
+    <p id="setNote" class="setnote" aria-live="polite"></p>
+    <h3 data-t="sensH">Sensibilità</h3>
+    <div class="seg" id="sensRow" role="group"><button type="button" aria-pressed="false" data-t="sens0">Bassa</button><button type="button" aria-pressed="true" data-t="sens1">Media</button><button type="button" aria-pressed="false" data-t="sens2">Alta</button></div>
+    <h3 data-t="viewH">Vista</h3>
+    <p data-t="viewP">Con due dita sul cocchiodromo lo giri.</p>
+    <div class="row" style="margin:12px 0 10px"><button id="viewReset" type="button" data-t="viewReset">Ripristina vista</button></div>
+    <div class="row"><button id="setClose" type="button" class="primary" data-t="close">Chiudi</button></div>
   </div>
 </div>
 
@@ -393,6 +414,7 @@ it:{
  ban1:"GRATTA 6 CASELLE",ban2:"TROVA 3 COCCHIE UGUALI E VINCI!",slBan:"3 COCCHIE UGUALI = +1 SCOSSA",
  hint1:"Trascina per mirare, rilascia per far cadere",hint2:function(){return"Si parte dai "+PLUR[0]+": due uguali si fondono in una più grossa";},hint3:"Arriva alla Cocchia d'oro per vincere",
  hint3d:"Destra e sinistra per spostarla, su e giù per la profondità",hint4d:"Il cursore qui sotto la sposta nella quarta dimensione",
+  setT:"Impostazioni",tiltH:"Accelerometro",tiltP:"Nei cocchiodromi 3D, inclinando il telefono giri il cocchiodromo.",no:"No",yes:"Sì",sensH:"Sensibilità",sens0:"Bassa",sens1:"Media",sens2:"Alta",viewH:"Vista",viewP:"Con due dita sul cocchiodromo lo giri. Col mouse: tasto destro o rotellina. Da tastiera: J e L lo girano, I e K lo inclinano.",viewReset:"Ripristina vista",tiltNo:"Da questo dispositivo non arriva l'inclinazione.",tiltDenied:"Permesso negato: senza, l'accelerometro non si può usare.",hintTurn:"Due dita per girare il cocchiodromo",
  asc:{
   role:["","Pedoni","Cavalli","Alfieri","Torri","Regina","Re"],pcs:["","pistacchi","uova","cozze","granchi","la tartaruga","la Cocchia d'oro"],
   lvn:["","Muove a caso","Distratto","Goloso","Furbetto","Attento","Esperto","Scaltro","Maestro","Gran maestro","Cocchia d'oro"],
@@ -459,6 +481,7 @@ en:{
  ban1:"SCRATCH 6 BOXES",ban2:"FIND 3 MATCHING COCCHIE AND WIN!",slBan:"3 MATCHING COCCHIE = +1 SHAKE",
  hint1:"Drag to aim, let go to drop",hint2:function(){return"First come "+PLUR[0]+": two alike merge into a bigger one";},hint3:"Reach the Golden Cocchia to win",
  hint3d:"Left and right to move it, up and down for depth",hint4d:"The slider below moves it in the fourth dimension",
+  setT:"Settings",tiltH:"Accelerometer",tiltP:"In the 3D cocchiodromes, tilting the phone turns the cocchiodrome.",no:"No",yes:"Yes",sensH:"Sensitivity",sens0:"Low",sens1:"Medium",sens2:"High",viewH:"View",viewP:"Two fingers on the cocchiodrome turn it. With a mouse: right button or wheel. On the keyboard: J and L turn it, I and K tilt it.",viewReset:"Reset view",tiltNo:"This device doesn't report its tilt.",tiltDenied:"Permission denied: the accelerometer can't be used without it.",hintTurn:"Two fingers to turn the cocchiodrome",
  asc:{
   role:["","Pawns","Knights","Bishops","Rooks","Queen","King"],pcs:["","pistachios","eggs","mussels","crabs","the turtle","the Golden Cocchia"],
   lvn:["","Random","Distracted","Greedy","Sly","Careful","Expert","Shrewd","Master","Grandmaster","Golden Cocchia"],
@@ -524,6 +547,7 @@ fr:{
  ban1:"GRATTE 6 CASES",ban2:"TROUVE 3 COCCHIE IDENTIQUES ET GAGNE !",slBan:"3 COCCHIE IDENTIQUES = +1 SECOUSSE",
  hint1:"Glisse pour viser, relâche pour lâcher",hint2:function(){return"Au début, il tombe des "+PLUR[0]+" : deux pareilles fusionnent en une plus grosse";},hint3:"Atteins la Cocchia d'or pour gagner",
  hint3d:"Gauche et droite pour la déplacer, haut et bas pour la profondeur",hint4d:"Le curseur ci-dessous la déplace dans la quatrième dimension",
+  setT:"Réglages",tiltH:"Accéléromètre",tiltP:"Dans les cocchiodromes 3D, incliner le téléphone fait tourner le cocchiodrome.",no:"Non",yes:"Oui",sensH:"Sensibilité",sens0:"Faible",sens1:"Moyenne",sens2:"Forte",viewH:"Vue",viewP:"Deux doigts sur le cocchiodrome le font tourner. À la souris : bouton droit ou molette. Au clavier : J et L le tournent, I et K l'inclinent.",viewReset:"Réinitialiser la vue",tiltNo:"Cet appareil ne transmet pas son inclinaison.",tiltDenied:"Autorisation refusée : sans elle, l'accéléromètre ne peut pas servir.",hintTurn:"Deux doigts pour tourner le cocchiodrome",
  asc:{
   role:["","Pions","Cavaliers","Fous","Tours","Dame","Roi"],pcs:["","pistaches","œufs","moules","crabes","la tortue","la Cocchia d'or"],
   lvn:["","Au hasard","Distrait","Gourmand","Malin","Attentif","Expert","Rusé","Maître","Grand maître","Cocchia d'or"],
@@ -590,6 +614,7 @@ de:{
  ban1:"RUBBLE 6 FELDER FREI",ban2:"FINDE 3 GLEICHE COCCHIE UND GEWINNE!",slBan:"3 GLEICHE COCCHIE = +1 RUCK",
  hint1:"Ziehen zum Zielen, loslassen zum Fallenlassen",hint2:function(){return"Zuerst fallen "+PLUR[0]+": zwei gleiche verschmelzen zu einer größeren";},hint3:"Erreiche die Goldene Cocchia, um zu gewinnen",
  hint3d:"Links und rechts zum Verschieben, hoch und runter für die Tiefe",hint4d:"Der Regler darunter verschiebt sie in der vierten Dimension",
+  setT:"Einstellungen",tiltH:"Beschleunigungssensor",tiltP:"In den 3D-Cocchiodromen drehst du das Cocchiodrom, indem du das Handy neigst.",no:"Nein",yes:"Ja",sensH:"Empfindlichkeit",sens0:"Niedrig",sens1:"Mittel",sens2:"Hoch",viewH:"Ansicht",viewP:"Mit zwei Fingern auf dem Cocchiodrom drehst du es. Mit der Maus: rechte Taste oder Mausrad. Tastatur: J und L drehen es, I und K neigen es.",viewReset:"Ansicht zurücksetzen",tiltNo:"Dieses Gerät meldet keine Neigung.",tiltDenied:"Zugriff verweigert: Ohne ihn geht der Beschleunigungssensor nicht.",hintTurn:"Zwei Finger, um das Cocchiodrom zu drehen",
  asc:{
   role:["","Bauern","Springer","Läufer","Türme","Dame","König"],pcs:["","Pistazien","Eier","Miesmuscheln","Krabben","die Schildkröte","die Goldene Cocchia"],
   lvn:["","Zufall","Zerstreut","Gierig","Schlitzohr","Aufmerksam","Experte","Gerissen","Meister","Großmeister","Goldene Cocchia"],
@@ -658,6 +683,7 @@ es:{
  ban1:"RASCA 6 CASILLAS",ban2:"¡ENCUENTRA 3 COCCHIE IGUALES Y GANA!",slBan:"3 COCCHIE IGUALES = +1 SACUDIDA",
  hint1:"Arrastra para apuntar, suelta para dejar caer",hint2:function(){return"Al principio caen "+PLUR[0]+": dos iguales se funden en una más grande";},hint3:"Llega a la Cocchia de oro para ganar",
  hint3d:"Izquierda y derecha para moverla, arriba y abajo para la profundidad",hint4d:"El control de abajo la mueve en la cuarta dimensión",
+  setT:"Ajustes",tiltH:"Acelerómetro",tiltP:"En los cocchiódromos 3D, al inclinar el teléfono giras el cocchiódromo.",no:"No",yes:"Sí",sensH:"Sensibilidad",sens0:"Baja",sens1:"Media",sens2:"Alta",viewH:"Vista",viewP:"Con dos dedos sobre el cocchiódromo lo giras. Con ratón: botón derecho o rueda. Con teclado: J y L lo giran, I y K lo inclinan.",viewReset:"Restablecer vista",tiltNo:"Este dispositivo no informa de su inclinación.",tiltDenied:"Permiso denegado: sin él no se puede usar el acelerómetro.",hintTurn:"Dos dedos para girar el cocchiódromo",
  asc:{
   role:["","Peones","Caballos","Alfiles","Torres","Dama","Rey"],pcs:["","pistachos","huevos","mejillones","cangrejos","la tortuga","la Cocchia de oro"],
   lvn:["","Al azar","Distraído","Glotón","Pillo","Atento","Experto","Astuto","Maestro","Gran maestro","Cocchia de oro"],
@@ -724,6 +750,7 @@ ru:{
  ban1:"СОТРИ 6 КЛЕТОК",ban2:"НАЙДИ 3 ОДИНАКОВЫЕ КОККЬИ И ВЫИГРАЙ!",slBan:"3 ОДИНАКОВЫЕ КОККЬИ = +1 ТРЯСКА",
  hint1:"Тяни, чтобы прицелиться, отпусти, чтобы бросить",hint2:function(){return"Сначала падают "+PLUR[0]+": две одинаковые сливаются в одну побольше";},hint3:"Дойди до Золотой коккьи, чтобы победить",
  hint3d:"Влево-вправо — сдвинуть, вверх-вниз — глубина",hint4d:"Ползунок внизу двигает её в четвёртом измерении",
+  setT:"Настройки",tiltH:"Акселерометр",tiltP:"В 3D-коккиодромах наклон телефона поворачивает коккиодром.",no:"Нет",yes:"Да",sensH:"Чувствительность",sens0:"Низкая",sens1:"Средняя",sens2:"Высокая",viewH:"Вид",viewP:"Двумя пальцами по коккиодрому — повернуть его. Мышью: правая кнопка или колёсико. С клавиатуры: J и L поворачивают, I и K наклоняют.",viewReset:"Сбросить вид",tiltNo:"Это устройство не сообщает наклон.",tiltDenied:"Доступ запрещён: без него акселерометр не работает.",hintTurn:"Двумя пальцами — повернуть коккиодром",
  asc:{
   role:["","Пешки","Кони","Слоны","Ладьи","Ферзь","Король"],pcs:["","фисташки","яйца","мидии","крабы","черепаха","Золотая коккья"],
   lvn:["","Наугад","Рассеянный","Жадина","Хитрец","Внимательный","Знаток","Ловкач","Мастер","Гроссмейстер","Золотая коккья"],
@@ -969,6 +996,7 @@ function setLevel(n){
   level=Math.max(1,Math.min(LV.length,n|0));var L=LV[level-1];segs=[];playPoly=[];
   if(L.k){ND=L.du?4:3;GEO=geoOf(L);}
   else{ND=0;GEO=null;playPoly=[[0,-600]].concat(shapeOf(L),[[W,-600]]);addPoly(playPoly,false);}
+  camYaw=camPitch=tiltYaw=tiltPitch=0;tiltBase=null;camBtnOn=false;$("camReset").classList.remove("on");
   bgDirty=true;jar.classList.toggle("nd",ND>0);$("uRow").classList.toggle("on",ND===4);
 }
 /* quanto il cerchio b (raggio R) entra nel segmento s; la normale del contatto resta in hnx,hny */
@@ -996,19 +1024,38 @@ function rescue(){
    Niente rotazione: scivolano con pochissimo attrito, che per delle sfere somiglia al rotolare. */
 var ND=0,GEO=null,holdZ=0,holdU=0,dropsN=0,pX=0,pY=0,pS=1,pZ=0,MUN=.1,curB=null,hitF=false,csN=[],TB={x:0,y:0,z:0,u:0},TS={x:0,y:0};
 function geoOf(L){
-  var g={k:L.k,x0:L.x0||0,x1:L.x1==null?W:L.x1,dz:L.dz||0,du:L.du||0,R:L.R||0,rb:0,y0:0,fy:L.fy||H,sg:null,F:820,vx:W/2,vy:-270,ku:.85,kk:1,ox:0,oy:0};
+  var g={k:L.k,x0:L.x0||0,x1:L.x1==null?W:L.x1,dz:L.dz||0,du:L.du||0,R:L.R||0,rb:0,y0:0,fy:L.fy||H,sg:null,F:820,vx:W/2,vy:-270,ku:.85,kk:1,ox:0,oy:0,cx:0,cy:0,cz:0,ya:0,pi:0,yc:1,ys:0,pc:1,ps:0,k0:0,pts:null};
   if(g.k==="rev"){g.x0=W/2-g.R;g.x1=W/2+g.R;g.dz=2*g.R;g.rb=L.rb==null?g.R:L.rb;g.y0=L.y0==null?g.fy:L.y0;
     var keep=segs;segs=[];addPoly([[0,g.fy],[g.rb,g.fy],[g.R,g.y0],[g.R,-600]],false);g.sg=segs;segs=keep;}
   /* inquadratura: tutto il cocchiodromo dentro la tela */
-  var old=GEO,x,y,z,u,a=1e9,b=-1e9,c=1e9,d=-1e9,pts=[],i;GEO=g;
+  var x,y,z,u,pts=[],i;
   if(g.k==="rev")for(i=0;i<16;i++){x=Math.cos(TAU*i/16);z=Math.sin(TAU*i/16);pts.push([W/2+x*g.R,0,g.R+z*g.R,0],[W/2+x*g.R,g.y0,g.R+z*g.R,0],[W/2+x*g.rb,g.fy,g.R+z*g.rb,0]);}
   else for(x=0;x<2;x++)for(y=0;y<2;y++)for(z=0;z<2;z++)for(u=0;u<2;u++)pts.push([x?g.x1:g.x0,y?g.fy:0,z?g.dz:0,u?g.du:0]);
-  for(i=0;i<pts.length;i++){proj(pts[i][0],pts[i][1],pts[i][2],pts[i][3]);a=Math.min(a,pX);b=Math.max(b,pX);c=Math.min(c,pY);d=Math.max(d,pY);}
-  g.kk=Math.min((W-10)/(b-a),(H-8)/(d-c));g.ox=(W-g.kk*(a+b))/2;g.oy=H-4-g.kk*d;GEO=old;return g;
+  g.pts=pts;g.cx=(g.x0+g.x1)/2;g.cy=g.fy/2;g.cz=g.dz/2;fitCam(g);g.k0=g.kk;return g;
 }
+/* inquadratura: tutto il cocchiodromo dentro la tela. Girandolo si allontana se serve, ma non si avvicina mai piu' della vista di partenza (k0). */
+function fitCam(g){
+  var old=GEO,a=1e9,b=-1e9,c=1e9,d=-1e9,i,p,kk;GEO=g;g.kk=1;g.ox=0;g.oy=0;
+  for(i=0;i<g.pts.length;i++){p=g.pts[i];proj(p[0],p[1],p[2],p[3]);a=Math.min(a,pX);b=Math.max(b,pX);c=Math.min(c,pY);d=Math.max(d,pY);}
+  kk=Math.min((W-10)/(b-a),(H-8)/(d-c));if(g.k0)kk=Math.min(kk,g.k0);
+  g.kk=kk;g.ox=(W-kk*(a+b))/2;g.oy=H-4-kk*d;GEO=old;
+}
+/* la vista: ya gira attorno all'asse verticale (positivo: il davanti va a destra), pi inclina (positivo: la bocca viene verso di te, si vede piu' dall'alto) */
+function setCam(g,ya,pi){g.ya=ya;g.pi=pi;g.yc=Math.cos(ya);g.ys=Math.sin(ya);g.pc=Math.cos(pi);g.ps=Math.sin(pi);fitCam(g);}
+/* ruota un punto attorno al centro del cocchiodromo (v: e' una direzione, niente centro). camFix: i solidi di rotazione sono uguali da ogni lato, le pareti non girano */
+var rX=0,rY=0,rZ=0,camFix=false;
+function rot(x,y,z,v){
+  var g=GEO,t;if(!v){x-=g.cx;y-=g.cy;z-=g.cz;}
+  if(g.ya&&!camFix){t=x*g.yc-z*g.ys;z=x*g.ys+z*g.yc;x=t;}
+  if(g.pi){t=y*g.pc-z*g.ps;z=y*g.ps+z*g.pc;y=t;}
+  if(!v){x+=g.cx;y+=g.cy;z+=g.cz;}rX=x;rY=y;rZ=z;
+}
+/* la faccia con normale n (verso fuori) passante per p si vede da fuori? */
+function facing(nx,ny,nz,px,py,pz){var g=GEO;rot(px,py,pz,0);var ax=g.vx-rX,ay=g.vy-rY,az=-g.F-rZ;rot(nx,ny,nz,1);return rX*ax+rY*ay+rZ*az>0;}
 /* dal punto nello spazio al punto sulla tela (pX,pY), con la scala pS e la profondita' pZ. La quarta dimensione rimpicciolisce verso il centro: il cubo dentro il cubo. */
 function proj(x,y,z,u){
   var g=GEO,q=1;if(g.du){q=1/(1+g.ku*u/g.du);x=W/2+(x-W/2)*q;y=g.fy/2+(y-g.fy/2)*q;z=g.dz/2+(z-g.dz/2)*q;}
+  if(g.ya||g.pi){rot(x,y,z,0);x=rX;y=rY;z=rZ;}
   var s=g.F/(g.F+z);pX=g.ox+g.kk*(g.vx+(x-g.vx)*s);pY=g.oy+g.kk*(g.vy+(y-g.vy)*s);pS=g.kk*s*q;pZ=z;
 }
 /* le pareti: per ognuna che la sfera b (raggio R) tocca chiama f(normale, quanto entra) */
@@ -1105,7 +1152,7 @@ function restore(s){
   if(Array.isArray(s.tk))tickets=s.tk.filter(function(p){return p>0&&p<1;}).slice(0,12);tkCount=Math.max(0,Math.min(12,s.tkc|0));tkAt=.6;
   hint=false;return true;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({best:best,muted:muted,skin:skin,lv:level,unlocked:unlocked,done:done,game:over?null:serialize()}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({best:best,muted:muted,skin:skin,lv:level,unlocked:unlocked,done:done,tilt:tiltOn?1:0,sens:tiltK,game:over?null:serialize()}));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
 
 /* ---------- audio e vibrazione ---------- */
@@ -1255,26 +1302,82 @@ function clampHold(){if(ND){clampHoldN();return;}var r=RAD[cur];holdX=Math.max(r
 function setX(e){
   var rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width,fy=(e.clientY-rc.top)/rc.height;
   if(!ND){holdX=fx*W;clampHold();return;}
-  var g=GEO;holdZ=g.dz*(1-Math.max(0,Math.min(1,(fy-.25)/.65)));clampHold();
-  var q=g.du?1/(1+g.ku*holdU/g.du):1,s=g.F/(g.F+g.dz/2+(holdZ-g.dz/2)*q);
-  holdX=W/2+(((fx*W-g.ox)/g.kk-g.vx)/s+g.vx-W/2)/q;clampHold();
+  /* con la vista girata: su e giu' vanno avanti e indietro rispetto a chi guarda, destra e sinistra restano quelle dello schermo */
+  var g=GEO,t=Math.max(0,Math.min(1,(fy-.25)/.65)),ext=g.k==="rev"?g.R:(g.x1-g.x0)/2*Math.abs(g.ys)+g.dz/2*Math.abs(g.yc),zr=ext*(1-2*t);
+  var q=g.du?1/(1+g.ku*holdU/g.du):1,s=g.F/(g.F+g.cz+q*((HOLD_Y-g.cy)*g.ps+zr*g.pc));
+  var xr=(((fx*W-g.ox)/g.kk-g.vx)/s+g.vx-g.cx)/q;
+  holdX=g.cx+xr*g.yc+zr*g.ys;holdZ=g.cz-xr*g.ys+zr*g.yc;clampHold();
 }
+/* da tastiera: dr verso destra, df verso il fondo, rispetto alla vista */
+function nudge(dr,df){if(!ND){holdX+=dr;clampHold();return;}var g=GEO;holdX+=dr*g.yc+df*g.ys;holdZ+=-dr*g.ys+df*g.yc;clampHold();}
 function drop(){
   if(over||paused||!canDrop)return;audioOn();
   var b=mk(cur,holdX,HOLD_Y);b.vy=60;b.w=(Math.random()-.5)*2;if(ND){b.z=holdZ;b.u=holdU;dropsN++;}bodies.push(b);
   canDrop=false;dropAt=time;hint=false;blip(190,.07,"triangle",.14);buzz(6);save();
 }
-stage.addEventListener("pointerdown",function(e){if(over||paused||e.target.closest(".ovl"))return;audioOn();aiming=true;setX(e);try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
-stage.addEventListener("pointermove",function(e){if(over)return;if(aiming||e.pointerType==="mouse")setX(e);});
-stage.addEventListener("pointerup",function(e){if(!aiming)return;aiming=false;setX(e);drop();});
-stage.addEventListener("pointercancel",function(){aiming=false;});
+/* ---------- la vista dei livelli 3D: un dito mira, due dita (o il tasto destro) girano il cocchiodromo; se lo vuoi, anche l'accelerometro ---------- */
+var camYaw=0,camPitch=0,PMIN=-.25,PMAX=.6,camBtnOn=false,ptrs={},turning=false,tbx=0,tby=0,aimSave=null;
+var tiltOn=false,tiltK=1,TILT_K=[.6,1,1.6],tiltYaw=0,tiltPitch=0,tiltTY=0,tiltTP=0,tiltBase=null,tiltGot=false,tiltLive=false,tiltAsked=false;
+function camTurn(dx,dy){
+  var w=stage.clientWidth||400,h=stage.clientHeight||500;
+  camYaw+=dx/w*PI*.9;if(camYaw>PI)camYaw-=TAU;else if(camYaw<-PI)camYaw+=TAU;
+  camPitch=Math.max(PMIN,Math.min(PMAX,camPitch+dy/h*PI*.7));
+}
+function camReset(){camYaw=camPitch=0;tiltBase=null;}
+function camStep(dt){
+  if(!ND)return;
+  var f=Math.min(1,dt*8);tiltYaw+=((tiltOn?tiltTY:0)-tiltYaw)*f;tiltPitch+=((tiltOn?tiltTP:0)-tiltPitch)*f;
+  var ya=camYaw+tiltYaw,pi=Math.max(PMIN,Math.min(PMAX,camPitch+tiltPitch));
+  if(Math.abs(ya-GEO.ya)>1e-4||Math.abs(pi-GEO.pi)>1e-4)setCam(GEO,ya,pi);
+  var on=Math.abs(camYaw)>.02||Math.abs(camPitch)>.02;if(on!==camBtnOn){camBtnOn=on;$("camReset").classList.toggle("on",on);}
+}
+/* accelerometro: conta di quanto hai inclinato il telefono da quando l'hai acceso (o dall'ultimo ripristino) */
+function tiltMap(e){
+  var a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;a=((a%360)+360)%360;
+  if(a===90)return[e.beta,-e.gamma];if(a===270)return[-e.beta,e.gamma];if(a===180)return[-e.gamma,-e.beta];return[e.gamma,e.beta];
+}
+function wrapD(d){return((d%360)+540)%360-180;}
+function onTilt(e){
+  if(e.beta==null||e.gamma==null)return;tiltGot=true;var m=tiltMap(e);if(!tiltBase)tiltBase=m;var k=TILT_K[tiltK]*PI/180;
+  tiltTY=Math.max(-.9,Math.min(.9,wrapD(m[0]-tiltBase[0])*k));tiltTP=Math.max(-.6,Math.min(.6,-wrapD(m[1]-tiltBase[1])*k));
+}
+function tiltStart(){if(tiltLive)return;tiltLive=true;tiltBase=null;window.addEventListener("deviceorientation",onTilt);}
+function tiltStop(){tiltLive=false;window.removeEventListener("deviceorientation",onTilt);tiltTY=tiltTP=0;}
+function tiltHas(){return typeof DeviceOrientationEvent!=="undefined";}
+/* su iPhone il permesso si puo' chiedere solo dopo un tocco */
+function tiltNeedsAsk(){return tiltHas()&&typeof DeviceOrientationEvent.requestPermission==="function";}
+function tiltAsk(cb){try{DeviceOrientationEvent.requestPermission().then(function(r){cb(r==="granted");},function(){cb(false);});}catch(e){cb(false);}}
+function tiltWake(){if(tiltOn&&!tiltLive&&tiltNeedsAsk()&&!tiltAsked){tiltAsked=true;tiltAsk(function(ok){if(ok)tiltStart();});}}
+stage.addEventListener("pointerdown",function(e){
+  if(over||paused||e.target.closest(".ovl,button"))return;audioOn();tiltWake();
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();
+  if(ND&&(Object.keys(ptrs).length>1||e.button===1||e.button===2)){
+    if(!turning&&aiming&&aimSave){holdX=aimSave[0];holdZ=aimSave[1];} /* il primo dito non conta come mira */
+    turning=true;aiming=false;ptrMid();return;}
+  if(turning)return;
+  aimSave=[holdX,holdZ];aiming=true;setX(e);
+});
+function ptrMid(){var x=0,y=0,n=0,k;for(k in ptrs){x+=ptrs[k].x;y+=ptrs[k].y;n++;}if(n){tbx=x/n;tby=y/n;}}
+function ptrOff(e){delete ptrs[e.pointerId];if(turning){if(Object.keys(ptrs).length)ptrMid();else turning=false;return true;}return false;}
+stage.addEventListener("pointermove",function(e){
+  if(over)return;var p=ptrs[e.pointerId];
+  if(turning){if(!p)return;var ox=tbx,oy=tby;p.x=e.clientX;p.y=e.clientY;ptrMid();camTurn(tbx-ox,tby-oy);return;}
+  if(p){p.x=e.clientX;p.y=e.clientY;}
+  if(aiming||e.pointerType==="mouse")setX(e);
+});
+stage.addEventListener("pointerup",function(e){if(ptrOff(e))return;if(!aiming)return;aiming=false;setX(e);drop();});
+stage.addEventListener("pointercancel",function(e){ptrOff(e);aiming=false;});
+stage.addEventListener("wheel",function(e){if(!ND||over||paused)return;camTurn((e.deltaX+e.deltaY)*.5,0);e.preventDefault();},{passive:false});
+$("camReset").addEventListener("click",function(){camReset();blip(520,.08,"sine",.15);});
 stage.addEventListener("contextmenu",function(e){e.preventDefault();});
 window.addEventListener("keydown",function(e){
   if(over||aOpen)return;var k=e.key;
-  if(k==="ArrowLeft"||k==="a"){holdX-=14;clampHold();e.preventDefault();}
-  else if(k==="ArrowRight"||k==="d"){holdX+=14;clampHold();e.preventDefault();}
-  else if(ND&&(k==="ArrowUp"||k==="w")){holdZ+=14;clampHold();e.preventDefault();}
-  else if(ND&&(k==="ArrowDown"||k==="s")){holdZ-=14;clampHold();e.preventDefault();}
+  if(k==="ArrowLeft"||k==="a"){nudge(-14,0);e.preventDefault();}
+  else if(k==="ArrowRight"||k==="d"){nudge(14,0);e.preventDefault();}
+  else if(ND&&(k==="ArrowUp"||k==="w")){nudge(0,14);e.preventDefault();}
+  else if(ND&&(k==="ArrowDown"||k==="s")){nudge(0,-14);e.preventDefault();}
+  else if(ND&&(k==="j"||k==="l")){camTurn(k==="l"?24:-24,0);e.preventDefault();}
+  else if(ND&&(k==="i"||k==="k")){camTurn(0,k==="k"?24:-24);e.preventDefault();}
   else if(ND===4&&(k==="q"||k==="e")){holdU+=k==="e"?14:-14;clampHold();$("uAim").value=Math.round(holdU/GEO.du*100);e.preventDefault();}
   else if((k===" "||k==="ArrowDown")&&e.target.tagName!=="BUTTON"){drop();e.preventDefault();}
 });
@@ -1551,8 +1654,26 @@ function loopY(g,y,u){
   R=y>o.y0?o.rb+(o.R-o.rb)*(F-y)/(F-o.y0):o.R;
   for(i=0;i<=40;i++){a=TAU*i/40;P4(g,!i,W/2+Math.cos(a)*R,y,o.R+Math.sin(a)*R,0);}
 }
-function paintBox(g,front,lw){
+/* le facce della scatola: normale verso fuori, i quattro spigoli, colore dell'interno */
+function boxFaces(o){var a=o.x0,b=o.x1,F=o.fy,D=o.dz;return[
+  [0,1,0,[[a,F,0],[b,F,0],[b,F,D],[a,F,D]],"#27311a"],[0,0,1,[[a,0,D],[b,0,D],[b,F,D],[a,F,D]],"#192110"],[0,0,-1,[[a,0,0],[b,0,0],[b,F,0],[a,F,0]],"#192110"],
+  [-1,0,0,[[a,0,0],[a,0,D],[a,F,D],[a,F,0]],"#1e2713"],[1,0,0,[[b,0,0],[b,0,D],[b,F,D],[b,F,0]],"#1e2713"]];}
+/* la scatola vista da qualunque lato: dietro le pareti che si vedono da dentro, piene; davanti gli spigoli di quelle che si vedono da fuori */
+function paintCube(g,front,lw,edge){
+  var o=GEO,fs=boxFaces(o),i,j,f,v,p,n,x,z;
+  if(front){g.beginPath();
+    for(i=0;i<fs.length;i++){f=fs[i];v=f[3];if(!facing(f[0],f[1],f[2],v[0][0],v[0][1],v[0][2]))continue;
+      for(j=0;j<4;j++){p=v[j];n=v[(j+1)%4];if(!p[1]&&!n[1])continue;P4(g,1,p[0],p[1],p[2],0);P4(g,0,n[0],n[1],n[2],0);}}
+    g.stroke();return;}
+  for(i=0;i<fs.length;i++){f=fs[i];v=f[3];if(facing(f[0],f[1],f[2],v[0][0],v[0][1],v[0][2]))continue;
+    g.beginPath();for(j=0;j<4;j++)P4(g,!j,v[j][0],v[j][1],v[j][2],0);g.closePath();g.fillStyle=f[4];g.fill();}
+  g.beginPath();loopY(g,0,0);loopY(g,o.fy,0);for(x=0;x<2;x++)for(z=0;z<2;z++){P4(g,1,x?o.x1:o.x0,0,z?o.dz:0,0);P4(g,0,x?o.x1:o.x0,o.fy,z?o.dz:0,0);}
+  g.strokeStyle=edge;g.stroke();
+}
+function paintBox(g,front,lw){camFix=GEO.k==="rev";paintBox0(g,front,lw);camFix=false;}
+function paintBox0(g,front,lw){
   var o=GEO,F=o.fy,u,x,y,z,i,a,U,edge="rgba(234,223,198,"+(front?.8:.42)+")";g.lineJoin="round";g.lineCap="round";g.lineWidth=lw;g.strokeStyle=edge;
+  if(o.k==="box"&&!o.du){paintCube(g,front,lw,edge);return;}
   if(front){ /* i bordi davanti, sopra le cocchie */
     g.beginPath();
     if(o.k==="rev")for(i=0;i<=20;i++){a=PI+PI*i/20;P4(g,!i,W/2+Math.cos(a)*o.R,0,o.R+Math.sin(a)*o.R,0);}
@@ -1588,12 +1709,12 @@ function sceneN(){
   ctx.beginPath();loopY(ctx,LINE_Y,0);if(o.du)loopY(ctx,LINE_Y,o.du);ctx.stroke();ctx.restore();
   /* dove cadra': l'ombra sul punto d'arrivo e il filo che ci porta */
   if(!over&&canDrop){r=RAD[cur];proj(holdX,landN(holdX,holdZ,holdU,r)+r,holdZ,holdU);var gx=pX,gy=pY;
-    ctx.fillStyle="rgba(245,185,59,.22)";ctx.strokeStyle="rgba(245,185,59,.75)";ctx.lineWidth=1.5;ell(ctx,gx,gy,r*pS,r*pS*.34);ctx.fill();ctx.stroke();
+    ctx.fillStyle="rgba(245,185,59,.22)";ctx.strokeStyle="rgba(245,185,59,.75)";ctx.lineWidth=1.5;ell(ctx,gx,gy,r*pS,r*pS*Math.max(.12,Math.min(.95,Math.sin(.347+o.pi))));ctx.fill();ctx.stroke();
     proj(holdX,HOLD_Y,holdZ,holdU);ctx.save();ctx.setLineDash([3,8]);ctx.lineWidth=2;ctx.strokeStyle="rgba(245,185,59,.5)";ctx.beginPath();ctx.moveTo(pX,pY+r*pS+4);ctx.lineTo(gx,gy);ctx.stroke();ctx.restore();}
   for(i=0;i<bodies.length;i++){b=bodies[i];proj(b.x,b.y,b.z,b.u);b.sx=pX;b.sy=pY;b.ss=pS;b.sz=pZ;}
   var list=bodies.slice().sort(function(p,q){return q.sz-p.sz;});
   for(i=0;i<list.length;i++){b=list[i];r=b.r*b.ss;drawBody(b.t,b.sx,b.sy,r,b.a);
-    sh=.45*b.sz/o.dz;if(sh>.02){ctx.fillStyle="rgba(10,14,6,"+sh+")";ctx.beginPath();ctx.arc(b.sx,b.sy,r+.5,0,TAU);ctx.fill();}
+    sh=.45*Math.max(0,Math.min(1,b.sz/o.dz));if(sh>.02){ctx.fillStyle="rgba(10,14,6,"+sh+")";ctx.beginPath();ctx.arc(b.sx,b.sy,r+.5,0,TAU);ctx.fill();}
     if(o.du&&b.u>1){ctx.fillStyle="rgba(120,70,220,"+(.4*b.u/o.du)+")";ctx.beginPath();ctx.arc(b.sx,b.sy,r+.5,0,TAU);ctx.fill();}}
   if(!over&&canDrop){proj(holdX,HOLD_Y,holdZ,holdU);r=RAD[cur]*pS;drawBody(cur,pX,pY,r,0);
     ctx.font="700 14px Figtree,system-ui,sans-serif";ctx.fillStyle="rgba(234,223,198,.85)";ctx.textAlign=pX<W/2?"left":"right";ctx.fillText(NAMES[cur],pX<W/2?pX+r+8:pX-r-8,pY+5);}
@@ -1601,7 +1722,8 @@ function sceneN(){
   ctx.font="700 13px Figtree,system-ui,sans-serif";ctx.textAlign="left";ctx.fillStyle="rgba(234,223,198,.5)";ctx.fillText(S.levelN(level)+" · "+lvName(level),10,21);
   if(dropsN<3&&!over){ctx.textAlign="center";ctx.fillStyle="rgba(234,223,198,.8)";ctx.font="700 14px Figtree,system-ui,sans-serif";
     ctx.fillText(S.hint3d,W/2,H*.5,W-24);
-    if(ND===4)ctx.fillText(S.hint4d,W/2,H*.5+22,W-24);}
+    if(ND===4)ctx.fillText(S.hint4d,W/2,H*.5+22,W-24);
+    ctx.fillText(S.hintTurn,W/2,H*.5+(ND===4?44:22),W-24);}
 }
 function draw(dt){
   ctx.setTransform(K,0,0,K,0,0);ctx.clearRect(0,0,W,H);
@@ -1651,7 +1773,7 @@ function frame(ts){
     if(!canDrop&&!winAt&&time-dropAt>.5){cur=next;next=pick();canDrop=true;clampHold();paintNext();}
     if(tickets.length&&!winAt&&!over&&time>tkAt)openTicket();
     saveT+=dt;if(saveT>4){saveT=0;save();}}
-  fx(dt);draw(dt);requestAnimationFrame(frame);
+  camStep(dt);fx(dt);draw(dt);requestAnimationFrame(frame);
 }
 /* ---------- Ascoli: il motore ----------
    Scacchiera 0x88 (casa = traversa*16 + colonna, traversa 0 = la prima del bianco). Pezzi 1..6 = pedone, cavallo, alfiere, torre, regina, re;
@@ -2155,9 +2277,37 @@ function setLang(l){
   window.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("langDlg").classList.contains("on")){dlg(false);e.preventDefault();}});
 })();
 
+function tiltUI(){
+  $("tiltN").setAttribute("aria-pressed",tiltOn?"false":"true");$("tiltY").setAttribute("aria-pressed",tiltOn?"true":"false");
+  var b=$("sensRow").children;for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",i===tiltK?"true":"false");
+}
+function setNote(t){$("setNote").textContent=t||"";}
+/* acceso dalla finestra, quindi dopo un tocco: qui si puo' chiedere il permesso */
+function tiltSet(on){
+  setNote("");
+  if(!on){tiltOn=false;tiltStop();tiltUI();save();return;}
+  if(!tiltHas()){setNote(S.tiltNo);tiltUI();return;}
+  function go(){tiltOn=true;tiltStart();tiltBase=null;tiltGot=false;tiltUI();save();
+    setTimeout(function(){if(tiltOn&&!tiltGot){tiltOn=false;tiltStop();tiltUI();save();setNote(S.tiltNo);}},2500);}
+  if(tiltNeedsAsk())tiltAsk(function(ok){if(ok){tiltAsked=true;go();}else{setNote(S.tiltDenied);tiltUI();}});else go();
+}
+(function(){
+  function dlg(on){paused=on||$("legend").classList.contains("on")||$("levels").classList.contains("on");$("setDlg").classList.toggle("on",on);
+    if(on){setNote("");tiltUI();try{$("setClose").focus({preventScroll:true});}catch(e){}}else last=performance.now();}
+  $("setBtn").addEventListener("click",function(){audioOn();dlg(true);});
+  $("setClose").addEventListener("click",function(){dlg(false);});
+  $("tiltN").addEventListener("click",function(){tiltSet(false);});
+  $("tiltY").addEventListener("click",function(){tiltSet(true);});
+  $("sensRow").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;tiltK=[].indexOf.call(this.children,b);tiltBase=null;tiltUI();save();blip(520,.08,"sine",.15);});
+  $("viewReset").addEventListener("click",function(){camReset();blip(520,.08,"sine",.15);dlg(false);});
+  window.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("setDlg").classList.contains("on")){dlg(false);e.preventDefault();}});
+})();
+
 function start(hotData){
   var st=load();if(st){best=+st.best||0;muted=!!st.muted;useSkin(st.skin===1);unlocked=Math.max(1,Math.min(LV.length,st.unlocked|0));
-    if(Array.isArray(st.done))done=st.done.filter(function(n){return n>=1&&n<=LV.length&&n===(n|0);});}
+    if(Array.isArray(st.done))done=st.done.filter(function(n){return n>=1&&n<=LV.length&&n===(n|0);});
+    tiltOn=st.tilt===1&&tiltHas();tiltK=st.sens===0||st.sens===2?st.sens:1;}
+  if(tiltOn&&!tiltNeedsAsk())tiltStart();tiltUI();
   setLevel(st&&st.lv&&(openAll||st.lv<=unlocked)?st.lv:1);
   var g=(hotData&&hotData.v===SV)?hotData:(st&&st.game);
   if(hotData&&hotData.best>best)best=hotData.best;
