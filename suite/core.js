@@ -1,5 +1,6 @@
 /* Open Cocchia: il nucleo comune della suite delle cocchie.
-   Va caricato dopo suite/art.js, in ogni pagina: il viaggio (index.html) e ogni gioco.
+   Va caricato dopo suite/art.js, in ogni pagina: il viaggio (viaggio.html) e ogni gioco.
+   La pagina principale del sito (index.html) resta L'unione fa la cocchia, con il pulsante per il viaggio.
 
    ===================== CONTRATTO PER I GIOCHI =====================
    Ogni gioco e' una pagina a parte (biliardo.html, pingpong.html, ...) che:
@@ -69,46 +70,46 @@ var T={
    again:"Riprova",next:"Prossima tappa",journey:"Torna al viaggio",best:"Nuovo record",score:"Punti",
    streak:function(n){return"Serie di "+n+(n===1?" giorno":" giorni");},dailyDone:"Sfida del giorno completata",
    newGame:function(g){return"Nuovo gioco nel menu: "+g;},boostOn:"Potenziamento attivo",shiny:"Cocchia lucente!",
-   goalNeedWin:"vinci",back:"Viaggio"},
+   goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità"},
  en:{won:"Victory!",lost:"Game over",stage:"Stage",daily:"Daily challenge",free:"Free play",
    stars:"Stars",gusci:"shells",xp:"experience",rank:"Rank",rankUp:"New rank!",trophy:"Trophy",
    again:"Try again",next:"Next stage",journey:"Back to the journey",best:"New record",score:"Points",
    streak:function(n){return n+(n===1?"-day streak":"-day streak");},dailyDone:"Daily challenge complete",
    newGame:function(g){return"New game in the menu: "+g;},boostOn:"Power-up active",shiny:"Shiny cocchia!",
-   goalNeedWin:"win",back:"Journey"},
+   goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New"},
  fr:{won:"Victoire !",lost:"Partie terminée",stage:"Étape",daily:"Défi du jour",free:"Partie libre",
    stars:"Étoiles",gusci:"coquilles",xp:"expérience",rank:"Rang",rankUp:"Nouveau rang !",trophy:"Trophée",
    again:"Réessayer",next:"Étape suivante",journey:"Retour au voyage",best:"Nouveau record",score:"Points",
    streak:function(n){return"Série de "+n+(n===1?" jour":" jours");},dailyDone:"Défi du jour réussi",
    newGame:function(g){return"Nouveau jeu dans le menu : "+g;},boostOn:"Bonus actif",shiny:"Cocchia brillante !",
-   goalNeedWin:"gagne",back:"Voyage"},
+   goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau"},
  de:{won:"Sieg!",lost:"Spiel vorbei",stage:"Etappe",daily:"Tagesaufgabe",free:"Freies Spiel",
    stars:"Sterne",gusci:"Schalen",xp:"Erfahrung",rank:"Rang",rankUp:"Neuer Rang!",trophy:"Trophäe",
    again:"Nochmal",next:"Nächste Etappe",journey:"Zurück zur Reise",best:"Neuer Rekord",score:"Punkte",
    streak:function(n){return n+(n===1?" Tag in Folge":" Tage in Folge");},dailyDone:"Tagesaufgabe geschafft",
    newGame:function(g){return"Neues Spiel im Menü: "+g;},boostOn:"Power-up aktiv",shiny:"Glänzende Cocchia!",
-   goalNeedWin:"gewinne",back:"Reise"},
+   goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu"},
  es:{won:"¡Victoria!",lost:"Fin de la partida",stage:"Etapa",daily:"Reto del día",free:"Partida libre",
    stars:"Estrellas",gusci:"cáscaras",xp:"experiencia",rank:"Rango",rankUp:"¡Nuevo rango!",trophy:"Trofeo",
    again:"Reintentar",next:"Siguiente etapa",journey:"Volver al viaje",best:"Nuevo récord",score:"Puntos",
    streak:function(n){return"Racha de "+n+(n===1?" día":" días");},dailyDone:"Reto del día superado",
    newGame:function(g){return"Nuevo juego en el menú: "+g;},boostOn:"Potenciador activo",shiny:"¡Cocchia brillante!",
-   goalNeedWin:"gana",back:"Viaje"},
+   goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad"},
  ru:{won:"Победа!",lost:"Игра окончена",stage:"Этап",daily:"Задание дня",free:"Свободная игра",
    stars:"Звёзды",gusci:"скорлупок",xp:"опыта",rank:"Ранг",rankUp:"Новый ранг!",trophy:"Трофей",
    again:"Ещё раз",next:"Следующий этап",journey:"Назад к путешествию",best:"Новый рекорд",score:"Очки",
    streak:function(n){return"Серия: "+n+" дн.";},dailyDone:"Задание дня выполнено",
    newGame:function(g){return"Новая игра в меню: "+g;},boostOn:"Усиление включено",shiny:"Блестящая коккья!",
-   goalNeedWin:"победи",back:"Путешествие"}
+   goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка"}
 };
 function S(){return T[lang]||T.en;}
 
 /* ---------- i giochi ---------- */
 var GAMES={
- unione:{url:"unione.html",icon:14,name:{it:"L'unione fa la cocchia",en:"L'unione fa la cocchia",fr:"L'unione fa la cocchia",de:"L'unione fa la cocchia",es:"L'unione fa la cocchia",ru:"L'unione fa la cocchia"},
+ unione:{url:"index.html",icon:14,name:{it:"L'unione fa la cocchia",en:"L'unione fa la cocchia",fr:"L'unione fa la cocchia",de:"L'unione fa la cocchia",es:"L'unione fa la cocchia",ru:"L'unione fa la cocchia"},
    short:{it:"Cocchiodromo",en:"Cocchiodromo",fr:"Cocchiodromo",de:"Cocchiodromo",es:"Cocchiodromo",ru:"Коккьодром"},
    params:"lv: livello 1..20", stats:"tier: rango massimo raggiunto 1..15; score"},
- ascoli:{url:"unione.html?ascoli",icon:13,name:{it:"Ascoli",en:"Ascoli",fr:"Ascoli",de:"Ascoli",es:"Ascoli",ru:"Асколи"},
+ ascoli:{url:"index.html?ascoli",icon:13,name:{it:"Ascoli",en:"Ascoli",fr:"Ascoli",de:"Ascoli",es:"Ascoli",ru:"Асколи"},
    short:{it:"Scacchi",en:"Chess",fr:"Échecs",de:"Schach",es:"Ajedrez",ru:"Шахматы"},
    params:"lv: livello del computer 1..10", stats:"won; moves: mosse tue; lv"},
  biliardo:{url:"biliardo.html",icon:7,name:{it:"Biliardo delle cocchie",en:"Cocchia Billiards",fr:"Billard des cocchie",de:"Cocchia-Billard",es:"Billar de cocchie",ru:"Бильярд коккий"},
@@ -451,7 +452,7 @@ function showResult(res,out,opt){
 }
 function toast(msg,t,set){var d=el("div","ck-toast");if(t!=null){var c=document.createElement("canvas");c.width=c.height=28;A.paintInto(c,t,{set:set,shiny:true});d.appendChild(c);}
   d.appendChild(el("span",null,msg));document.body.appendChild(d);setTimeout(function(){d.classList.add("on");},20);setTimeout(function(){d.classList.remove("on");setTimeout(function(){d.remove();},400);},2600);}
-function backUrl(){var u="index.html";if(stage&&mode==="tappa")u+="#"+stage.id;else if(mode==="sfida")u+="#sfida";return u;}
+function backUrl(){var u="viaggio.html";if(stage&&mode==="tappa")u+="#"+stage.id;else if(mode==="sfida")u+="#sfida";return u;}
 /* il nastro in alto nei giochi: torna al viaggio e dice che cosa stai giocando */
 function banner(){
   if(document.querySelector(".ck-banner"))return;
@@ -504,7 +505,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addE
 
 /* il gioco di questa pagina: dal nome del file, o da data-game sul body */
 function pageGame(){var b=document.body&&document.body.getAttribute("data-game");if(b)return b;
-  var f=(location.pathname.split("/").pop()||"").replace(/\.html$/,"");if(f==="unione")return /[?&]ascoli/.test(q)?"ascoli":"unione";return GAMES[f]?f:null;}
+  var f=(location.pathname.split("/").pop()||"").replace(/\.html$/,"");if(f===""||f==="index")return /[?&]ascoli/.test(q)?"ascoli":"unione";return GAMES[f]?f:null;}
 
 var C=window.Cocchia={
   lang:lang,tr:tr,setLang:setLang,LANGS:LANGS,names:names,art:A,

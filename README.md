@@ -6,7 +6,7 @@ Gioca: https://g95g95.github.io/unione-fa-la-cocchia/
 
 ## Il viaggio
 
-La pagina principale (`index.html`) è il viaggio. Sei capitoli, ognuno un luogo di Ascoli, otto tappe per capitolo; l'ottava è contro un boss.
+L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto il punteggio c'è il pulsante giallo «Viaggio», con l'etichetta «Novità» finché non ci si entra la prima volta, e porta al viaggio (`viaggio.html`). Sei capitoli, ognuno un luogo di Ascoli, otto tappe per capitolo; l'ottava è contro un boss.
 
 | Capitolo | Luogo | Boss | Stelle per aprirlo |
 |---|---|---|---|
@@ -26,8 +26,8 @@ La pagina principale (`index.html`) è il viaggio. Sei capitoli, ognuno un luogo
 
 | Gioco | File | In breve |
 |---|---|---|
-| L'unione fa la cocchia | `unione.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 20 cocchiodromi (sotto) |
-| Ascoli | `unione.html?ascoli` | gli scacchi delle cocchie contro il computer, 10 livelli (sotto) |
+| L'unione fa la cocchia | `index.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 20 cocchiodromi (sotto) |
+| Ascoli | `index.html?ascoli` | gli scacchi delle cocchie contro il computer, 10 livelli (sotto) |
 | Biliardo delle cocchie | `biliardo.html` | l'uovo è la bilia battente; due cocchie uguali che si scontrano si uniscono, e imbucare le grosse vale molto di più |
 | Ping pong delle cocchie | `pingpong.html` | la pallina è una cocchia che sale di rango a ogni colpo dello scambio, e diventa più grossa e veloce |
 | Bocce delle cocchie | `bocce.html` | animate contro inanimate: le tue bocce hanno la faccina, quelle del computer sono d'acciaio, il pallino è un pistacchio |
@@ -60,7 +60,7 @@ Dalle impostazioni (la rotella in alto nel viaggio) si esportano i progressi in 
 
 ## L'unione fa la cocchia
 
-Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 20, ognuno con un cocchiodromo di forma diversa: sedici piatti, tre a tre dimensioni e l'ultimo a quattro. Dal marchio in alto a sinistra si torna al viaggio. Nelle tappe il livello è quello della tappa, e la partita libera salvata non si tocca.
+Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 20, ognuno con un cocchiodromo di forma diversa: sedici piatti, tre a tre dimensioni e l'ultimo a quattro. Il pulsante «Viaggio» sotto il punteggio porta alla suite. Nelle tappe il livello è quello della tappa, il titolo in alto riporta al viaggio, e la partita libera salvata non si tocca.
 
 ### Le cocchie
 
@@ -137,6 +137,7 @@ Ogni livello ha il suo cocchiodromo. Facendo la Cocchia d'oro vinci la cocchia d
 | 19 | Imbuto | 3D | Cocchia oro |
 | 20 | Tesseratto | 4D | Cocchia Dark Matter |
 
+- Nella finestra dei Livelli i 20 cocchiodromi sono divisi come nella filastrocca delle cocchie: 9 + 7 + 3 + 1. I primi 9 sono le cocchie degli uomini mortali («che la dura cocchia attende»), dal 10 al 16 quelle dei signori dei nani («nelle loro sale scocchiate»), i tre in 3D quelle dei re degli elfi («sotto il sole che ti scocchia»), e il tesseratto in 4D è la cocchia dell'Oscuro Signore Cocchion, «nella terra di Cocchior, dove l'ombra scocchia»: la Cocchia Dark Matter. I versi sono in tutte e sei le lingue, nell'oggetto `RING` di `index.html`.
 - Dal livello 1 al 16 la bocca resta uguale e ogni livello toglie l'1% di spazio sotto la linea.
 - Nei livelli 17, 18 e 19 il cocchiodromo ha anche la profondità e le cocchie sono sfere. Col dito (o col mouse) destra e sinistra spostano la cocchia, su e giù scelgono la profondità: in basso vicino, in alto lontano. Un'ombra gialla segna dove andrà a cadere. Da tastiera: frecce per spostarla, spazio per lasciarla.
 - Il livello 20 è un tesseratto, un ipercubo: oltre alla profondità c'è una quarta dimensione, che si sceglie col cursore sotto il cocchiodromo (o con i tasti Q ed E). Il cubo piccolo disegnato dentro quello grande è l'altro capo della quarta dimensione: le cocchie che stanno da quella parte si vedono più piccole e violacee. Due cocchie si fondono solo se si toccano in tutte e quattro le dimensioni.
@@ -187,11 +188,11 @@ La suite parla sei lingue: italiano, inglese, francese, tedesco, spagnolo e russ
 - Restano uguali in tutte le lingue i nomi propri del gioco: L'unione fa la cocchia, Open Cocchia, Ascoli, Slop-Machine. "Cocchia" resta com'è (in russo коккья); lo scacco di Ascoli resta "ascolo".
 - Sul biglietto e sulla Slop-Machine le scritte stampate nell'immagine si coprono con quelle tradotte, e la legenda in fondo al biglietto si ridisegna coi nomi giusti. Resta solo il titolo "Cocchie d'oro".
 - La lingua scelta vale per tutte le pagine della suite. Ogni gioco ha i suoi testi nel proprio file; quelli comuni (schermata finale, obiettivi, negozio, trofei) sono in `suite/core.js`.
-- I testi del gioco storico sono in `unione.html`, nell'oggetto `I18N`: per ogni lingua i testi fissi (legati agli elementi con `data-t` e `data-ta`) e le frasi che cambiano, scritte come funzioni perché articoli, generi e casi non si traducono parola per parola.
+- I testi del gioco storico sono in `index.html`, nell'oggetto `I18N`: per ogni lingua i testi fissi (legati agli elementi con `data-t` e `data-ta`) e le frasi che cambiano, scritte come funzioni perché articoli, generi e casi non si traducono parola per parola.
 
 ## L'app: Open Cocchia
 
-La suite si può installare sul telefono come app, con il nome Open Cocchia e la Cocchia d'oro grattata per metà come icona. Una volta installata si apre a tutto schermo sul viaggio e funziona anche senza rete: il service worker tiene una copia del viaggio, di tutti i giochi e del nucleo comune.
+La suite si può installare sul telefono come app, con il nome Open Cocchia e la Cocchia d'oro grattata per metà come icona. Una volta installata si apre a tutto schermo sul cocchiodromo, come prima, e funziona anche senza rete: il service worker tiene una copia del viaggio, di tutti i giochi e del nucleo comune.
 
 Dove l'app si può installare compare il pulsante "Installa Open Cocchia": nel cocchiodromo sopra i comandi (la × accanto lo nasconde per sempre su quel telefono) e nel viaggio tra le impostazioni.
 
@@ -211,7 +212,7 @@ https://g95g95.github.io/unione-fa-la-cocchia/
 
 Le visite si contano con [GoatCounter](https://www.goatcounter.com), senza cookie e senza dati personali. Oltre alle visite il cocchiodromo manda tre eventi: `partita-finita` (ogni partita arrivata alla fine, vinta o persa), `livello-N-vinto` e `risultato-copiato`; ogni gioco della suite manda `<gioco>-fine` a fine partita, con `-tappa` o `-sfida` in coda quando serve. Il conteggio non parte in anteprima, da file locale né da `localhost`; senza rete semplicemente non conta.
 
-Il codice del sito è `unionefalacocchia`, scritto in `suite/core.js` (e in `unione.html`) nella variabile `GC`: i numeri si vedono su https://unionefalacocchia.goatcounter.com dopo aver registrato il sito con quel codice.
+Il codice del sito è `unionefalacocchia`, scritto in `suite/core.js` (e in `index.html`) nella variabile `GC`: i numeri si vedono su https://unionefalacocchia.goatcounter.com dopo aver registrato il sito con quel codice.
 
 ## Contatti
 
@@ -221,8 +222,9 @@ Nella finestra "Cocchie" del cocchiodromo e nelle impostazioni del viaggio il li
 
 Nessuna installazione e nessun server (a parte il contatore di GoatCounter): solo pagine HTML, ognuna con il suo gioco dentro.
 
-- `index.html`: il viaggio (mappa, giochi, sfida del giorno, negozio, bacheca, impostazioni).
-- `unione.html`: L'unione fa la cocchia e Ascoli. Il computer di Ascoli pensa in un Web Worker, così la pagina non si blocca mentre cerca la mossa.
+- `index.html`: L'unione fa la cocchia e Ascoli, cioè la pagina che si apre all'indirizzo del sito.
+- `viaggio.html`: il viaggio (mappa, giochi, sfida del giorno, negozio, bacheca, impostazioni).
+- Il gioco storico funziona anche da solo: se `suite/` non si carica, gioca come prima senza viaggio. Il computer di Ascoli pensa in un Web Worker, così la pagina non si blocca mentre cerca la mossa.
 - `biliardo.html`, `pingpong.html`, `bocce.html`, `corsa.html`: i giochi nuovi.
 - `suite/core.js`: il nucleo comune. In cima c'è il contratto che ogni gioco rispetta: come legge la tappa o la sfida, come usa il seme, come registra le cocchie viste, come chiude la partita con `Cocchia.finish()`. Dentro ci sono anche capitoli e tappe, negozio, trofei, sfida del giorno, esportazione e la schermata finale comune.
 - `suite/art.js`: il disegno delle cocchie, preso dal gioco storico e uguale in tutti i giochi.
