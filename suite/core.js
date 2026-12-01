@@ -30,7 +30,8 @@ var LANGS=["it","en","fr","de","es","ru"],LKEY="cocchia-lang",PKEY="cocchia-suit
 /* ---------- lingua: la stessa scelta del gioco principale ---------- */
 function pickLang(){
   var q=/[?&]lang=([a-z]{2})/i.exec(location.search),l=null;
-  if(q&&LANGS.indexOf(q[1].toLowerCase())>=0)return q[1].toLowerCase();
+  /* la lingua chiesta nell'indirizzo resta anche passando da una pagina all'altra della suite */
+  if(q&&LANGS.indexOf(q[1].toLowerCase())>=0){l=q[1].toLowerCase();try{localStorage.setItem(LKEY,l);}catch(e){}return l;}
   try{l=localStorage.getItem(LKEY);}catch(e){}
   if(l&&LANGS.indexOf(l)>=0)return l;
   var nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"it"];
@@ -136,7 +137,7 @@ var CHAPTERS=[
       ["biliardo",{lv:1,shots:15},{key:"pocket",s:[3,6,9]}],
       ["pingpong",{cpu:1,to:5},{key:"diff",s:[1,3,5],w:1}],
       ["bocce",{cpu:1,to:5},{key:"diff",s:[1,3,5],w:1}],
-      ["corsa",{lv:1,len:400},{key:"pist",s:[10,25,40],w:1}],
+      ["corsa",{lv:1,len:400},{key:"pist",s:[10,22,36],w:1}],
       ["ascoli",{lv:1},{key:"moves",s:[999,50,30],lo:1,w:1}],
       ["biliardo",{lv:2,shots:15},{key:"tier",s:[5,6,7]}],
       ["pingpong",{cpu:4,to:7},{key:"diff",s:[1,3,5],w:1}]]},
@@ -183,7 +184,7 @@ var CHAPTERS=[
  {id:"c6",gate:68,place:{it:"La Quintana",en:"The Quintana",fr:"La Quintana",de:"Die Quintana",es:"La Quintana",ru:"Кинтана"},
   boss:"Il Cavaliere della Quintana",col:["#f3dca0","#c68a10"],
   st:[["biliardo",{lv:8,shots:11},{key:"tier",s:[8,9,10]}],
-      ["corsa",{lv:8,len:2500},{key:"pist",s:[60,100,140],w:1}],
+      ["corsa",{lv:8,len:2400},{key:"pist",s:[60,100,140],w:1}],
       ["pingpong",{cpu:8,to:11},{key:"diff",s:[1,4,7],w:1}],
       ["unione",{lv:19},{key:"tier",s:[8,10,11]}],
       ["bocce",{cpu:10,to:9},{key:"diff",s:[1,3,5],w:1}],
