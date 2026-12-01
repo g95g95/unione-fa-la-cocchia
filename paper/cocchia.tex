@@ -1,0 +1,265 @@
+% L'unione fa la cocchia: geometria multidimensionale della fusione dei gusci
+% Prima pagina. Compilare con: pdflatex cocchia.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[sc]{mathpazo}
+\linespread{1.04}
+\usepackage{microtype}
+\usepackage{icomma}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.55cm,right=1.55cm,headsep=14pt,columnsep=0.62cm]{geometry}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,shadings}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% --- colori: travertino e oliva, come il gioco
+\definecolor{trav}{HTML}{E9DFC9}
+\definecolor{travd}{HTML}{B8A57E}
+\definecolor{oliva}{HTML}{4E5A2B}
+\definecolor{olivad}{HTML}{2F3818}
+\definecolor{oro}{HTML}{C68A10}
+\definecolor{viola}{HTML}{7A52CF}
+
+\titleformat{\section}{\normalfont\bfseries\color{olivad}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.0ex plus .3ex}{0.5ex}
+\titleformat{\subsection}{\normalfont\bfseries\itshape\color{olivad}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.8ex plus .2ex}{0.3ex}
+
+\captionsetup{font=footnotesize,labelfont={bf,color=olivad},labelsep=period,skip=3pt}
+\setlength{\parskip}{0pt}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}
+
+\newtheoremstyle{cocchia}{3pt}{3pt}{\itshape}{}{\bfseries\color{olivad}}{.}{0.5em}{}
+\theoremstyle{cocchia}
+\newtheorem{definizione}{Definizione}
+\newtheorem{proposizione}{Proposizione}
+\theoremstyle{remark}
+\newtheorem*{osservazione}{Osservazione}
+
+\tcbset{cocchiabox/.style={enhanced,breakable,colback=trav!55,colframe=travd,boxrule=0.5pt,arc=2pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,before skip=5pt,after skip=5pt}}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{oliva}\itshape De Cocchis et al.}\fancyfoot[C]{\footnotesize\color{oliva}\thepage}\fancyfoot[R]{\footnotesize\color{oliva}\itshape L'unione fa la cocchia}
+\fancyhead[L]{\footnotesize\color{oliva}\scshape Preprint, non sottoposto a revisione tra pari (né tra cocchie)}
+\fancyhead[R]{\footnotesize\color{oliva}cocchiXiv:2612.00001v1 [cocc-ph]}
+
+\newcommand{\Cd}{\mathcal{C}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+% ======================================================= TITOLO
+\begin{center}
+{\color{oliva}\rule{\textwidth}{1.2pt}}\\[4pt]
+{\LARGE\bfseries\color{olivad} L'unione fa la cocchia:\\[2pt]
+\Large geometria multidimensionale della fusione dei gusci\\[1pt]
+e la dimensione critica \(d^\star\simeq 5{,}67\)}\\[3pt]
+{\normalsize
+Prof.\ De Cocchis\textsuperscript{1},\quad
+Prof.\ Co-Ki-Ah\textsuperscript{2},\quad
+Prof.\ De Les Cocchieux\textsuperscript{3}}\\[1pt]
+{\footnotesize\itshape
+\textsuperscript{1}Dipartimento di Cocchiologia Applicata, Università del Travertino, Ascoli Piceno\quad
+\textsuperscript{2}Istituto Superiore di Fisica del Cocchiodromo\\
+\textsuperscript{3}Laboratoire de Cocchiologie Théorique, Paris\quad·\quad 1 dicembre 2026}\\[3pt]
+{\color{oliva}\rule{\textwidth}{0.4pt}}
+\end{center}
+
+% ======================================================= ABSTRACT
+\vspace{-9pt}
+\begin{tcolorbox}[cocchiabox,left=8pt,right=8pt,top=5pt,bottom=5pt]
+\small
+\textbf{\color{olivad}Sommario.}\;
+In ascolano una \emph{cocchia} è un guscio: l'involucro duro che racchiude un pistacchio, una noce,
+una vongola, una lumaca. Studiamo un sistema di cocchie che cadono in un recipiente, il \emph{cocchiodromo},
+dove due cocchie uguali che si toccano si uniscono nella successiva di una scala di quindici,
+dal pistacchio alla \emph{Cocchia d'oro}. Modellando ogni cocchia come una palla \(\B^d\) in \(d\) dimensioni,
+mostriamo che il rapporto medio fra raggi consecutivi, \(\rho\simeq1{,}130\), è molto inferiore a
+\(2^{1/d}\), che conserverebbe il volume: ogni unione distrugge il \(36\%\) dello spazio nel piano,
+il \(28\%\) nello spazio e il \(18{,}5\%\) nel tesseratto. Il fattore di compressione \(\kappa_d=\rho^{\,d}/2\)
+supera l'unità sopra la \emph{dimensione critica} \(d^\star=\ln2/\ln\rho\simeq5{,}67\): oltre,
+l'unione delle cocchie crea volume invece di liberarlo. La Cocchia d'oro, che contiene
+\(2^{14}\) pistacchi, è \(534\) volte più densa di loro nel piano e \(17\) nel tesseratto.
+
+\smallskip
+\footnotesize\textbf{\color{olivad}Parole chiave:} cocchia; palle \(d\)-dimensionali; tesseratto;
+impacchettamento di sfere; numero di contatto; coalescenza granulare; dialetto ascolano.
+\end{tcolorbox}
+
+% ======================================================= CORPO
+\begin{multicols}{2}
+
+\section{Introduzione: che cos'è una cocchia}
+
+Nel dialetto di Ascoli Piceno la \emph{cocchia} è il guscio, la parte dura che protegge
+qualcosa di più tenero: il pistacchio ha la sua cocchia, l'uovo la sua, la lumaca se la porta dietro.
+La parola viene con buona probabilità dal latino \emph{cochlea}, «chiocciola, conchiglia a spirale»,
+a sua volta dal greco \emph{kochlías}; dalla stessa radice prende il nome la coclea dell'orecchio interno.
+
+La cocchia ha tre proprietà che ne fanno un oggetto geometrico naturale:
+\begin{enumerate}[nosep,leftmargin=1.3em,label=(\roman*)]
+\item è \textbf{chiusa}: separa un dentro da un fuori;
+\item è \textbf{rigida}: due cocchie non si compenetrano, si toccano;
+\item è \textbf{ordinabile}: dal pistacchio alla tartaruga formano una scala di grandezze.
+\end{enumerate}
+
+Il sistema studiato è il gioco \emph{L'unione fa la cocchia}\footnote{\url{https://g95g95.github.io/unione-fa-la-cocchia/}; il titolo storpia «l'unione fa la forza».}.
+Le cocchie cadono una alla volta nel cocchiodromo; quando due cocchie dello stesso rango si toccano
+si uniscono in quella del rango successivo. I ranghi sono quindici: pistacchio, arachide,
+nocciola, mandorla, castagna, noce, uovo, vongola, cozza, lumaca, riccio di mare, granchio, cocco,
+tartaruga e Cocchia d'oro. Il cocchiodromo esiste in tre dimensionalità: piatto (\(d=2\)),
+vasca, cilindro e imbuto (\(d=3\)), tesseratto (\(d=4\)). Si perde quando il mucchio supera il bordo.
+
+Il guscio di una cocchia in dimensione \(d\) è dunque la sfera \(S^{d-1}\): due punti sulla retta,
+una circonferenza nel piano, una superficie sferica nello spazio, una \(3\)-sfera nel tesseratto
+(figura~\ref{fig:dimensioni}).
+
+\begin{tcolorbox}[cocchiabox]
+\begin{definizione}[Cocchia]
+Siano \(r_1<\dots<r_{15}\) i raggi 13, 15, 17, 19, 22, 25, 28, 32, 37, 41, 46, 51, 57, 64, 72.
+Una \emph{cocchia} di rango \(k\) in dimensione \(d\) è una coppia \(c=(x,k)\), con
+\(x\in\R^d\), che occupa la palla chiusa
+\[
+\B^d(x,r_k)=\{\,y\in\R^d:\ \lVert y-x\rVert\le r_k\,\}.
+\]
+Il suo guscio, la cocchia in senso stretto, è il bordo \(\partial\B^d=S^{d-1}\).
+\end{definizione}
+\vspace{-2pt}
+\begin{definizione}[Unione]
+Due cocchie \(c=(x,k)\) e \(c'=(x',k)\) dello stesso rango, con \(k<15\), si \emph{uniscono} se
+\(\lVert x-x'\rVert\le 2r_k\); l'unione le sostituisce con
+\(c\oplus c'=\bigl(\tfrac{x+x'}{2},\,k+1\bigr)\).
+\end{definizione}
+\end{tcolorbox}
+
+
+
+\begin{center}
+\begin{tikzpicture}[scale=0.88,line join=round]
+  % d = 1
+  \begin{scope}[shift={(0,0)}]
+    \draw[travd,thin] (-0.9,0)--(0.9,0);
+    \draw[oro,line width=2.4pt] (-0.55,0)--(0.55,0);
+    \fill[olivad] (-0.55,0) circle (1.6pt) (0.55,0) circle (1.6pt);
+    \node[font=\scriptsize,olivad] at (0,-1.05) {\(d=1\)};
+    \node[font=\tiny,oliva] at (0,-1.35) {\(S^0\): due punti};
+  \end{scope}
+  % d = 2
+  \begin{scope}[shift={(2.05,0)}]
+    \fill[oro!35] (0,0) circle (0.6);
+    \draw[olivad,line width=0.9pt] (0,0) circle (0.6);
+    \draw[olivad,thin,->] (0,0)--(0.6,0) node[midway,above,font=\tiny]{\(r_k\)};
+    \fill[olivad] (0,0) circle (0.8pt);
+    \node[font=\scriptsize,olivad] at (0,-1.05) {\(d=2\)};
+    \node[font=\tiny,oliva] at (0,-1.35) {\(S^1\): circonferenza};
+  \end{scope}
+  % d = 3
+  \begin{scope}[shift={(4.1,0)}]
+    \shade[ball color=oro!70] (0,0) circle (0.6);
+    \draw[olivad,thin] (-0.6,0) arc (180:360:0.6 and 0.16);
+    \draw[olivad,thin,dashed] (0.6,0) arc (0:180:0.6 and 0.16);
+    \draw[olivad,line width=0.6pt] (0,0) circle (0.6);
+    \node[font=\scriptsize,olivad] at (0,-1.05) {\(d=3\)};
+    \node[font=\tiny,oliva] at (0,-1.35) {\(S^2\): sfera};
+  \end{scope}
+  % d = 4: tesseratto, come nel livello 20
+  \begin{scope}[shift={(6.55,0)}]
+    \def\a{0.82}\def\b{0.36}\def\o{0.22}
+    \coordinate (A1) at (-\a,-\a); \coordinate (A2) at (\a-\o,-\a);
+    \coordinate (A3) at (\a-\o,\a-\o); \coordinate (A4) at (-\a,\a-\o);
+    \coordinate (A5) at (-\a+\o,-\a+\o); \coordinate (A6) at (\a,-\a+\o);
+    \coordinate (A7) at (\a,\a); \coordinate (A8) at (-\a+\o,\a);
+    \coordinate (B1) at (-\b,-\b); \coordinate (B2) at (\b-\o/2,-\b);
+    \coordinate (B3) at (\b-\o/2,\b-\o/2); \coordinate (B4) at (-\b,\b-\o/2);
+    \coordinate (B5) at (-\b+\o/2,-\b+\o/2); \coordinate (B6) at (\b,-\b+\o/2);
+    \coordinate (B7) at (\b,\b); \coordinate (B8) at (-\b+\o/2,\b);
+    \foreach \i in {1,...,8} \draw[viola!45,thin] (A\i)--(B\i);
+    \draw[olivad,thin] (A1)--(A2)--(A3)--(A4)--cycle (A5)--(A6)--(A7)--(A8)--cycle
+      (A1)--(A5) (A2)--(A6) (A3)--(A7) (A4)--(A8);
+    \draw[viola,thin] (B1)--(B2)--(B3)--(B4)--cycle (B5)--(B6)--(B7)--(B8)--cycle
+      (B1)--(B5) (B2)--(B6) (B3)--(B7) (B4)--(B8);
+    \shade[ball color=oro!70] (-0.5,-0.55) circle (0.2);
+    \shade[ball color=oro!70] (0.42,-0.58) circle (0.17);
+    \shade[ball color=viola!55] (0.05,0.02) circle (0.09);
+    \shade[ball color=viola!55] (-0.12,-0.14) circle (0.075);
+    \node[font=\scriptsize,olivad] at (0,-1.05) {\(d=4\)};
+    \node[font=\tiny,oliva] at (0,-1.35) {\(S^3\) nel tesseratto};
+  \end{scope}
+\end{tikzpicture}
+\captionof{figure}{La cocchia al crescere di \(d\): la palla \(\B^d\) e il suo guscio \(S^{d-1}\).
+A destra il cocchiodromo del livello 20, un ipercubo (\(16\) vertici, \(32\) spigoli): il cubo interno è
+l'altro capo della quarta coordinata, dove le cocchie appaiono piccole e violacee.}
+\label{fig:dimensioni}
+\end{center}
+
+\section{Geometria della fusione}
+
+Il volume di una palla di raggio \(r\) in \(\R^d\) è
+\begin{equation}
+V_d(r)=\frac{\pi^{d/2}}{\Gamma\!\left(\frac d2+1\right)}\,r^d .
+\label{eq:volume}
+\end{equation}
+Chiamiamo \emph{fattore di compressione} del rango \(k\) il rapporto fra il volume della cocchia prodotta
+e quello delle due cocchie unite:
+\begin{equation}
+\kappa_d(k)=\frac{V_d(r_{k+1})}{2\,V_d(r_k)}=\frac12\left(\frac{r_{k+1}}{r_k}\right)^{\!d}.
+\label{eq:kappa}
+\end{equation}
+Il prefattore di \eqref{eq:volume} si semplifica. I rapporti \(r_{k+1}/r_k\) stanno fra \(1{,}108\) e \(1{,}158\); la loro media geometrica è
+\(\rho=(r_{15}/r_1)^{1/14}\simeq1{,}130\). Per conservare il volume servirebbe invece
+\(\rho_d^{\mathrm{cons}}=2^{1/d}\), cioè \(\sqrt2\simeq1{,}414\) nel piano.
+
+\begin{proposizione}[Dimensione critica della cocchia]
+In media l'unione distrugge volume, \(\kappa_d=\rho^{\,d}/2<1\), se e solo se
+\[
+d<d^\star=\frac{\ln2}{\ln\rho}=\frac{14\ln2}{\ln(72/13)}\simeq5{,}67 .
+\]
+\end{proposizione}
+\end{multicols}
+% ======================================================= PAGINA 2 (in attesa)
+% La tabella~\ref{tab:kappa} riporta \(\kappa_d\), il numero di contatto \(\tau_d\) (quante cocchie uguali
+% possono toccarne una) e la densità relativa della Cocchia d'oro,
+% \(\varrho_d=2^{14}\,(r_1/r_{15})^{d}\).
+% 
+% \begin{center}
+% \captionof{table}{Compressione per fusione, numero di contatto e densità della Cocchia d'oro.}
+% \label{tab:kappa}
+% \small
+% \begin{tabular}{@{}ccccr@{}}
+% \toprule
+% \(d\) & \(\kappa_d\) & vol.\ perso & \(\tau_d\) & \(\varrho_d\) \\
+% \midrule
+% 1 & 0,565 & 43,5\% & 2  & 2958 \\
+% 2 & 0,639 & 36,1\% & 6  & 534 \\
+% 3 & 0,722 & 27,8\% & 12 & 96,4 \\
+% 4 & 0,815 & 18,5\% & 24 & 17,4 \\
+% 5 & 0,921 & 7,9\%  & 40 & 3,14 \\
+% 6 & 1,041 & \(-4{,}1\%\) & 72 & 0,57 \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% 
+% \begin{osservazione}
+% Nel cocchiodromo a cinque dimensioni la Cocchia d'oro sarebbe circa \(3{,}14\) volte più densa
+% dei pistacchi che contiene. Non abbiamo nulla di intelligente da dire su questa coincidenza.
+% Notiamo invece che \(d^\star\) cade vicino a \(d\simeq5{,}26\), dove il volume della palla unitaria
+% \(V_d(1)\) è massimo.
+% \end{osservazione}
+% 
+
+\end{document}

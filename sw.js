@@ -1,6 +1,7 @@
-/* Open Cocchia: tiene una copia del gioco sul telefono, cosi' parte anche senza rete. */
-var V = "open-cocchia-v1";
-var CORE = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+/* Open Cocchia: tiene una copia della suite sul telefono (il viaggio, i giochi, il nucleo comune), cosi' parte anche senza rete. */
+var V = "open-cocchia-v2";
+var CORE = ["./", "viaggio.html", "biliardo.html", "pingpong.html", "bocce.html", "corsa.html",
+  "suite/art.js", "suite/core.js", "suite/suite.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
