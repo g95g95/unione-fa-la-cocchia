@@ -1219,7 +1219,7 @@ function doMerge(a,b){
   {var nb=mk(nt,x,y);nb.r=RAD[t];nb.vx=(a.vx+b.vx)*.3;nb.vy=(a.vy+b.vy)*.3;nb.a=a.a;nb.w=(a.w+b.w)*.5;
     nb.z=(a.z+b.z)/2;nb.u=(a.u+b.u)/2;nb.vz=(a.vz+b.vz)*.3;nb.vu=(a.vu+b.vu)*.3;
     nb.x=Math.max(nb.R,Math.min(W-nb.R,nb.x));bodies.push(nb);
-    var h0=hiTier();if(nt>maxTier)maxTier=nt;if(CK)CK.seen(nt,skin?"i":"a");
+    var h0=hiTier();if(nt>maxTier){maxTier=nt;ckProgress(true);}if(CK)CK.seen(nt,skin?"i":"a");
     if(!seen[nt]){seen[nt]=true;if(nt>=2&&nt<TOP){tickets.push(Math.min(.95,.33+.05*tkCount));tkCount++;tkAt=time+.9;}}
     markLadder();
     if(hiTier()>h0)pops.push({x:W/2,y:LINE_Y+46,s:S.nowFalls(hiTier()),life:2,big:true});
@@ -1241,16 +1241,16 @@ function endGame(win){
   var more=win&&level<LV.length;
   if(win){if(done.indexOf(level)<0)done.push(level);if(more&&unlocked<level+1)unlocked=level+1;}
   if(win){blip(523,.18,"triangle",.2);blip(659,.18,"triangle",.2,.14);blip(784,.18,"triangle",.2,.28);blip(1047,.5,"triangle",.22,.42);buzz([30,40,30,40,120]);}
-  else{blip(300,.5,"sawtooth",.12);blip(200,.6,"sawtooth",.1,.15);buzz([40,60,80]);}
+  else if(!ckEnding){blip(300,.5,"sawtooth",.12);blip(200,.6,"sawtooth",.1,.15);buzz([40,60,80]);}
   overTexts();$("copy").textContent=S.copy;
   if(win)paintTrophy($("overIcon"),level);else paintInto($("overIcon"),maxTier);
   $("over").classList.add("on");$("best").textContent=best;
   save();setTimeout(function(){try{$("again").focus();}catch(e){}},50);
-  ckReport({score:score,won:won,stats:{tier:maxTier+1,score:score},earn:Math.min(30,Math.round(score/700))},"over","overEarn",newGame);
+  ckReport({score:score,won:won,stats:{tier:maxTier+1,score:score},earn:Math.min(30,Math.round(score/700))},"over","overEarn",newGame,ckEnding?CK.text().stageEnd:null);ckEnding=false;
 }
 /* il viaggio: in tappa e nella sfida del giorno la schermata finale e' quella comune; in partita libera solo una riga coi guadagni */
-function ckReport(res,ovl,line,again){
-  if(!CK)return;var free=CK.mode==="libero",o=CK.finish(res,{quiet:free,again:again});
+function ckReport(res,ovl,line,again,title){
+  if(!CK)return;var free=CK.mode==="libero",o=CK.finish(res,{quiet:free,again:again,title:title||undefined});
   if(!free){$(ovl).classList.remove("on");return;}
   var t=CK.text(),s="+"+o.gusci+" "+t.gusci+" · +"+o.xp+" "+t.xp;
   o.trophies.forEach(function(tp){s+=" · "+t.trophy+": "+CK.trophyName(tp);});
@@ -1382,7 +1382,7 @@ function levels(on){paused=on;$("levels").classList.toggle("on",on);if(on){lvSel
 $("lvl").addEventListener("click",function(){levels(true);});
 $("lvClose").addEventListener("click",function(){levels(false);});
 $("lvGo").addEventListener("click",function(){if(!isOpen(lvSel))return;setLevel(lvSel);levels(false);newGame();});
-function newGame(){$("over").classList.remove("on");$("overEarn").textContent="";fresh();hint=false;setScore();markLadder();paintNext();save();}
+function newGame(){$("over").classList.remove("on");$("overEarn").textContent="";fresh();hint=false;setScore();markLadder();paintNext();save();ckStars=-1;ckProgress(false);}
 
 /* ---------- scocchia e vinci ---------- */
 var TK={W:590,H:887,bx:82,by:281,bw:421,bh:222,
@@ -2213,6 +2213,18 @@ function start(hotData){
   requestAnimationFrame(function(ts){last=ts;requestAnimationFrame(frame);});
   ckStart(ckStage);
 }
+/* le stelle della tappa mentre giochi: quante ne hai, e qual e' il prossimo obiettivo; con la terza la tappa si chiude da sola */
+var ckStars=-1,ckEnding=false;
+function ckProgress(live){
+  if(!CK||CK.mode==="libero"||CK.game!=="unione")return;var sg=CK.stage,t=CK.text();
+  var n=CK.starsFor(sg.goal,{won:false,score:score,stats:{tier:maxTier+1,score:score}});
+  var head=(CK.mode==="tappa"?t.stage+" "+(sg.chapter+1)+"·"+(sg.index+1)+(sg.boss?" · "+sg.boss:""):t.daily)+" ";
+  $("stg").textContent=head+"★★★".slice(0,n)+"☆☆☆".slice(0,3-n)+(n<3?" — "+t.nextGoal+": "+CK.goalText(sg.goal,n):" — "+t.allStars);
+  if(live&&n>ckStars&&ckStars>=0){pops.push({x:W/2,y:LINE_Y+96,s:n<3?"★ "+n+" "+t.starWord:"★★★ "+t.allStars,life:2.4,big:true});
+    blip(784,.12,"triangle",.2);blip(1047,.25,"triangle",.2,.12);buzz([20,40,20]);
+    if(n===3&&!over){canDrop=false;setTimeout(function(){if(!over){ckEnding=true;endGame(false);}},1800);}}
+  ckStars=n;
+}
 /* "Il viaggio delle cocchie", con l'etichetta Novita' finche' non ci sei mai entrato */
 function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$("news").setAttribute("aria-label",t.news);$("newsB").textContent=CK.profile.seenNew.welcome?"":t.newsTag;
   $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
@@ -2223,8 +2235,14 @@ function ckStart(ckStage){
   $("toHub").href=CK.backUrl();ckTexts();
   if(CK.mode!=="libero")$("toHub").textContent="‹ "+$("toHub").textContent;
   if(CK.mode!=="libero"){var sg=CK.stage,t=CK.text();
-    $("stg").textContent=(CK.mode==="tappa"?t.stage+" "+(sg.chapter+1)+"·"+(sg.index+1)+(sg.boss?" · "+sg.boss:""):t.daily)+" — "+CK.goalText(sg.goal,0);$("stg").classList.add("on");
-    if(ckStage){$("lvl").style.display="none";$("asco").style.display="none";}}
+    $("stg").classList.add("on");ckProgress(false);
+    if(ckStage){$("lvl").style.display="none";$("asco").style.display="none";
+      /* Fine tappa: chiude la partita e conta le stelle prese fin qui */
+      var be=document.createElement("button");be.type="button";be.id="ckEnd";be.className="primary";be.textContent=t.endStage;
+      $("restart").parentNode.insertBefore(be,$("restart"));
+      be.addEventListener("click",function(){if(over)return;if(ckStars>0||be.dataset.arm){ckEnding=true;endGame(false);return;}
+        be.dataset.arm="1";be.textContent=S.sure;setTimeout(function(){delete be.dataset.arm;be.textContent=CK.text().endStage;},2500);});
+      fitControls();}}
   if(CK.game==="ascoli"){
     if(CK.mode!=="libero"){aLvSel=CK.stage.p.lv;aMeSel=0;aOpen=false;ascOpen();aStart();}else ascOpen();}
 }
