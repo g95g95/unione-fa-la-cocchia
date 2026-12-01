@@ -12,7 +12,7 @@
       in tappa e sfida e' un generatore con seme fisso, cosi' la sfida del giorno e' uguale per tutti.
    3. quando una cocchia compare o nasce chiama Cocchia.seen(rango, set, lucente) (rango 0..14, set "a"|"i").
       Cocchia.rollShiny() dice se una cocchia nuova deve essere lucente (1 su 150).
-   4. a fine partita chiama Cocchia.finish({score, won, stats:{...}, earn}, {again:fn}).
+   4. a fine partita chiama Cocchia.finish({score, won, stats:{...}, earn}, {again:fn, againLabel:"testo"}).
       stats contiene le chiavi del gioco (GAMES[id].stats); earn sono i gusci guadagnati giocando (0..40).
       Il nucleo calcola stelle, gusci, esperienza, trofei e mostra la schermata finale comune.
    5. negozio: Cocchia.equip(slot) da' il valore dell'oggetto scelto (colori ecc.), Cocchia.boost(id) consuma
@@ -139,7 +139,7 @@ var CHAPTERS=[
       ["corsa",{lv:1,len:400},{key:"pist",s:[10,25,40],w:1}],
       ["ascoli",{lv:1},{key:"moves",s:[999,50,30],lo:1,w:1}],
       ["biliardo",{lv:2,shots:15},{key:"tier",s:[5,6,7]}],
-      ["pingpong",{cpu:3,to:7},{key:"diff",s:[1,3,5],w:1}]]},
+      ["pingpong",{cpu:4,to:7},{key:"diff",s:[1,3,5],w:1}]]},
  {id:"c2",gate:8,place:{it:"Ponte di Cecco",en:"Ponte di Cecco",fr:"Ponte di Cecco",de:"Ponte di Cecco",es:"Ponte di Cecco",ru:"Понте-ди-Чекко"},
   boss:"Sor Cecco",col:["#d9e2c4","#93a86a"],
   st:[["corsa",{lv:2,len:600},{key:"pist",s:[20,40,60],w:1}],
@@ -176,17 +176,17 @@ var CHAPTERS=[
       ["pingpong",{cpu:7,to:11},{key:"diff",s:[1,4,7],w:1}],
       ["unione",{lv:14},{key:"tier",s:[9,11,12]}],
       ["biliardo",{lv:7,shots:12},{key:"pocket",s:[7,10,13]}],
-      ["bocce",{cpu:8,to:11},{key:"diff",s:[1,4,7],w:1}],
+      ["bocce",{cpu:8,to:9},{key:"diff",s:[1,3,5],w:1}],
       ["ascoli",{lv:5},{key:"moves",s:[999,60,40],lo:1,w:1}],
       ["unione",{lv:17},{key:"tier",s:[8,10,11]}],
-      ["bocce",{cpu:9,to:11},{key:"diff",s:[1,4,7],w:1}]]},
+      ["bocce",{cpu:9,to:9},{key:"diff",s:[1,3,5],w:1}]]},
  {id:"c6",gate:68,place:{it:"La Quintana",en:"The Quintana",fr:"La Quintana",de:"Die Quintana",es:"La Quintana",ru:"Кинтана"},
   boss:"Il Cavaliere della Quintana",col:["#f3dca0","#c68a10"],
   st:[["biliardo",{lv:8,shots:11},{key:"tier",s:[8,9,10]}],
       ["corsa",{lv:8,len:2500},{key:"pist",s:[60,100,140],w:1}],
       ["pingpong",{cpu:8,to:11},{key:"diff",s:[1,4,7],w:1}],
       ["unione",{lv:19},{key:"tier",s:[8,10,11]}],
-      ["bocce",{cpu:10,to:11},{key:"diff",s:[1,4,7],w:1}],
+      ["bocce",{cpu:10,to:9},{key:"diff",s:[1,3,5],w:1}],
       ["ascoli",{lv:6},{key:"moves",s:[999,70,45],lo:1,w:1}],
       ["unione",{lv:20},{key:"tier",s:[8,10,11]}],
       ["pingpong",{cpu:10,to:11},{key:"diff",s:[1,4,7],w:1}]]}
@@ -291,6 +291,9 @@ var q=location.search,mode="libero",stage=null,daily=null;
   if(mt&&STAGES[mt[1]]){mode="tappa";stage=STAGES[mt[1]];}
   else if(md){mode="sfida";daily=md[1];stage=dailyFor(daily);}
 })();
+/* aperta con la tappa o la sfida di un altro gioco: si passa alla pagina giusta, cosi' il risultato va al gioco giusto */
+(function(){var pg=pageGame();if(stage&&pg&&pg!==stage.game){var u=gameUrl(stage.game),qs=q.replace(/^\?/,"").split("&").filter(function(x){return x&&x!=="ascoli";}).join("&");
+  location.replace(qs?withQ(u,qs):u);mode="libero";stage=null;daily=null;}})();
 var seeded=stage?A.rng(stage.seed):null;
 function rand(){return seeded?seeded():Math.random();}
 
@@ -438,7 +441,7 @@ function showResult(res,out,opt){
   out.trophies.forEach(function(t){var d=el("div","ck-trophy");var c=document.createElement("canvas");c.width=c.height=32;A.paintInto(c,t.t,{set:t.set,shiny:!!t.shiny});d.appendChild(c);d.appendChild(el("span",null,s.trophy+": "+trophyName(t)));card.appendChild(d);});
   out.newGames.forEach(function(g){card.appendChild(el("p","ck-note",s.newGame(tr(GAMES[g].short))));});
   var row=el("div","ck-row"),ns=nextStage();
-  var bA=el("button","ck-btn",s.again);bA.type="button";bA.onclick=function(){ov.remove();finished=false;if(opt.again)opt.again();else location.reload();};row.appendChild(bA);
+  var bA=el("button","ck-btn",opt.againLabel||s.again);bA.type="button";bA.onclick=function(){ov.remove();finished=false;if(opt.again)opt.again();else location.reload();};row.appendChild(bA);
   if(ns&&out.stars>0){var bN=el("button","ck-btn primary",s.next);bN.type="button";bN.onclick=function(){location.href=stageUrl(ns);};row.appendChild(bN);}
   var bJ=el("button","ck-btn"+(ns&&out.stars>0?"":" primary"),s.journey);bJ.type="button";bJ.onclick=function(){location.href=backUrl();};row.appendChild(bJ);
   card.appendChild(row);document.body.appendChild(ov);

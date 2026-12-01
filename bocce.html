@@ -321,7 +321,7 @@ function evalFor(bs,me){var J=jackOf(bs);if(!J||J.y>DEAD)return 0;var op=other(m
 /* ===================== il computer =====================
    Pensa simulando i tiri sul campo vero (pendenze, sassi, urti) e sceglie il migliore;
    poi la mano trema secondo la forza: errore di mira (rad) e di forza (frazione). */
-var ANG=[0,.075,.058,.047,.039,.033,.029,.025,.02,.016,.0125],POW=[0,.17,.135,.11,.095,.082,.074,.066,.057,.048,.04],
+var ANG=[0,.075,.058,.047,.039,.033,.029,.026,.023,.0205,.018],POW=[0,.17,.135,.11,.095,.082,.074,.068,.063,.058,.053],
     BLUNDER=[0,.3,.2,.12,.07,.04,.025,.015,.01,0,0];
 function gauss(){var u=1-Math.random(),v=Math.random(),g=Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);return Math.max(-2.5,Math.min(2.5,g));}
 function aimAt(x,tx,ty){return Math.atan2(tx-x,LY-ty);}
