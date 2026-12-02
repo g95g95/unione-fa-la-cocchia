@@ -1,6 +1,6 @@
 # Open Cocchia
 
-La suite delle cocchie: un viaggio a tappe per Ascoli Piceno attraverso sei giochi. Le cocchie sono i gusci, in ascolano: quindici, dal pistacchio alla Cocchia d'oro, con la faccina.
+La suite delle cocchie: un viaggio a tappe per Ascoli Piceno attraverso i suoi giochi. Le cocchie sono i gusci, in ascolano: quindici, dal pistacchio alla Cocchia d'oro, con la faccina.
 
 Gioca: https://g95g95.github.io/unione-fa-la-cocchia/
 
@@ -19,7 +19,7 @@ L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto il punteggio
 
 - Ogni tappa è una sfida in uno dei giochi, con tre obiettivi: uno per stella. In tutto le stelle sono 144.
 - Una tappa si apre con almeno una stella in quella prima; un capitolo con le stelle della tabella e con il capitolo prima già cominciato.
-- La prima tappa vinta di un gioco lo apre anche tra i giochi liberi. L'unione fa la cocchia e Ascoli sono aperti da subito.
+- La prima tappa vinta di un gioco lo apre anche tra i giochi liberi. L'unione fa la cocchia e Ascoli sono aperti da subito; il curling non ha tappe sue e si apre insieme alle bocce.
 - Tutte le tappe e gli obiettivi sono in `suite/core.js`, nell'array `CHAPTERS`. Le soglie sono state tarate con giocatori automatici, gioco per gioco.
 
 ## I giochi
@@ -31,11 +31,13 @@ L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto il punteggio
 | Biliardo delle cocchie | `biliardo.html` | l'uovo è la bilia battente; due cocchie uguali che si scontrano si uniscono, e imbucare le grosse vale molto di più |
 | Ping pong delle cocchie | `pingpong.html` | la pallina è una cocchia che sale di rango a ogni colpo dello scambio, e diventa più grossa e veloce |
 | Bocce delle cocchie | `bocce.html` | animate contro inanimate: le tue bocce hanno la faccina, quelle del computer sono d'acciaio, il pallino è un pistacchio |
+| Curling delle cocchie | `curling.html` | le pietre di granito portano le cocchie: animate le tue, inanimate quelle del computer; nel bottone della casa c'è un pistacchio |
 | Corsa nelle rue | `corsa.html` | la cocchia corre nei vicoli di travertino; i pistacchi la fanno crescere, gli ostacoli la fanno tornare indietro di rango |
 
 - **Biliardo.** Si tira trascinando all'indietro dall'uovo. Imbucare vale 10, 25, 60, 140, 320, 750… punti a seconda del rango; più cocchie nello stesso tiro contano doppio, triplo e così via. Tiri contati; svuotare il tavolo dà 500 punti per ogni tiro avanzato. Uovo in buca: un tiro in meno. Dieci tavoli, dal quarto con pilastri, sponde a onde, bastioni, fontana e buche strette.
 - **Ping pong.** Si muove la racchetta col dito, col mouse o con le frecce. Il centro della racchetta tira dritto, il bordo angola; muoversi mentre si colpisce dà l'effetto, andare incontro alla pallina la schiaccia. Si cambia battuta ogni 2 punti, si vince con 2 punti di scarto. In partita libera, dieci avversari sempre più forti.
 - **Bocce.** Si tira come con una fionda: direzione e forza. Regole delle bocce: prima il pallino, poi tira chi è più lontano; a fine giocata un punto per ogni boccia più vicina della migliore avversaria. Il computer simula i tiri e dalla forza 5 in su sa bocciare. In partita libera, dodici campi di Ascoli con pendenze, dossi, conche e sassi.
+- **Curling.** Si tira come alle bocce, trascinando all'indietro: direzione e forza; con ↺ e ↻ si sceglie l'effetto, e la pietra curva da quella parte sempre di più man mano che rallenta. I puntini mostrano l'inizio della strada. Mentre la propria pietra corre si tiene premuto sul ghiaccio per spazzare: va più lontano e curva meno. Quattro pietre a testa per mano, tirate a turno; la pietra deve passare la linea rossa, ed esce se tocca le sponde o supera la linea di fondo. Segna solo chi è più vicino al centro della casa, un punto per ogni pietra più vicina della migliore avversaria; l'ultima pietra della mano dopo va a chi non ha segnato. Vince chi arriva ai punti della partita, o chi è avanti dopo 10 mani. Il computer simula i tiri (accosti, guardie, bocciate) sul ghiaccio vero. In partita libera, otto piste dalla Piazza del Popolo d'inverno al Tronto gelato, con ghiaccio veloce o lento, curva forte e pista storta. L'ordine dei livelli è stato controllato facendo giocare il computer contro sé stesso, ogni livello contro quello dopo: vince quasi sempre il più forte.
 - **Corsa.** Tre corsie: si cambia scorrendo o toccando a destra e sinistra, si salta scorrendo in su o con spazio. Vasi, sedie e gatti si saltano; ombrelloni, motorini, stendini e l'Ape si schivano. Pistacchio d'oro (vale 5) e calamita. Dieci percorsi e la corsa senza fine.
 
 ## Gusci, rango e negozio
@@ -52,7 +54,7 @@ Una sfida nuova ogni giorno, uguale per tutti: il gioco cambia da un giorno all'
 ## La bacheca
 
 - **Cocchiopedia**: le 15 cocchie animate, le 15 inanimate e le lucenti, che compaiono di rado (una su 150) in tutti i giochi. Una cocchia entra quando la vedi nascere o comparire in un gioco.
-- **Trofei**: 33, tra capitoli finiti, stelle, ranghi, giorni di fila, collezione e imprese nei singoli giochi.
+- **Trofei**: 34, tra capitoli finiti, stelle, ranghi, giorni di fila, collezione e imprese nei singoli giochi.
 
 ## Esportare e importare i progressi
 
@@ -225,7 +227,7 @@ Nessuna installazione e nessun server (a parte il contatore di GoatCounter): sol
 - `index.html`: L'unione fa la cocchia e Ascoli, cioè la pagina che si apre all'indirizzo del sito.
 - `viaggio.html`: il viaggio (mappa, giochi, sfida del giorno, negozio, bacheca, impostazioni).
 - Il gioco storico funziona anche da solo: se `suite/` non si carica, gioca come prima senza viaggio. Il computer di Ascoli pensa in un Web Worker, così la pagina non si blocca mentre cerca la mossa.
-- `biliardo.html`, `pingpong.html`, `bocce.html`, `corsa.html`: i giochi nuovi.
+- `biliardo.html`, `pingpong.html`, `bocce.html`, `curling.html`, `corsa.html`: i giochi nuovi.
 - `suite/core.js`: il nucleo comune. In cima c'è il contratto che ogni gioco rispetta: come legge la tappa o la sfida, come usa il seme, come registra le cocchie viste, come chiude la partita con `Cocchia.finish()`. Dentro ci sono anche capitoli e tappe, negozio, trofei, sfida del giorno, esportazione e la schermata finale comune.
 - `suite/art.js`: il disegno delle cocchie, preso dal gioco storico e uguale in tutti i giochi.
 - `suite/suite.css`: colori e stile comuni.

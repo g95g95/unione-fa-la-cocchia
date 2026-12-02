@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Curling delle cocchie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Open Cocchia">
+<meta name="apple-mobile-web-app-title" content="Open Cocchia">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b3619">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="suite/suite.css">
+<style>
+/* Curling delle cocchie: la pista di ghiaccio vista dall'alto, si tira dal basso verso la casa in alto.
+   Stessa impaginazione delle bocce: tabellone in alto, pista al centro, comandi sotto. */
+html,body{overflow:hidden;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:6px 12px 10px}
+#hud{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch}
+.side{display:flex;align-items:center;gap:8px;min-width:0;background:var(--olive-soft);border-radius:14px;padding:6px 9px;position:relative;transition:box-shadow .25s,background .25s}
+.side.op{flex-direction:row-reverse;text-align:right}
+.side.turn{box-shadow:inset 0 0 0 2px var(--yolk);background:#46562b}
+.side .ic{width:38px;height:38px;flex:none}
+.side .tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.side.op .tx{align-items:flex-end}
+.nm{font-size:11px;font-weight:700;color:var(--trav-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.scr{display:flex;align-items:center;gap:7px}
+.side.op .scr{flex-direction:row-reverse}
+.sc{font:800 30px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:inline-block}
+.sc.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5);color:var(--yolk)}100%{transform:scale(1)}}
+.bl{width:62px;height:14px}
+.ham{position:absolute;top:-7px;right:-5px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));display:none}
+.side.op .ham{right:auto;left:-5px}
+.side.hm .ham{display:block}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:62px;text-align:center;font-size:11px;color:var(--trav-dim)}
+#toLbl{font:800 14px/1.05 var(--display);color:var(--trav)}
+#starLbl{color:var(--yolk);letter-spacing:1px;font-size:12px;min-height:14px}
+#wrap{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#bubble{position:absolute;right:6px;top:52px;max-width:70%;padding:8px 12px;border-radius:14px 4px 14px 14px;background:var(--trav);color:#1c2410;
+  font-size:13px;font-weight:700;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(-8px) scale(.95);transition:opacity .25s,transform .25s;pointer-events:none}
+#bubble.on{opacity:1;transform:none}
+#bubble b{display:block;font:800 11px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#7a4b12;margin-bottom:2px}
+#bar{display:flex;align-items:center;gap:6px}
+#bar button{min-width:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+#bar svg{width:22px;height:22px}
+#bar .spin[aria-pressed="true"]{background:var(--yolk);color:#2a1d05}
+#msg{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:6px 12px;border-radius:14px;
+  background:rgba(25,32,15,.82);color:var(--trav);text-align:center;font-size:12.5px;line-height:1.25;font-weight:700;pointer-events:none;transition:opacity .2s;
+  box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#msg:empty{opacity:0}
+#bar .sp{flex:1}
+#bLv[hidden]{display:none}
+/* finestre: introduzione, regole, livelli */
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,20,8,.7);backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.card{background:var(--trav);color:#1c2410;border-radius:18px;padding:20px 20px 16px;width:min(360px,100%);max-height:100%;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:cin .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cin{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+.card.boss{animation:cin .35s cubic-bezier(.2,.9,.3,1.2),shk .5s .35s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(5px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.kick{font:800 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#6b5a33}
+.card h2{font:800 26px/1.05 var(--display);margin:4px 0 8px;text-wrap:balance}
+.card p,.card li{font-size:14px;line-height:1.35}
+.bossname{font:800 34px/1 var(--display);letter-spacing:-.01em;color:#7a2a12;margin:2px 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.quote{font-style:italic;background:#ddd0b1;border-radius:12px;padding:8px 12px;margin:8px 0}
+.vs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.vs .who{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;text-align:center}
+.vs canvas{width:76px;height:76px}
+.vs .x{font:800 18px/1 var(--display);color:#8a7a52}
+.info{font-size:13px;color:#4e4429;margin:4px 0}
+.goals{list-style:none;padding:0;margin:6px 0 4px}
+.goals li{font-size:13px;color:#4e4429;padding:1px 0}
+.help{padding-left:18px;margin:6px 0}
+.help li{margin:5px 0}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;background:#d7cbb0;color:#1c2410}
+.row button.primary{background:#1c2410;color:var(--trav)}
+.lvl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.lvl button{display:flex;align-items:center;gap:10px;text-align:left;background:#ddd0b1;color:#1c2410;min-height:52px;padding:6px 10px;border-radius:12px}
+.lvl button[disabled]{opacity:.5}
+.lvl button.cur{box-shadow:inset 0 0 0 2px #1c2410}
+.lvl canvas{width:34px;height:34px;flex:none}
+.lvl .ln{flex:1;min-width:0}
+.lvl .ln b{display:block;font:800 14px/1.15 var(--display)}
+.lvl .ln span{font-size:11.5px;color:#5b5034;font-weight:500}
+.lvl .lr{font-size:11px;font-weight:700;text-align:right;color:#5b5034}
+@media (max-height:640px){.side .ic{width:30px;height:30px}.sc{font-size:24px}#app{gap:4px;padding-top:4px}}
+@media (prefers-reduced-motion:reduce){.card,.card.boss,.sc.pop{animation:none}}
+</style>
+</head>
+<body data-game="curling">
+<div id="app">
+  <div id="hud">
+    <div class="side me" id="sideP"><span class="ham" id="hamP">🥌</span><canvas class="ic" id="icP" width="76" height="76"></canvas><div class="tx"><div class="nm" id="nmP">Tu</div><div class="scr"><span class="sc" id="scP">0</span><canvas class="bl" id="blP"></canvas></div></div></div>
+    <div class="mid"><div id="toLbl">a 7</div><div id="endLbl"></div><div id="starLbl"></div></div>
+    <div class="side op" id="sideC"><span class="ham" id="hamC">🥌</span><canvas class="ic" id="icC" width="76" height="76"></canvas><div class="tx"><div class="nm" id="nmC"></div><div class="scr"><span class="sc" id="scC">0</span><canvas class="bl" id="blC"></canvas></div></div></div>
+  </div>
+  <div id="wrap"><canvas id="cv" aria-label="Pista di curling"></canvas><div id="msg" aria-live="polite"></div><div id="bubble" aria-live="polite"></div></div>
+  <div id="bar">
+    <button id="bSnd" type="button"></button>
+    <button id="bHelp" type="button" aria-label="?">?</button>
+    <button id="bLv" type="button" hidden></button>
+    <div class="sp"></div>
+    <button id="bSpL" class="spin" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.5A7 7 0 1 1 5 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 3.5v5.4h5.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="bSpR" class="spin" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M6.5 8.5A7 7 0 1 1 5 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 3.5v5.4h5.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
+  </div>
+</div>
+<div id="ov" class="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<script src="suite/art.js"></script><script src="suite/core.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.Cocchia,A=window.CocchiaArt,TAU=Math.PI*2;
+
+/* ===================== testi ===================== */
+var TX={
+ it:{you:"Tu",to:function(n){return"si gioca a "+n;},end:function(n){return"mano "+n;},force:function(n){return"forza "+n;},
+  meTurn:"Tocca a te: trascina all'indietro e lascia",cpuTurn:function(n){return"Tira "+n;},
+  sweep:"Tieni premuto sul ghiaccio per spazzare",sweeping:"Spazza! Spazza!",
+  hamMe:"ultima pietra: tu",hamCpu:"ultima pietra: avversario",
+  hog:"Non ha passato la linea rossa: fuori",out:"Fuori!",hit:"Bocciata!",double:"Doppia!",button:"Bottone!",
+  shotMe:"La pietra più vicina è tua",shotCpu:function(n){return"La più vicina è di "+n;},blank:"Mano nulla: nessuna pietra nella casa",
+  ptsMe:function(n){return"+"+n+" per te";},ptsCpu:function(n,m){return"+"+n+" per "+m;},extra:"Pari: si gioca una mano in più",
+  winBig:"Hai vinto!",loseBig:"Hai perso",play:"Gioca",levels:"Livelli",level:"Livello",close:"Chiudi",record:"Record",
+  spinL:"Effetto a sinistra",spinR:"Effetto a destra",
+  help:"Come si gioca",helpL:["Le tue pietre sono cocchie animate (con la faccina), quelle del computer sono inanimate. Ogni mano si tirano 4 pietre a testa, una per volta.",
+   "Trascina all'indietro come una fionda: la direzione è la mira, la lunghezza è la forza. Lascia per tirare. I puntini mostrano l'inizio della strada.",
+   "Con ↺ e ↻ scegli l'effetto: la pietra gira su sé stessa e curva da quella parte, sempre di più man mano che rallenta.",
+   "Mentre la tua pietra corre, tieni premuto sul ghiaccio per spazzare: va più lontano e curva meno.",
+   "La pietra deve passare la linea rossa, se no esce; esce anche quella che tocca le sponde o supera la linea di fondo. Puoi bocciare le pietre avversarie.",
+   "A fine mano fa punti solo chi ha la pietra più vicina al centro della casa: uno per ogni sua pietra nella casa più vicina della migliore avversaria. Nella mano dopo, l'ultima pietra va a chi non ha fatto punti.",
+   "Vince chi arriva per primo ai punti della partita; dopo 10 mani vince chi è avanti. Tastiera: frecce per mirare e dosare la forza, Q ed E per l'effetto, spazio per tirare e, tenuto premuto, per spazzare."],
+  goals:"Obiettivi",vs:"contro",feat:{flat:"ghiaccio normale",fast:"ghiaccio veloce",slow:"ghiaccio lento",swing:"curva forte",tilt:"pista storta"},
+  fast:"Tieni premuto sul ghiaccio per accelerare",snd:"Audio",ifWin:"se vinci",boss:"Boss",free:"Partita libera",stage:"Tappa",daily:"Sfida del giorno"},
+ en:{you:"You",to:function(n){return"first to "+n;},end:function(n){return"end "+n;},force:function(n){return"strength "+n;},
+  meTurn:"Your turn: drag back and let go",cpuTurn:function(n){return n+" throws";},
+  sweep:"Hold on the ice to sweep",sweeping:"Sweep! Sweep!",
+  hamMe:"last stone: you",hamCpu:"last stone: opponent",
+  hog:"It didn't cross the red line: out",out:"Out!",hit:"Takeout!",double:"Double!",button:"Button!",
+  shotMe:"You're holding shot",shotCpu:function(n){return n+" is holding shot";},blank:"Blank end: no stones in the house",
+  ptsMe:function(n){return"+"+n+" for you";},ptsCpu:function(n,m){return"+"+n+" for "+m;},extra:"Tied: one extra end",
+  winBig:"You won!",loseBig:"You lost",play:"Play",levels:"Levels",level:"Level",close:"Close",record:"Record",
+  spinL:"Curl left",spinR:"Curl right",
+  help:"How to play",helpL:["Your stones are animate cocchie (with a face), the computer's are inanimate. In each end both sides throw 4 stones, one at a time.",
+   "Drag back like a slingshot: the direction is your aim, the length is the strength. Let go to throw. The dots show the start of the path.",
+   "Use ↺ and ↻ to pick the spin: the stone rotates and curls that way, more and more as it slows down.",
+   "While your stone is moving, hold on the ice to sweep: it travels farther and curls less.",
+   "A stone must cross the red line or it is removed; so is a stone that touches the sides or passes the back line. You can knock out the opponent's stones.",
+   "At the end of an end only the side with the stone closest to the centre of the house scores: one point for each of its stones in the house closer than the opponent's best. In the next end the last stone goes to the side that didn't score.",
+   "First to the match points wins; after 10 ends whoever is ahead wins. Keyboard: arrows to aim and set the strength, Q and E for the spin, space to throw and, held down, to sweep."],
+  goals:"Goals",vs:"vs",feat:{flat:"normal ice",fast:"fast ice",slow:"slow ice",swing:"big curl",tilt:"crooked sheet"},
+  fast:"Hold on the ice to speed up",snd:"Sound",ifWin:"if you win",boss:"Boss",free:"Free play",stage:"Stage",daily:"Daily challenge"},
+ fr:{you:"Toi",to:function(n){return"en "+n+" points";},end:function(n){return"manche "+n;},force:function(n){return"force "+n;},
+  meTurn:"À toi : tire en arrière et lâche",cpuTurn:function(n){return n+" lance";},
+  sweep:"Maintiens le doigt sur la glace pour balayer",sweeping:"Balaie ! Balaie !",
+  hamMe:"dernière pierre : toi",hamCpu:"dernière pierre : l'adversaire",
+  hog:"Elle n'a pas franchi la ligne rouge : retirée",out:"Sortie !",hit:"Sortie de pierre !",double:"Double !",button:"Bouton !",
+  shotMe:"Tu as la pierre la plus proche",shotCpu:function(n){return n+" a la pierre la plus proche";},blank:"Manche nulle : aucune pierre dans la maison",
+  ptsMe:function(n){return"+"+n+" pour toi";},ptsCpu:function(n,m){return"+"+n+" pour "+m;},extra:"Égalité : une manche de plus",
+  winBig:"Tu as gagné !",loseBig:"Tu as perdu",play:"Jouer",levels:"Niveaux",level:"Niveau",close:"Fermer",record:"Record",
+  spinL:"Effet à gauche",spinR:"Effet à droite",
+  help:"Comment jouer",helpL:["Tes pierres sont des cocchie animées (avec un visage), celles de l'ordinateur sont inanimées. À chaque manche, chacun lance 4 pierres, une à la fois.",
+   "Tire en arrière comme un lance-pierre : la direction donne la visée, la longueur donne la force. Lâche pour lancer. Les points montrent le début du chemin.",
+   "Avec ↺ et ↻ tu choisis l'effet : la pierre tourne sur elle-même et dévie de ce côté, de plus en plus en ralentissant.",
+   "Pendant que ta pierre glisse, maintiens le doigt sur la glace pour balayer : elle va plus loin et dévie moins.",
+   "La pierre doit franchir la ligne rouge, sinon elle est retirée ; de même si elle touche les bords ou dépasse la ligne arrière. Tu peux sortir les pierres adverses.",
+   "En fin de manche, seul le camp qui a la pierre la plus proche du centre de la maison marque : un point par pierre dans la maison plus proche que la meilleure adverse. À la manche suivante, la dernière pierre revient au camp qui n'a pas marqué.",
+   "Le premier qui atteint les points de la partie gagne ; après 10 manches, celui qui mène gagne. Au clavier : flèches pour viser et doser, Q et E pour l'effet, espace pour lancer et, maintenu, pour balayer."],
+  goals:"Objectifs",vs:"contre",feat:{flat:"glace normale",fast:"glace rapide",slow:"glace lente",swing:"forte courbe",tilt:"piste penchée"},
+  fast:"Maintiens le doigt sur la glace pour accélérer",snd:"Son",ifWin:"si tu gagnes",boss:"Boss",free:"Partie libre",stage:"Étape",daily:"Défi du jour"},
+ de:{you:"Du",to:function(n){return"bis "+n;},end:function(n){return"End "+n;},force:function(n){return"Stärke "+n;},
+  meTurn:"Du bist dran: nach hinten ziehen und loslassen",cpuTurn:function(n){return n+" spielt";},
+  sweep:"Auf dem Eis gedrückt halten zum Wischen",sweeping:"Wischen! Wischen!",
+  hamMe:"letzter Stein: du",hamCpu:"letzter Stein: Gegner",
+  hog:"Nicht über die rote Linie: raus",out:"Raus!",hit:"Rausgeschossen!",double:"Doppelt!",button:"Button!",
+  shotMe:"Dein Stein liegt am nächsten",shotCpu:function(n){return n+" liegt am nächsten";},blank:"Leeres End: kein Stein im Haus",
+  ptsMe:function(n){return"+"+n+" für dich";},ptsCpu:function(n,m){return"+"+n+" für "+m;},extra:"Gleichstand: ein Zusatz-End",
+  winBig:"Gewonnen!",loseBig:"Verloren",play:"Spielen",levels:"Stufen",level:"Stufe",close:"Schließen",record:"Rekord",
+  spinL:"Drall nach links",spinR:"Drall nach rechts",
+  help:"So wird gespielt",helpL:["Deine Steine sind belebte Cocchie (mit Gesicht), die des Computers sind unbelebt. In jedem End spielt jede Seite 4 Steine, abwechselnd.",
+   "Zieh nach hinten wie bei einer Schleuder: die Richtung ist das Ziel, die Länge die Kraft. Loslassen zum Spielen. Die Punkte zeigen den Anfang des Wegs.",
+   "Mit ↺ und ↻ wählst du den Drall: der Stein dreht sich und läuft zu dieser Seite, immer stärker, je langsamer er wird.",
+   "Während dein Stein läuft, halte auf dem Eis gedrückt, um zu wischen: er läuft weiter und biegt weniger ab.",
+   "Ein Stein muss die rote Linie überqueren, sonst kommt er raus; ebenso, wenn er die Seiten berührt oder über die Hinterlinie läuft. Du kannst gegnerische Steine rausschießen.",
+   "Am Ende eines Ends punktet nur, wer den Stein am nächsten an der Hausmitte hat: ein Punkt für jeden eigenen Stein im Haus, der näher liegt als der beste gegnerische. Im nächsten End hat, wer nicht gepunktet hat, den letzten Stein.",
+   "Wer zuerst die Punktzahl der Partie erreicht, gewinnt; nach 10 Ends gewinnt, wer vorn liegt. Tastatur: Pfeile zum Zielen und Dosieren, Q und E für den Drall, Leertaste zum Spielen und, gedrückt gehalten, zum Wischen."],
+  goals:"Ziele",vs:"gegen",feat:{flat:"normales Eis",fast:"schnelles Eis",slow:"langsames Eis",swing:"starker Drall",tilt:"schiefe Bahn"},
+  fast:"Auf dem Eis gedrückt halten zum Beschleunigen",snd:"Ton",ifWin:"wenn du gewinnst",boss:"Boss",free:"Freies Spiel",stage:"Etappe",daily:"Tagesaufgabe"},
+ es:{you:"Tú",to:function(n){return"a "+n+" puntos";},end:function(n){return"entrada "+n;},force:function(n){return"fuerza "+n;},
+  meTurn:"Te toca: arrastra hacia atrás y suelta",cpuTurn:function(n){return"Lanza "+n;},
+  sweep:"Mantén pulsado el hielo para barrer",sweeping:"¡Barre! ¡Barre!",
+  hamMe:"última piedra: tú",hamCpu:"última piedra: rival",
+  hog:"No ha pasado la línea roja: fuera",out:"¡Fuera!",hit:"¡Sacada!",double:"¡Doble!",button:"¡Botón!",
+  shotMe:"La piedra más cercana es tuya",shotCpu:function(n){return"La más cercana es de "+n;},blank:"Entrada nula: ninguna piedra en la casa",
+  ptsMe:function(n){return"+"+n+" para ti";},ptsCpu:function(n,m){return"+"+n+" para "+m;},extra:"Empate: una entrada más",
+  winBig:"¡Has ganado!",loseBig:"Has perdido",play:"Jugar",levels:"Niveles",level:"Nivel",close:"Cerrar",record:"Récord",
+  spinL:"Efecto a la izquierda",spinR:"Efecto a la derecha",
+  help:"Cómo se juega",helpL:["Tus piedras son cocchie animadas (con carita), las del ordenador son inanimadas. En cada entrada cada uno lanza 4 piedras, una por turno.",
+   "Arrastra hacia atrás como un tirachinas: la dirección es la puntería, la longitud es la fuerza. Suelta para lanzar. Los puntos muestran el comienzo del camino.",
+   "Con ↺ y ↻ eliges el efecto: la piedra gira sobre sí misma y se curva hacia ese lado, cada vez más a medida que frena.",
+   "Mientras tu piedra avanza, mantén pulsado el hielo para barrer: llega más lejos y se curva menos.",
+   "La piedra debe pasar la línea roja, si no sale; también sale la que toca los lados o pasa la línea de fondo. Puedes sacar las piedras del rival.",
+   "Al final de la entrada solo puntúa quien tiene la piedra más cercana al centro de la casa: un punto por cada piedra suya en la casa más cercana que la mejor del rival. En la entrada siguiente la última piedra es para quien no ha puntuado.",
+   "Gana quien llega primero a los puntos de la partida; tras 10 entradas gana quien va por delante. Con el teclado: flechas para apuntar y dosificar, Q y E para el efecto, espacio para lanzar y, mantenido, para barrer."],
+  goals:"Objetivos",vs:"contra",feat:{flat:"hielo normal",fast:"hielo rápido",slow:"hielo lento",swing:"mucha curva",tilt:"pista torcida"},
+  fast:"Mantén pulsado el hielo para acelerar",snd:"Sonido",ifWin:"si ganas",boss:"Jefe",free:"Partida libre",stage:"Etapa",daily:"Reto del día"},
+ ru:{you:"Ты",to:function(n){return"до "+n;},end:function(n){return"энд "+n;},force:function(n){return"сила "+n;},
+  meTurn:"Твой ход: оттяни назад и отпусти",cpuTurn:function(n){return"Бросает: "+n;},
+  sweep:"Удерживай палец на льду, чтобы тереть",sweeping:"Три! Три!",
+  hamMe:"последний камень: ты",hamCpu:"последний камень: соперник",
+  hog:"Не пересёк красную линию: убран",out:"Вылетел!",hit:"Выбил!",double:"Дубль!",button:"В центр!",
+  shotMe:"Ближе всех твой камень",shotCpu:function(n){return"Ближе всех камень соперника: "+n;},blank:"Пустой энд: в доме нет камней",
+  ptsMe:function(n){return"+"+n+" тебе";},ptsCpu:function(n,m){return"+"+n+": "+m;},extra:"Ничья: дополнительный энд",
+  winBig:"Победа!",loseBig:"Поражение",play:"Играть",levels:"Уровни",level:"Уровень",close:"Закрыть",record:"Рекорд",
+  spinL:"Подкрутка влево",spinR:"Подкрутка вправо",
+  help:"Как играть",helpL:["Твои камни — живые коккьи (с мордочкой), у компьютера — неживые. В каждом энде каждый бросает по 4 камня, по очереди.",
+   "Оттяни назад, как рогатку: направление — это прицел, длина — сила. Отпусти, чтобы бросить. Точки показывают начало пути.",
+   "Кнопками ↺ и ↻ выбери подкрутку: камень вращается и закручивается в эту сторону, всё сильнее по мере замедления.",
+   "Пока твой камень скользит, удерживай палец на льду, чтобы тереть: он уйдёт дальше и закрутится меньше.",
+   "Камень должен пересечь красную линию, иначе его убирают; также убирают камень, коснувшийся бортов или ушедший за заднюю линию. Можно выбивать камни соперника.",
+   "В конце энда очки получает только тот, чей камень ближе всех к центру дома: по одному за каждый свой камень в доме ближе лучшего камня соперника. В следующем энде последний камень у того, кто не набрал очков.",
+   "Побеждает тот, кто первым наберёт очки партии; после 10 эндов побеждает тот, кто впереди. Клавиатура: стрелки — прицел и сила, Q и E — подкрутка, пробел — бросок, а если держать — натирание."],
+  goals:"Цели",vs:"против",feat:{flat:"обычный лёд",fast:"быстрый лёд",slow:"медленный лёд",swing:"сильная подкрутка",tilt:"кривая дорожка"},
+  fast:"Удерживай палец на льду, чтобы ускорить",snd:"Звук",ifWin:"если победишь",boss:"Босс",free:"Свободная игра",stage:"Этап",daily:"Задание дня"}
+};
+function T(k){var o=TX[C.lang]||TX.en,v=o[k];if(v===undefined)v=TX.en[k];if(typeof v==="function")return v.apply(null,[].slice.call(arguments,1));return v;}
+/* le battute dell'avversario: presentazione, punto suo, punto tuo, bocciata */
+var LINES={
+ gen:{it:["Il ghiaccio non perdona, sai?","Punto mio!","Bella mano, lo ammetto.","Via dalla casa!"],
+  en:["The ice doesn't forgive, you know?","My point!","Nice end, I admit it.","Out of the house!"],
+  fr:["La glace ne pardonne pas, tu sais ?","Point pour moi !","Belle manche, je l'avoue.","Hors de la maison !"],
+  de:["Das Eis verzeiht nichts, weißt du?","Mein Punkt!","Schönes End, zugegeben.","Raus aus dem Haus!"],
+  es:["El hielo no perdona, ¿sabes?","¡Punto mío!","Buena entrada, lo admito.","¡Fuera de la casa!"],
+  ru:["Лёд не прощает ошибок, знаешь?","Моё очко!","Хороший энд, признаю.","Вон из дома!"]}
+};
+
+/* ===================== la pista e la fisica =====================
+   Coordinate del mondo: pista larga FW e lunga FL, y=0 in fondo (lontano), y=FL dalla parte di chi tira.
+   La casa e' centrata in (FW/2, TEE). Attrito costante del ghiaccio; la pietra che gira curva verso il suo verso,
+   sempre di piu' man mano che rallenta. Spazzare toglie attrito e curva. */
+var FW=280,FL=780,RS=11,TEE=170,RH=105,BACK=TEE-RH,HOG=TEE+250,LY=FL-60,EB=14,
+    FRIC=48,CU=50,V0=40,SWF=.85,SWC=.6,EST=.9,DMAX=800,NB=4,STEP=1/240,MAXE=10,BUT=RH*.11;
+var F={fric:1,curl:1,tilt:0,f:{}};
+function stopped(b){return b.vx===0&&b.vy===0;}
+/* un passo della fisica; ev riceve gli eventi (urti, uscite). solo: senza sponde ne' uscite (per mirare) */
+function step(bs,dt,ev,solo){
+  var n=bs.length,i,j,b,c,sp,fr,a,ox,oy,s2,k,dx,dy,d,nx,ny,vn,ov,J;
+  for(i=0;i<n;i++){b=bs[i];if(!b.on||stopped(b))continue;
+    sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy);fr=FRIC*F.fric*(b.sw?SWF:1);
+    if(sp<=fr*dt){b.vx=0;b.vy=0;continue;}
+    if(b.spin){a=b.spin*CU*F.curl*(b.sw?SWC:1)*V0/(sp+V0)*dt;ox=b.vx;oy=b.vy;b.vx+=a*(-oy/sp);b.vy+=a*(ox/sp);
+      s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy);b.vx*=sp/s2;b.vy*=sp/s2;}
+    if(F.tilt)b.vx+=F.tilt*dt;
+    k=1-fr*dt/sp;b.vx*=k;b.vy*=k;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=(b.spin||0)*dt*1.6;
+    if(solo)continue;
+    if(b.x<b.r||b.x>FW-b.r||b.y<BACK-b.r||b.y>FL-b.r){b.on=false;b.vx=b.vy=0;if(ev)ev("out",b,null,sp);continue;}
+  }
+  if(solo)return;
+  for(i=0;i<n;i++){b=bs[i];if(!b.on)continue;
+    for(j=i+1;j<n;j++){c=bs[j];if(!c.on)continue;
+      if(stopped(b)&&stopped(c))continue;
+      dx=c.x-b.x;dy=c.y-b.y;d=dx*dx+dy*dy;if(d>=(b.r+c.r)*(b.r+c.r))continue;
+      d=Math.sqrt(d)||.001;nx=dx/d;ny=dy/d;ov=(b.r+c.r-d)/2;
+      b.x-=nx*ov;b.y-=ny*ov;c.x+=nx*ov;c.y+=ny*ov;
+      vn=(c.vx-b.vx)*nx+(c.vy-b.vy)*ny;
+      if(vn<0){J=-(1+EST)*vn/2;b.vx-=J*nx;b.vy-=J*ny;c.vx+=J*nx;c.vy+=J*ny;b.spin*=.25;c.spin*=.25;b.sw=c.sw=false;if(ev)ev("hit",b,c,-vn);}
+    }
+  }
+}
+function moving(bs){for(var i=0;i<bs.length;i++){var b=bs[i];if(b.on&&!stopped(b))return true;}return false;}
+function settle(bs,ev){var k=0;while(moving(bs)&&k<9000){step(bs,STEP,ev,false);k++;}return bs;}
+function cloneB(b){return{t:b.t,x:b.x,y:b.y,vx:b.vx,vy:b.vy,r:b.r,on:b.on,spin:b.spin||0,rot:0,sw:false};}
+function speedFor(d){return Math.sqrt(2*FRIC*Math.max(0,d));}
+function setVel(b,ang,f,spin){var v=speedFor(f*DMAX);b.vx=Math.sin(ang)*v;b.vy=-Math.cos(ang)*v;b.spin=spin;}
+/* il ghiaccio della partita */
+function buildIce(f,rnd){var I={fric:1,curl:1,tilt:0,f:f||{}};
+  if(f.fast)I.fric=.86;if(f.slow)I.fric=1.14;if(f.swing)I.curl=1.45;
+  if(f.tilt)I.tilt=(rnd()<.5?-1:1)*(3+rnd()*1.5);return I;}
+
+/* ===================== regole ===================== */
+function dT(b){return Math.hypot(b.x-FW/2,b.y-TEE);}
+function inHouse(b){return b.on&&dT(b)-b.r<=RH;}
+function other(t){return t==="P"?"C":"P";}
+function houseList(bs){return bs.filter(inHouse).sort(function(a,b){return dT(a)-dT(b);});}
+/* chi segna e quante pietre valgono: quelle della squadra piu' vicina, prima della migliore avversaria */
+function scoreEnd(bs){var L=houseList(bs);if(!L.length)return{team:null,n:0,stones:[],ob:0};
+  var tm=L[0].t,list=[],ob=0;for(var i=0;i<L.length;i++){if(L[i].t!==tm){ob=dT(L[i]);break;}list.push(L[i]);}
+  return{team:tm,n:list.length,stones:list,ob:ob};}
+function evalFor(bs,me){var L=houseList(bs),v=0,i;
+  for(i=0;i<L.length;i++)v+=L[i].t===me?6:-6;
+  if(L.length){var r=scoreEnd(bs),gap=r.ob?r.ob-dT(L[0]):RH+RS-dT(L[0]);v+=(r.team===me?1:-1)*(100*r.n+Math.min(60,gap));
+    if(r.team===me)bs.forEach(function(b){if(b.on&&b.t===me&&b.y>TEE+RH&&b.y<HOG&&Math.abs(b.x-FW/2)<45)v+=10;});}
+  return v;}
+
+/* ===================== il computer =====================
+   Pensa simulando i tiri sul ghiaccio vero (attrito, curva, pendenza, urti) e sceglie il migliore;
+   poi la mano trema secondo la forza: errore di mira (rad) e di forza (frazione). */
+var ANG=[0,.05,.04,.033,.027,.023,.02,.017,.015,.013,.011],POW=[0,.12,.1,.085,.072,.062,.055,.049,.044,.04,.036],
+    BLUNDER=[0,.3,.2,.12,.07,.04,.025,.015,.01,0,0];
+function gauss(){var u=1-Math.random(),v=Math.random(),g=Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);return Math.max(-2.5,Math.min(2.5,g));}
+function solo(ang,f,spin,stopY){var b={t:"X",x:FW/2,y:LY,vx:0,vy:0,r:RS,on:true,spin:0,rot:0},bs=[b],k=0;setVel(b,ang,f,spin);
+  while(!stopped(b)&&k<9000){step(bs,STEP,null,true);k++;if(stopY!=null&&b.y<=stopY)return{x:b.x,y:b.y,reach:true};}return{x:b.x,y:b.y,reach:false};}
+/* un accosto: la pietra deve fermarsi in (tx,ty) */
+function solveDraw(tx,ty,spin,it){var dist=LY-ty,ang=Math.atan2(tx-FW/2,dist),f=dist/DMAX*F.fric;
+  for(var i=0;i<it;i++){var e=solo(ang,f,spin);ang+=(tx-e.x)/dist*.95;f+=(e.y-ty)/DMAX*F.fric*.95;}
+  return{ang:ang,f:Math.max(.2,Math.min(1.05,f)),spin:spin};}
+/* una bocciata: la pietra deve passare per (tx,ty) con forza f */
+function solveHit(tx,ty,spin,f,it){var dist=LY-ty,ang=Math.atan2(tx-FW/2,dist);
+  for(var i=0;i<it;i++){var e=solo(ang,f,spin,ty);if(!e.reach)f=Math.min(1.05,f+.08);ang+=(tx-e.x)/dist*.95;}
+  return{ang:ang,f:f,spin:spin};}
+function noisy(sh,lv){return{ang:sh.ang+gauss()*ANG[lv],f:Math.max(.1,Math.min(1.08,sh.f*(1+gauss()*POW[lv]))),spin:sh.spin,kind:sh.kind};}
+function Planner(bs,me,lv){
+  this.base=bs.filter(function(b){return b.on;}).map(cloneB);this.me=me;this.lv=lv;this.c=[];this.i=0;this.best=null;this.bv=-1e9;
+  var self=this,it=lv>=6?5:lv>=3?3:2,spins=lv>=3?[1,-1]:[Math.random()<.5?1:-1];
+  var tg=[[0,0],[0,22]];
+  if(lv>=3)tg=tg.concat([[-30,0],[30,0],[0,-35],[0,45]]);
+  if(lv>=6)tg=tg.concat([[-25,-50],[25,-50],[-40,28],[40,28],[0,RH+50],[-25,RH+40],[25,RH+40]]);
+  tg.forEach(function(t){spins.forEach(function(s){var sh=solveDraw(FW/2+t[0],TEE+t[1],s,it);sh.kind="draw";self.c.push(sh);});});
+  if(lv>=3){var op=other(me),ts=this.base.filter(function(b){return b.t===op&&(inHouse(b)||(lv>=7&&b.y>TEE+RH&&b.y<HOG&&Math.abs(b.x-FW/2)<50));});
+    ts.sort(function(a,b){return dT(a)-dT(b);});ts=ts.slice(0,lv>=7?3:2);
+    var offs=lv>=7?[0,-RS*.6,RS*.6]:[0],fs=lv>=5?[.95,1.05]:[1];
+    ts.forEach(function(t){offs.forEach(function(o){spins.forEach(function(s){fs.forEach(function(f){var sh=solveHit(t.x+o,t.y,s,f,Math.min(it,3));sh.kind="hit";self.c.push(sh);});});});});}
+}
+Planner.prototype.work=function(ms){
+  var t0=performance.now(),me=this.me;
+  while(this.i<this.c.length){var c=this.c[this.i++],bs=this.base.map(cloneB),p={t:me,x:FW/2,y:LY,vx:0,vy:0,r:RS,on:true,spin:0,rot:0},hit=false;
+    setVel(p,c.ang,c.f,c.spin);bs.push(p);settle(bs,function(k,a,b){if(k==="hit"&&(a===p||b===p))hit=true;});
+    if(p.on&&!hit&&p.y+RS>HOG)p.on=false;
+    c.v=evalFor(bs,me);if(c.v>this.bv){this.bv=c.v;this.best=c;}
+    if(performance.now()-t0>ms)return false;}
+  return true;};
+Planner.prototype.pick=function(){var b=this.best||this.c[0];if(Math.random()<BLUNDER[this.lv])b=this.c[Math.floor(Math.random()*this.c.length)];return noisy(b,this.lv);};
+
+/* ===================== configurazione della partita ===================== */
+var LV=[
+ {n:"Piazza del Popolo d'inverno",cpu:1,to:5,f:{},p:2,c:1},
+ {n:"Laghetto di Colle San Marco",cpu:2,to:5,f:{},p:3,c:2},
+ {n:"Pista di San Giacomo",cpu:3,to:5,f:{fast:1},p:4,c:3},
+ {n:"Monte Piselli",cpu:4,to:7,f:{swing:1},p:5,c:5},
+ {n:"Forca Canapine",cpu:5,to:7,f:{tilt:1},p:6,c:7},
+ {n:"Lago di Pilato",cpu:6,to:7,f:{slow:1,swing:1},p:7,c:8},
+ {n:"Monte Vettore",cpu:8,to:7,f:{fast:1,tilt:1},p:9,c:10},
+ {n:"Il Tronto gelato",cpu:10,to:7,f:{fast:1,swing:1,tilt:1},p:12,c:14}
+];
+var SV=C.load("curling");if(!SV||typeof SV!=="object")SV={};SV.un=Math.max(1,Math.min(LV.length,SV.un|0||1));SV.best=SV.best||{};SV.won=SV.won||{};
+function persist(){C.save("curling",SV);}
+var stg=C.stage,mode=C.mode,lvIdx=Math.min(LV.length,SV.un)-1;
+var cfg=null,fixedF=null;
+function featsFor(cpu,rnd){var f={};if(cpu>=3&&cpu<=5){if(rnd()<.5)f.fast=1;else f.swing=1;}
+  else if(cpu>=6&&cpu<=7){f.tilt=1;if(rnd()<.5)f.swing=1;else f.slow=1;}
+  else if(cpu>=8){f.tilt=1;f.fast=1;if(rnd()<.5)f.swing=1;}return f;}
+function lvForCpu(cpu){for(var i=0;i<LV.length;i++)if(LV[i].cpu>=cpu)return LV[i];return LV[LV.length-1];}
+function makeCfg(){
+  if(mode==="libero"||!stg){var L=LV[lvIdx];return{cpu:L.cpu,to:L.to,F:buildIce(L.f,A.rng(7001+lvIdx*53)),p:L.p,c:L.c,boss:null,name:L.n};}
+  var p=stg.p||{},cpu=Math.max(1,Math.min(10,p.cpu|0||3)),to=Math.max(1,p.to|0||7),ref=lvForCpu(cpu);
+  var Fd=fixedF||(fixedF=buildIce(featsFor(cpu,C.rand),C.rand));
+  return{cpu:cpu,to:to,F:Fd,p:ref.p,c:ref.c,boss:stg.boss?"gen":null,bossName:stg.boss,name:null};
+}
+
+/* ===================== stato della partita ===================== */
+var rollT=0,swT=0,fastHint=3,G=null,state="intro",tState=0,lastF=null,hold=false,sweepIn=false,sweepKey=false,auto=0,autoSpeed=1,ghosts=[];
+function mkStone(t,i){var b={t:t,i:i,x:FW/2,y:LY,vx:0,vy:0,r:RS,on:false,spin:0,rot:0,sw:false,alpha:1};
+  b.rank=t==="P"?cfg.p:cfg.c;b.set=t==="C"?"i":"a";b.shiny=C.rollShiny();return b;}
+function newMatch(){
+  timers.length=0;pointer=null;kb.on=false;
+  cfg=makeCfg();F=cfg.F;
+  G={score:{P:0,C:0},end:0,hammer:"C",stones:{P:[],C:[]},left:{P:NB,C:NB},thrown:0,stats:{button:0,big:0},turn:null,proj:null,planner:null,done:false,spin:1};
+  for(var i=0;i<NB;i++){G.stones.P.push(mkStone("P",i));G.stones.C.push(mkStone("C",i));}
+  G.bodies=G.stones.P.concat(G.stones.C);
+  parts=[];floats=[];ghosts=[];lastF=null;
+  bg=null;cam.s=0;layout();hudIcons();hud();spinBtns();
+}
+function oppName(){if(cfg.boss)return cfg.bossName;var n=C.names("i")[cfg.c];return n.charAt(0).toUpperCase()+n.slice(1);}
+function myName(){return C.names("a")[cfg.p];}
+
+/* ===================== disegno =====================
+   La pista e' disegnata una volta su una tela grande (bg) in coordinate del mondo; la telecamera la inquadra:
+   tutta la pista quando si mira, poi segue la pietra e si ferma sulla casa. */
+var cv=document.getElementById("cv"),g=cv.getContext("2d"),wrap=document.getElementById("wrap");
+var DPR=1,CW=0,CH=0,PX=1,OX=0,OY=0,bg=null,BGK=0,sFull=1,sZoom=1,VH=470,cam={s:0,cy:FL/2};
+var msgDim=false,parts=[],floats=[],shake=0,pointer=null,kb={on:false,ang:0,f:.6},tNow=0,preview=null,prevKey="";
+function layout(){
+  var r=wrap.getBoundingClientRect();CW=Math.max(100,r.width);CH=Math.max(160,r.height);DPR=Math.min(window.devicePixelRatio||1,2.5);
+  cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
+  sFull=Math.min((CW-6)/(FW+EB*2),(CH-6)/(FL+EB*2));sZoom=Math.max(sFull,Math.min((CW-6)/(FW+EB*2),(CH-6)/VH));
+  var k=Math.min(4,Math.max(1.5,Math.ceil(sZoom*DPR*2)/2));if(k!==BGK||!bg){BGK=k;buildBg();}
+  if(!cam.s){cam.s=sFull;cam.cy=FL/2;}
+}
+function hexRgb(h){h=h.replace("#","");var n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255];}
+function shade(h,k){var c=hexRgb(h);return"rgb("+c.map(function(v){return Math.round(k>0?v+(255-v)*k:v*(1+k));}).join(",")+")";}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function buildBg(){
+  var K=BGK;bg=document.createElement("canvas");bg.width=Math.round((FW+EB*2)*K);bg.height=Math.round((FL+EB*2)*K);
+  var c=bg.getContext("2d"),rn=A.rng(1212),i,x,y;c.scale(K,K);c.translate(EB,EB);
+  /* sponde di legno scuro */
+  var eg=c.createLinearGradient(-EB,0,FW+EB,0);eg.addColorStop(0,"#5b4630");eg.addColorStop(.5,"#3e2e1d");eg.addColorStop(1,"#2e2215");
+  c.fillStyle=eg;rrect(c,-EB,-EB,FW+EB*2,FL+EB*2,9);c.fill();
+  c.strokeStyle="rgba(255,240,210,.18)";c.lineWidth=1;rrect(c,-EB+1,-EB+1,FW+EB*2-2,FL+EB*2-2,8);c.stroke();
+  /* ghiaccio */
+  c.save();c.beginPath();c.rect(0,0,FW,FL);c.clip();
+  var ig=c.createLinearGradient(0,0,0,FL);ig.addColorStop(0,"#eef6fb");ig.addColorStop(.5,"#e3eef6");ig.addColorStop(1,"#edf5fa");c.fillStyle=ig;c.fillRect(0,0,FW,FL);
+  for(i=0;i<22;i++){x=rn()*FW;y=rn()*FL;var rr=40+rn()*90,gr=c.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,rn()<.5?"rgba(255,255,255,.35)":"rgba(150,185,210,.12)");gr.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=gr;c.fillRect(x-rr,y-rr,rr*2,rr*2);}
+  /* il pebble: goccioline ghiacciate */
+  for(i=0;i<FW*FL/55;i++){x=rn()*FW;y=rn()*FL;c.fillStyle=rn()<.5?"rgba(255,255,255,.55)":"rgba(140,175,200,.16)";c.beginPath();c.arc(x,y,.4+rn()*.8,0,TAU);c.fill();}
+  c.strokeStyle="rgba(150,180,205,.18)";c.lineWidth=.6;for(i=0;i<30;i++){x=rn()*FW;y=rn()*FL;c.beginPath();c.moveTo(x,y);c.lineTo(x+(rn()-.5)*60,y+(rn()-.5)*12);c.stroke();}
+  /* la casa: blu, bianco, rosso, bottone */
+  var hx=FW/2,hy=TEE;
+  [[RH,"#2f6fb5"],[RH*2/3,"#f4f8fb"],[RH/3,"#c8382b"],[BUT,"#f4f8fb"]].forEach(function(q){c.fillStyle=q[1];c.globalAlpha=.88;c.beginPath();c.arc(hx,hy,q[0],0,TAU);c.fill();c.globalAlpha=1;
+    c.strokeStyle="rgba(20,40,70,.25)";c.lineWidth=.6;c.stroke();});
+  c.globalAlpha=.35;c.save();c.translate(hx,hy);c.scale(BUT*.85,BUT*.85);A.paintShell(c,0,{});c.restore();c.globalAlpha=1;
+  /* il ghiaccio sopra la vernice */
+  c.fillStyle="rgba(255,255,255,.12)";c.beginPath();c.arc(hx,hy,RH,0,TAU);c.fill();
+  /* le linee */
+  c.strokeStyle="rgba(30,50,80,.55)";c.lineWidth=1.1;
+  c.beginPath();c.moveTo(FW/2,BACK-40);c.lineTo(FW/2,FL-20);c.stroke();
+  c.beginPath();c.moveTo(0,TEE);c.lineTo(FW,TEE);c.stroke();
+  c.beginPath();c.moveTo(0,BACK);c.lineTo(FW,BACK);c.stroke();
+  c.strokeStyle="#c8382b";c.lineWidth=3.2;c.beginPath();c.moveTo(0,HOG);c.lineTo(FW,HOG);c.stroke();
+  c.strokeStyle="rgba(200,56,43,.5)";c.lineWidth=2;c.beginPath();c.moveTo(0,LY-26);c.lineTo(FW,LY-26);c.stroke();
+  /* scritta sul ghiaccio e il blocco di partenza */
+  c.save();c.translate(FW/2,(HOG+LY)/2);c.rotate(-Math.PI/2);c.fillStyle="rgba(47,111,181,.13)";c.font="800 34px 'Bricolage Grotesque','Arial Black',sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("OPEN COCCHIA",0,0);c.restore();
+  c.fillStyle="#2b2b2b";rrect(c,FW/2-14,FL-24,10,12,2);c.fill();rrect(c,FW/2+4,FL-24,10,12,2);c.fill();
+  /* frecce della pista storta */
+  if(F.tilt){c.fillStyle="rgba(47,111,181,.35)";var sg=F.tilt>0?1:-1;for(i=1;i<=6;i++){var ay=FL*i/7;[14,FW-14].forEach(function(ax){c.save();c.translate(ax,ay);c.scale(sg,1);c.beginPath();c.moveTo(6,0);c.lineTo(-4,-5);c.lineTo(-1.5,0);c.lineTo(-4,5);c.closePath();c.fill();c.restore();});}}
+  /* ombra interna delle sponde */
+  var gg=c.createLinearGradient(0,0,8,0);gg.addColorStop(0,"rgba(0,20,40,.18)");gg.addColorStop(1,"rgba(0,20,40,0)");c.fillStyle=gg;c.fillRect(0,0,8,FL);
+  gg=c.createLinearGradient(FW,0,FW-8,0);gg.addColorStop(0,"rgba(0,20,40,.15)");gg.addColorStop(1,"rgba(0,20,40,0)");c.fillStyle=gg;c.fillRect(FW-8,0,8,FL);
+  gg=c.createLinearGradient(0,0,0,8);gg.addColorStop(0,"rgba(0,20,40,.2)");gg.addColorStop(1,"rgba(0,20,40,0)");c.fillStyle=gg;c.fillRect(0,0,FW,8);
+  c.restore();
+}
+function W2X(x){return OX+x*PX;}function W2Y(y){return OY+y*PX;}
+/* dove guarda la telecamera */
+function camTarget(){
+  var full={s:sFull,cy:FL/2},lo=VH/2-EB,hi=FL+EB-VH/2,p=G&&G.proj;
+  if(!G||state==="intro"||state==="aim"||state==="cpuaim"||state==="over")return full;
+  if(state==="roll"&&p&&p.on)return{s:sZoom,cy:Math.max(lo,Math.min(hi,p.y-VH*.12))};
+  return{s:sZoom,cy:lo};
+}
+function updCam(dt){var t=camTarget(),k=Math.min(1,dt*2.6);cam.s+=(t.s-cam.s)*k;cam.cy+=(t.cy-cam.cy)*k;
+  /* mai oltre i bordi della pista */
+  var half=cv.height/2/(cam.s*DPR);if(half*2>=FL+EB*2)cam.cy=FL/2;else cam.cy=Math.max(half-EB,Math.min(FL+EB-half,cam.cy));
+  PX=cam.s*DPR;OX=(cv.width-FW*PX)/2;OY=cv.height/2-cam.cy*PX;}
+function drawStone(c,b,alpha){var x=W2X(b.x),y=W2Y(b.y),r=b.r*PX;c.globalAlpha=alpha==null?b.alpha:alpha;
+  c.fillStyle="rgba(10,30,50,.22)";c.beginPath();c.ellipse(x+r*.18,y+r*.26,r*1.02,r*.92,0,0,TAU);c.fill();
+  var gr=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.05);gr.addColorStop(0,"#c9ccd0");gr.addColorStop(.6,"#8b9097");gr.addColorStop(1,"#4b5057");
+  c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+  c.lineWidth=Math.max(1.5,r*.2);c.strokeStyle=b.t==="P"?"#f5b93b":"#d8452f";c.beginPath();c.arc(x,y,r*.82,0,TAU);c.stroke();
+  var sp=A.sprite(b.rank,Math.round(r*.68*2)/2,{set:b.set,shiny:b.shiny});
+  c.save();c.translate(x,y);c.rotate(b.rot||0);c.drawImage(sp,-sp.width/2,-sp.height/2);c.restore();
+  c.globalAlpha=1;}
+function render(){
+  var c=g;c.setTransform(1,0,0,1,0,0);c.fillStyle="#2b3619";c.fillRect(0,0,cv.width,cv.height);
+  if(shake>0){c.translate((Math.random()-.5)*shake*DPR,(Math.random()-.5)*shake*DPR);}
+  if(bg){c.save();c.translate(OX-EB*PX,OY-EB*PX);c.scale(PX/BGK,PX/BGK);c.drawImage(bg,0,0);c.restore();}
+  if(!G)return;
+  var dim=G.bodies.some(function(b){return b.on&&W2Y(b.y)<50*DPR;});if(dim!==msgDim){msgDim=dim;$("msg").style.opacity=dim?".35":"";}
+  if(state==="count")drawCount(c);
+  ghosts.forEach(function(o){drawStone(c,o,o.alpha);});
+  G.bodies.forEach(function(b){if(b.on&&b!==G.proj)drawStone(c,b);});
+  drawParts(c);
+  if(G.proj&&G.proj.on){drawAim(c);if(G.proj.sw&&!stopped(G.proj))drawBrooms(c,G.proj);drawStone(c,G.proj);}
+  drawFloats(c);
+}
+function drawCount(c){var cn=G.cnt;if(!cn)return;var hx=W2X(FW/2),hy=W2Y(TEE);c.save();c.lineWidth=Math.max(1.5,2*DPR);c.setLineDash([5*DPR,4*DPR]);
+  for(var i=0;i<cn.shown;i++){var b=cn.stones[i];c.strokeStyle=cn.team==="P"?"#c98510":"#9a2a1c";c.beginPath();c.moveTo(hx,hy);c.lineTo(W2X(b.x),W2Y(b.y));c.stroke();}
+  c.setLineDash([]);if(cn.ob){c.strokeStyle="rgba(20,40,70,.6)";c.lineWidth=Math.max(1,1.3*DPR);c.beginPath();c.arc(hx,hy,cn.ob*PX,0,TAU);c.stroke();}c.restore();}
+/* le scope: due spazzoloni davanti alla pietra */
+function drawBrooms(c,b){var sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp,px=-uy,py=ux;
+  for(var k=0;k<2;k++){var w=Math.sin(tNow*26+k*Math.PI)*b.r*.7,d=b.r*(1.9+k*1.1),x=W2X(b.x+ux*d+px*w),y=W2Y(b.y+uy*d+py*w);
+    c.save();c.translate(x,y);c.rotate(Math.atan2(uy,ux)+Math.PI/2);c.fillStyle=k?"#7a52cf":"#e2553a";rrect(c,-b.r*.9*PX,-b.r*.22*PX,b.r*1.8*PX,b.r*.44*PX,b.r*.15*PX);c.fill();
+    c.fillStyle="rgba(255,255,255,.6)";c.fillRect(-b.r*.8*PX,b.r*.12*PX,b.r*1.6*PX,b.r*.08*PX);c.restore();}}
+function aimNow(){if(state==="aim"&&G.turn==="P"){if(pointer&&pointer.f>0)return{ang:pointer.ang,f:pointer.f,spin:G.spin};if(kb.on)return{ang:kb.ang,f:kb.f,spin:G.spin};return null;}
+  if(state==="cpuaim"&&G.cpuAim)return G.cpuAim;return null;}
+/* la strada che fara' la pietra, senza urti e senza spazzare: se ne vede solo l'inizio */
+function pathFor(a){var k=a.ang.toFixed(3)+"|"+a.f.toFixed(3)+"|"+a.spin;if(k===prevKey)return preview;prevKey=k;
+  var b={t:"X",x:FW/2,y:LY,vx:0,vy:0,r:RS,on:true,spin:0,rot:0},pts=[],n=0;setVel(b,a.ang,a.f,a.spin);
+  while(!stopped(b)&&n<9000){step([b],STEP,null,true);if(n%12===0)pts.push([b.x,b.y]);n++;if(b.x<0||b.x>FW||b.y<0)break;}
+  preview=pts;return pts;}
+function drawAim(c){var b=G.proj,x=W2X(b.x),y=W2Y(b.y),r=b.r*PX,a=aimNow(),i;
+  /* il verso dell'effetto, intorno alla pietra */
+  var sg=state==="aim"?G.spin:(a?a.spin:0);
+  if(sg&&(state==="aim"||state==="cpuaim")){c.save();c.strokeStyle=G.turn==="P"?"rgba(201,133,16,.9)":"rgba(154,42,28,.85)";c.lineWidth=2*DPR;c.lineCap="round";
+    var a0=-Math.PI*.15,a1=a0+(sg>0?1:-1)*Math.PI*.8,R=r+5*DPR;c.beginPath();c.arc(x,y,R,a0+tNow*sg*.8,a1+tNow*sg*.8,sg<0);c.stroke();
+    var ea=a1+tNow*sg*.8,ex=x+Math.cos(ea)*R,ey=y+Math.sin(ea)*R,tx=-Math.sin(ea)*sg,ty=Math.cos(ea)*sg;c.fillStyle=c.strokeStyle;c.beginPath();
+    c.moveTo(ex+tx*5*DPR,ey+ty*5*DPR);c.lineTo(ex-ty*4*DPR,ey+tx*4*DPR);c.lineTo(ex+ty*4*DPR,ey-tx*4*DPR);c.closePath();c.fill();c.restore();}
+  if(!a){if(state==="aim"){var pu=(Math.sin(tNow*4)+1)/2;c.fillStyle="rgba(47,111,181,"+(.3+pu*.4)+")";for(var k=0;k<2;k++){var yy=y+r+12*DPR+k*7*DPR+pu*5*DPR;c.beginPath();c.moveTo(x-6*DPR,yy);c.lineTo(x,yy+5*DPR);c.lineTo(x+6*DPR,yy);c.lineTo(x,yy+2*DPR);c.closePath();c.fill();}}return;}
+  var pts=pathFor(a),show=Math.floor(pts.length*(state==="cpuaim"?Math.min(.55,(G.cpuAimT||0)*.55):.55));
+  c.save();c.fillStyle=G.turn==="P"?"rgba(30,60,100,.6)":"rgba(154,42,28,.5)";
+  for(i=2;i<show;i+=2){var q=pts[i],fa=1-i/Math.max(1,show)*.7;c.globalAlpha=fa;c.beginPath();c.arc(W2X(q[0]),W2Y(q[1]),1.8*DPR,0,TAU);c.fill();}
+  c.globalAlpha=1;
+  if(G.turn==="P"&&state==="aim"){var dx=Math.sin(a.ang),dy=-Math.cos(a.ang);
+    if(pointer&&pointer.f>0){c.strokeStyle="rgba(30,60,100,.35)";c.lineWidth=2*DPR;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx*a.f*50*DPR,y-dy*a.f*50*DPR);c.stroke();}
+    var R2=r+11*DPR,f=Math.min(1,a.f),col=f<.6?"#6f9a3a":f<.85?"#e09a12":"#d8452f";
+    c.lineWidth=5*DPR;c.strokeStyle="rgba(20,40,70,.25)";c.beginPath();c.arc(x,y,R2,0,TAU);c.stroke();
+    c.strokeStyle=col;c.beginPath();c.arc(x,y,R2,-Math.PI/2,-Math.PI/2+f*TAU);c.stroke();
+    if(lastF!=null){var la=-Math.PI/2+Math.min(1,lastF)*TAU;c.strokeStyle="#2b3619";c.lineWidth=2*DPR;c.beginPath();c.moveTo(x+Math.cos(la)*(R2-5*DPR),y+Math.sin(la)*(R2-5*DPR));c.lineTo(x+Math.cos(la)*(R2+5*DPR),y+Math.sin(la)*(R2+5*DPR));c.stroke();}
+    c.font="800 "+Math.round(11*DPR)+"px 'Bricolage Grotesque',sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#1c2a40";c.fillText(Math.round(f*100)+"%",x+(R2+22*DPR),y);}
+  c.restore();}
+/* particelle: neve di ghiaccio, scintille, coriandoli */
+function snow(x,y,n,pow){for(var i=0;i<n;i++){if(parts.length>360)parts.shift();var a=Math.random()*TAU,s=(.2+Math.random())*pow;
+  parts.push({k:"d",x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:1+Math.random(),r:1+Math.random()*2.2,col:Math.random()<.6?"#ffffff":"#cfe2f0"});}}
+function sparks(x,y,n){for(var i=0;i<n;i++){var a=Math.random()*TAU,s=60+Math.random()*160;parts.push({k:"s",x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:2.6+Math.random()*2,r:1.2,col:"#ffe9a8"});}}
+function confetti(n){var cols=["#f5b93b","#9cc95a","#2f6fb5","#e2553a","#7a52cf"],y0=cam.cy-cv.height/2/PX;for(var i=0;i<n;i++)parts.push({k:"c",x:Math.random()*FW,y:y0-20-Math.random()*200,vx:(Math.random()-.5)*60,vy:120+Math.random()*160,life:1,dec:.28,r:3+Math.random()*3,col:cols[i%5],rot:Math.random()*TAU,vr:(Math.random()-.5)*10});}
+function updParts(dt){for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.k==="d"){p.vx*=1-3*dt;p.vy*=1-3*dt;}else if(p.k==="c"){p.rot+=p.vr*dt;p.vx+=Math.sin(tNow*3+i)*20*dt;}
+  p.life-=p.dec*dt;if(p.life<=0)parts.splice(i,1);}}
+function drawParts(c){for(var i=0;i<parts.length;i++){var p=parts[i],x=W2X(p.x),y=W2Y(p.y),r=p.r*PX;c.globalAlpha=Math.max(0,Math.min(1,p.life))*(p.k==="d"?.8:1);c.fillStyle=p.col;
+  if(p.k==="c"){c.save();c.translate(x,y);c.rotate(p.rot);c.fillRect(-r,-r*.5,r*2,r);c.restore();}else{c.beginPath();c.arc(x,y,Math.max(.8*DPR,r),0,TAU);c.fill();}}
+  c.globalAlpha=1;}
+function flo(x,y,t,col,size){floats.push({x:x,y:y,t:t,col:col||"#eadfc6",s:size||1,life:1});}
+function drawFloats(c){c.textAlign="center";c.textBaseline="middle";for(var i=floats.length-1;i>=0;i--){var f=floats[i],x=W2X(f.x),y=W2Y(f.y)-(1-f.life)*40*DPR,sc=f.life>.85?1+(f.life-.85)*3:1;
+  var fs=Math.round(20*f.s*DPR*sc);c.font="800 "+fs+"px 'Bricolage Grotesque','Arial Black',sans-serif";c.globalAlpha=Math.min(1,f.life*2);
+  var hw=c.measureText(f.t).width/2+4;x=Math.max(Math.max(hw,OX+hw),Math.min(Math.min(cv.width-hw,OX+FW*PX-hw),x));
+  c.lineWidth=4*DPR;c.strokeStyle="rgba(20,26,12,.85)";c.lineJoin="round";c.strokeText(f.t,x,y);c.fillStyle=f.col;c.fillText(f.t,x,y);}
+  c.globalAlpha=1;}
+function updFloats(dt){for(var i=floats.length-1;i>=0;i--){floats[i].life-=dt*.62;if(floats[i].life<=0)floats.splice(i,1);}}
+
+/* ===================== suoni ===================== */
+function sfx(k,v){v=v||0;var B=C.blip;
+  if(k==="throw"){B(110,.25,"triangle",.08);B(70,.35,"sine",.08,.05);}
+  else if(k==="hit"){var vol=Math.min(.24,.04+v/1400);B(700+Math.random()*200,.07,"square",vol*.35);B(240,.12,"triangle",vol);B(1400,.05,"sine",vol*.4);}
+  else if(k==="out"){B(180,.12,"triangle",.08);B(90,.18,"sine",.07,.05);}
+  else if(k==="pt"){B(440*Math.pow(1.122,v),.14,"triangle",.14);}
+  else if(k==="ptC"){B(330*Math.pow(.94,v),.16,"sawtooth",.06);}
+  else if(k==="win"){[523,659,784,1046].forEach(function(f,i){B(f,.22,"triangle",.16,i*.11);});}
+  else if(k==="lose"){[392,330,262].forEach(function(f,i){B(f,.26,"triangle",.13,i*.16);});}
+  else if(k==="bad"){B(200,.15,"square",.06);B(150,.2,"square",.05,.12);}
+  else if(k==="boss"){B(98,.35,"sawtooth",.08);B(73,.5,"sawtooth",.08,.3);B(196,.25,"triangle",.1,.75);}
+  else if(k==="button"){B(988,.14,"sine",.14);B(1319,.2,"sine",.14,.11);}
+  else if(k==="tick"){B(660,.05,"sine",.06);}
+  else if(k==="spin"){B(520,.06,"triangle",.08);B(780,.06,"triangle",.06,.05);}}
+
+/* ===================== interfaccia ===================== */
+var $=function(id){return document.getElementById(id);};
+function msg(t){$("msg").textContent=t;}
+var bubT=0;
+function say(i,force){if(!force&&Math.random()<.45)return;var set=LINES.gen,arr=set[C.lang]||set.en,b=$("bubble");
+  b.innerHTML="";var h=document.createElement("b");h.textContent=oppName();b.appendChild(h);b.appendChild(document.createTextNode(arr[i]));b.classList.add("on");
+  clearTimeout(bubT);bubT=setTimeout(function(){b.classList.remove("on");},2600);}
+function paintOpp(cnv){A.paintInto(cnv,cfg.c,{set:"i"});}
+function hudIcons(){A.paintInto($("icP"),cfg.p,{set:"a"});paintOpp($("icC"));$("nmP").textContent=T("you")+" · "+myName();$("nmC").textContent=oppName();
+  $("toLbl").textContent=T("to",cfg.to);}
+function drawLeft(cnv,team){var d=Math.min(window.devicePixelRatio||1,2.5),w=62,h=14;cnv.width=w*d;cnv.height=h*d;var c=cnv.getContext("2d");c.scale(d,d);
+  for(var i=0;i<NB;i++){var b=G.stones[team][i],idx=team==="P"?i:NB-1-i;c.globalAlpha=i<G.left[team]?1:.22;
+    var sp=A.sprite(b.rank,6*d,{set:b.set,shiny:b.shiny});c.drawImage(sp,idx*15+1,0,13,13*sp.height/sp.width);}c.globalAlpha=1;}
+function hud(){if(!G)return;$("scP").textContent=G.score.P;$("scC").textContent=G.score.C;
+  $("endLbl").textContent=G.end?T("end",G.end):"";
+  $("sideP").classList.toggle("hm",G.hammer==="P"&&G.started&&!G.done);$("sideC").classList.toggle("hm",G.hammer==="C"&&G.started&&!G.done);
+  drawLeft($("blP"),"P");drawLeft($("blC"),"C");
+  $("sideP").classList.toggle("turn",G.turn==="P"&&!G.done);$("sideC").classList.toggle("turn",G.turn==="C"&&!G.done);
+  var st="";if(stg&&stg.goal){var n=C.starsFor(stg.goal,{won:true,score:0,stats:{won:true,pf:G.score.P,pa:G.score.C,diff:G.score.P-G.score.C,button:G.stats.button,big:G.stats.big}});st='<span>'+"★★★".slice(0,n)+'</span><span style="color:var(--olive-line)">'+"★★★".slice(0,3-n)+"</span>";}
+  $("starLbl").innerHTML=st;$("starLbl").title=st?T("ifWin"):"";}
+function popScore(t){var e=$(t==="P"?"scP":"scC");e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");}
+function sndBtn(){var m=C.profile.muted,b=$("bSnd");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'+(m?'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')+'</svg>';
+  b.setAttribute("aria-label",T("snd")+(m?" ✕":" ✓"));b.setAttribute("aria-pressed",String(!m));}
+function spinBtns(){$("bSpL").setAttribute("aria-pressed",String(G.spin<0));$("bSpR").setAttribute("aria-pressed",String(G.spin>0));}
+function setSpin(s){if(!G||G.spin===s)return;G.spin=s;prevKey="";spinBtns();sfx("spin");}
+
+/* ===================== finestre ===================== */
+var ov=$("ov"),card=$("card");
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function btn(txt,primary,fn){var b=el("button",primary?"primary":"",txt);b.type="button";b.onclick=fn;return b;}
+function openCard(build,cls){card.className="card"+(cls?" "+cls:"");card.innerHTML="";build(card);ov.classList.add("on");setTimeout(function(){var p=card.querySelector(".primary");if(p)try{p.focus();}catch(e){}},50);}
+function closeCard(){ov.classList.remove("on");}
+function featList(f){var a=[];["fast","slow","swing","tilt"].forEach(function(k){if(f[k])a.push(T("feat")[k]);});return a.length?a.join(", "):T("feat").flat;}
+function showIntro(){
+  state="intro";G.done=false;
+  openCard(function(cd){
+    var kick=mode==="tappa"?T("stage")+" "+(stg.chapter+1)+"·"+(stg.index+1)+" · "+C.tr(C.CHAPTERS[stg.chapter].place):mode==="sfida"?T("daily")+" · "+C.daily:T("free")+" · "+T("level")+" "+(lvIdx+1);
+    cd.appendChild(el("div","kick",kick));
+    if(cfg.boss){cd.appendChild(el("div","kick",T("boss")));cd.appendChild(el("div","bossname",cfg.bossName));}
+    else cd.appendChild(el("h2",null,cfg.name||C.tr(C.GAMES.curling.name)));
+    var vs=el("div","vs"),a=el("div","who"),b=el("div","who"),ca=document.createElement("canvas"),cb=document.createElement("canvas");ca.width=ca.height=cb.width=cb.height=152;
+    A.paintInto(ca,cfg.p,{set:"a"});paintOpp(cb);a.appendChild(ca);a.appendChild(el("span",null,T("you")+" · "+myName()));b.appendChild(cb);b.appendChild(el("span",null,oppName()));
+    vs.appendChild(a);vs.appendChild(el("div","x",T("vs")));vs.appendChild(b);cd.appendChild(vs);
+    if(cfg.boss)cd.appendChild(el("p","quote","«"+(LINES.gen[C.lang]||LINES.gen.en)[0]+"»"));
+    cd.appendChild(el("p","info",T("to",cfg.to)+" · "+T("force",cfg.cpu)+" · "+featList(F.f)));
+    if(stg&&stg.goal){cd.appendChild(el("div","kick",T("goals")));var ul=el("ul","goals");for(var i=0;i<3;i++)ul.appendChild(el("li",null,"★★★".slice(0,i+1)+" "+C.goalText(stg.goal,i)));cd.appendChild(ul);}
+    if(mode==="libero"&&SV.best[lvIdx])cd.appendChild(el("p","info",T("record")+": "+SV.best[lvIdx]));
+    var row=el("div","row");row.appendChild(btn("?",false,function(){showHelp(showIntro);}));
+    if(mode==="libero")row.appendChild(btn(T("levels"),false,showLevels));
+    row.appendChild(btn(T("play"),true,function(){closeCard();if(cfg.boss){sfx("boss");say(0,true);}startMatch();}));cd.appendChild(row);
+  },cfg.boss?"boss":"");
+}
+function showHelp(after){
+  openCard(function(cd){cd.appendChild(el("div","kick",C.tr(C.GAMES.curling.name)));cd.appendChild(el("h2",null,T("help")));var ol=el("ol","help");T("helpL").forEach(function(s){ol.appendChild(el("li",null,s));});cd.appendChild(ol);
+    var row=el("div","row");row.appendChild(btn(T("close"),true,function(){SV.help=1;persist();closeCard();if(after)after();}));cd.appendChild(row);});}
+function showLevels(){
+  openCard(function(cd){cd.appendChild(el("div","kick",T("free")));cd.appendChild(el("h2",null,T("levels")));var box=el("div","lvl");
+    LV.forEach(function(L,i){var open=i<SV.un,b=el("button",i===lvIdx?"cur":"");b.type="button";b.disabled=!open;
+      var cn=document.createElement("canvas");cn.width=cn.height=68;A.paintInto(cn,L.c,{set:"i"});b.appendChild(cn);
+      var ln=el("div","ln");ln.appendChild(el("b",null,(i+1)+". "+L.n));ln.appendChild(el("span",null,T("force",L.cpu)+" · "+T("to",L.to)+" · "+featList(L.f)));b.appendChild(ln);
+      b.appendChild(el("div","lr",!open?"🔒":SV.won[i]?"✓ "+(SV.best[i]||""):(SV.best[i]?T("record")+" "+SV.best[i]:"")));
+      b.onclick=function(){lvIdx=i;newMatch();showIntro();};box.appendChild(b);});
+    cd.appendChild(box);var row=el("div","row");row.appendChild(btn(T("close"),true,function(){if(state==="intro")showIntro();else closeCard();}));cd.appendChild(row);});}
+
+/* ===================== svolgimento ===================== */
+function startMatch(){G.score={P:0,C:0};G.end=0;G.hammer="C";G.stats={button:0,big:0};G.started=true;newEnd();}
+function newEnd(){G.end++;ghosts=[];
+  G.bodies.forEach(function(b){b.on=false;b.vx=b.vy=0;b.alpha=1;b.sw=false;b.spin=0;b.fading=false;});G.left={P:NB,C:NB};G.thrown=0;G.cnt=null;hud();nextThrow();}
+/* si tira una pietra a testa; la prima la tira chi non ha l'ultima */
+function nextThrow(){var team=G.thrown%2===0?other(G.hammer):G.hammer;startThrow(team);}
+function startThrow(team){
+  G.turn=team;var b=G.stones[team][NB-G.left[team]];G.proj=b;b.on=true;b.vx=b.vy=0;b.alpha=1;b.x=FW/2;b.y=LY;b.rot=0;b.spin=0;b.sw=false;prevKey="";
+  hud();
+  if(team==="P"&&!auto){state="aim";kb.on=false;kb.ang=0;kb.f=lastF!=null?lastF:.68;msg(T("meTurn"));}
+  else{state="cpuaim";tState=0;G.cpuAim=null;G.cpuAimT=0;G.planner=new Planner(G.bodies,team,team==="P"?auto:cfg.cpu);G.plan=null;
+    msg(team==="P"?T("meTurn"):T("cpuTurn",oppName())+(fastHint-->0?" · "+T("fast"):""));}
+}
+function throwNow(ang,f,spin,human){var b=G.proj;if(!b)return;
+  if(human){ang+=gauss()*.003;f*=1+gauss()*.01;lastF=f;}
+  ang=Math.max(-.6,Math.min(.6,ang));f=Math.max(.1,Math.min(1.08,f));
+  setVel(b,ang,f,spin);G.left[b.t]--;G.thrown++;G.touched=false;G.hits=[];
+  C.seen(b.rank,b.set,b.shiny);
+  state="roll";tState=0;sfx("throw");C.buzz(12);snow(b.x,b.y,8,40);hud();pointer=null;kb.on=false;
+  if(b.t==="P"&&!auto)msg(T("sweep"));else msg("");
+}
+/* eventi della fisica: suoni, scintille, pietre che escono */
+var lastSnd=0;
+function onEv(k,a,b,v){
+  if(k==="hit"){var x=(a.x+b.x)/2,y=(a.y+b.y)/2,p=G.proj;
+    if(p&&(a===p||b===p))G.touched=true;
+    if(tNow-lastSnd>.03||v>150){sfx("hit",v);lastSnd=tNow;}
+    if(v>60){sparks(x,y,Math.min(10,Math.round(v/30)));snow(x,y,4,v*.3);}
+    if(v>140){shake=Math.min(6,v/40);C.buzz(Math.min(35,Math.round(v/8)));}}
+  else if(k==="out"){ghosts.push({t:a.t,x:a.x,y:a.y,r:a.r,rank:a.rank,set:a.set,shiny:a.shiny,rot:a.rot,alpha:1});sfx("out");snow(a.x,a.y,8,60);
+    if(a!==G.proj)G.hits.push(a);}
+}
+function resolve(){
+  var b=G.proj;G.proj=null;b.sw=false;
+  if(b.on&&!G.touched&&b.y+RS>HOG){b.on=false;ghosts.push({t:b.t,x:b.x,y:b.y,r:b.r,rank:b.rank,set:b.set,shiny:b.shiny,rot:b.rot,alpha:1});sfx("bad");flo(b.x,b.y-24,T("out"),"#e2553a",1);msg(T("hog"));}
+  else{
+    var opp=G.hits.filter(function(o){return o.t!==b.t;}).length;
+    if(opp>=2){flo(FW/2,TEE-RH*.6,T("double"),"#f5b93b",1.3);shake=Math.max(shake,5);}
+    else if(opp===1){flo(G.hits[0].x,Math.max(BACK,G.hits[0].y)-10,T("hit"),"#f5b93b",1.15);shake=Math.max(shake,3);}
+    if(opp&&b.t==="C")say(3);
+    if(b.on&&dT(b)-b.r<=BUT){flo(b.x,b.y-24,T("button"),b.t==="P"?"#f5b93b":"#ff9a85",1.1);sfx("button");if(b.t==="P")C.buzz([20,40,20]);}
+    else if(!b.on&&!opp){flo(FW/2,BACK+20,T("out"),"#e2553a",1);}
+    var r=scoreEnd(G.bodies);msg(r.team==="P"?T("shotMe"):r.team==="C"?T("shotCpu",oppName()):"");
+  }
+  hud();
+  if(G.thrown>=NB*2){later(.8,countEnd);return;}
+  later(1,nextThrow);
+}
+var timers=[];
+function later(s,fn){timers.push({t:s,fn:fn});if(state!=="count"&&state!=="over")state="wait";}
+function countEnd(){
+  var r=scoreEnd(G.bodies);G.turn=null;hud();msg("");
+  if(!r.team){msg(T("blank"));sfx("bad");later(1.8,function(){clearEnd(afterEnd);});return;}
+  G.cnt={team:r.team,stones:r.stones,shown:0,t:0,ob:r.ob};state="count";tState=0;
+}
+function updCount(dt){var cn=G.cnt;cn.t+=dt;
+  if(cn.shown<cn.stones.length&&cn.t>.55+cn.shown*.5){var b=cn.stones[cn.shown++];flo(b.x,b.y-24,"+"+cn.shown,cn.team==="P"?"#f5b93b":"#ff9a85",1.1);sfx(cn.team==="P"?"pt":"ptC",cn.shown);C.buzz(15);}
+  if(cn.shown>=cn.stones.length&&cn.t>.9+cn.stones.length*.5&&!cn.added){cn.added=true;var n=cn.stones.length;G.score[cn.team]+=n;popScore(cn.team);
+    if(cn.team==="P"){G.stats.big=Math.max(G.stats.big,n);G.stats.button+=cn.stones.filter(function(b){return dT(b)-b.r<=BUT;}).length;}
+    msg(cn.team==="P"?T("ptsMe",n):T("ptsCpu",n,oppName()));
+    if(cn.team==="P"){sfx("win");C.buzz([30,40,30]);say(2);}else{sfx("lose");say(1);}
+    G.hammer=other(cn.team);hud();}
+  if(cn.added&&cn.t>2.2+cn.stones.length*.5){G.cnt=null;state="wait";clearEnd(afterEnd);}}
+function afterEnd(){
+  if(G.score.P>=cfg.to||G.score.C>=cfg.to||(G.end>=MAXE&&G.score.P!==G.score.C)){gameOver();return;}
+  if(G.end>=MAXE)msg(T("extra"));
+  newEnd();}
+function clearEnd(next){state="wait";G.bodies.forEach(function(b){if(b.on)b.fading=true;});ghosts=[];G.proj=null;timers.push({t:.7,fn:next});}
+function gameOver(){
+  state="over";tState=0;G.done=true;G.turn=null;hud();var won=G.score.P>G.score.C;
+  flo(FW/2,cam.cy,won?T("winBig"):T("loseBig"),won?"#f5b93b":"#eadfc6",2);
+  if(won){confetti(90);sfx("win");C.buzz([60,40,120]);}else{sfx("lose");snow(FW/2,TEE,30,120);}
+  if(cfg.boss)say(won?2:1,true);
+  timers.push({t:2.3,fn:function(){finishMatch(won);}});
+}
+function finishMatch(won){
+  var pf=G.score.P,pa=G.score.C,bt=G.stats.button,big=G.stats.big,score=pf*10+bt*15+(won?50+cfg.cpu*10:0),earn=Math.max(5,Math.min(30,4+pf+bt*2+(won?6+cfg.cpu:0)));
+  if(mode==="libero"){if(won){SV.won[lvIdx]=1;SV.un=Math.max(SV.un,Math.min(LV.length,lvIdx+2));}if(score>(SV.best[lvIdx]||0))SV.best[lvIdx]=score;persist();}
+  var res={score:score,won:won,stats:{won:won,pf:pf,pa:pa,diff:pf-pa,button:bt,big:big},earn:earn};
+  window.__curlingLast=res;
+  C.finish(res,{again:function(){if(mode==="libero"&&won&&lvIdx+1<SV.un)lvIdx++;newMatch();showIntro();}});
+}
+
+/* ===================== ciclo ===================== */
+var last=0,acc=0;
+function mySweep(){var p=G&&G.proj;return state==="roll"&&p&&p.t==="P"&&!auto&&p.on&&!stopped(p);}
+function frame(now){
+  var dt=Math.min(.05,(now-(last||now))/1000);last=now;tNow+=dt;
+  var sp=auto?autoSpeed:(hold&&!mySweep()&&(state==="roll"||state==="cpuaim"||state==="wait"||state==="count")?3:1);
+  if(!(ov.classList.contains("on")&&state!=="intro"))update(dt*sp,dt);updCam(dt*Math.max(1,Math.min(sp,4)));render();requestAnimationFrame(frame);
+}
+function update(dt,rdt){
+  if(!G)return;
+  shake=Math.max(0,shake-rdt*25);
+  var due=[];timers.forEach(function(t){t.t-=dt;if(t.t<=0)due.push(t);});
+  if(due.length){timers=timers.filter(function(t){return due.indexOf(t)<0;});due.forEach(function(t){t.fn();});}
+  G.bodies.forEach(function(b){if(b.fading){b.alpha-=dt*2.2;if(b.alpha<=0){b.on=false;b.fading=false;b.alpha=1;}}});
+  for(var gi=ghosts.length-1;gi>=0;gi--){ghosts[gi].alpha-=dt*1.6;if(ghosts[gi].alpha<=0)ghosts.splice(gi,1);}
+  /* spazzare: solo la tua pietra mentre corre */
+  var p=G.proj;if(p){var sw=mySweep()&&(sweepIn||sweepKey);if(sw&&!p.sw)msg(T("sweeping"));p.sw=sw;
+    if(sw){swT-=rdt;if(swT<=0){swT=.09;C.blip(1800+Math.random()*900,.05,"sawtooth",.018);C.buzz(5);}if(Math.random()<rdt*30)snow(p.x+(Math.random()-.5)*p.r*2,p.y-p.r*2.2,1,25);}}
+  /* il rombo del granito sul ghiaccio */
+  var fast=0;G.bodies.forEach(function(b){if(b.on){var v=Math.hypot(b.vx,b.vy);if(v>fast)fast=v;}});
+  rollT-=dt;if(fast>30&&rollT<=0){rollT=.09+Math.random()*.05;C.blip(48+Math.random()*20,.12,"triangle",Math.min(.04,fast/6000));}
+  if(state==="roll"||state==="wait"||state==="count"||state==="cpuaim"||state==="aim"){
+    acc+=dt;var n=0,lim=auto?40000:2400;
+    while(acc>=STEP&&n<lim){step(G.bodies,STEP,onEv,false);acc-=STEP;n++;}
+    if(n>=lim)acc=0;
+  }
+  if(state==="roll"){tState+=dt;if(!moving(G.bodies)&&tState>.15){state="wait";timers.push({t:.35,fn:resolve});}}
+  else if(state==="cpuaim")updCpu(dt);
+  else if(state==="count")updCount(dt);
+  updParts(rdt);updFloats(rdt);
+}
+function updCpu(dt){
+  tState+=dt;var P=G.planner;
+  if(!G.plan){if(P.work(auto?1e9:7)){G.plan=P.pick();}else return;}
+  var minT=auto?0:.6;if(tState<minT)return;
+  G.cpuAim={ang:G.plan.ang,f:G.plan.f,spin:G.plan.spin};G.cpuAimT=Math.min(1,(G.cpuAimT||0)+dt/(auto?.01:.9));
+  if(G.cpuAimT>=1){var pl=G.plan;G.plan=null;G.cpuAim=null;throwNow(pl.ang,pl.f,pl.spin,false);}
+}
+
+/* ===================== comandi ===================== */
+function cpos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function dragMax(){return Math.max(140,Math.min(320,CH*.45));}
+function canAim(){return state==="aim"&&G&&G.turn==="P"&&G.proj&&!ov.classList.contains("on");}
+cv.addEventListener("pointerdown",function(e){
+  if(canAim()){var p=cpos(e);pointer={id:e.pointerId,sx:p.x,sy:p.y,ang:0,f:0};try{cv.setPointerCapture(e.pointerId);}catch(er){}e.preventDefault();}
+  else{hold=true;sweepIn=true;}
+});
+cv.addEventListener("pointermove",function(e){if(!pointer||e.pointerId!==pointer.id)return;var p=cpos(e),dx=p.x-pointer.sx,dy=p.y-pointer.sy,len=Math.hypot(dx,dy);
+  if(dy<6||len<12){pointer.f=0;return;}
+  pointer.ang=Math.max(-.5,Math.min(.5,Math.atan2(-dx,dy)*.5));var nf=Math.min(1,len/dragMax());
+  if(Math.floor(nf*10)!==Math.floor(pointer.f*10))sfx("tick");pointer.f=nf;});
+function endPtr(e,cancel){hold=false;sweepIn=false;if(!pointer||e.pointerId!==pointer.id)return;var p=pointer;pointer=null;if(!cancel&&p.f>.05&&canAim())throwNow(p.ang,p.f,G.spin,true);}
+cv.addEventListener("pointerup",function(e){endPtr(e,false);});
+cv.addEventListener("pointercancel",function(e){endPtr(e,true);});
+window.addEventListener("blur",function(){pointer=null;hold=false;sweepIn=false;sweepKey=false;});
+$("bSpL").onclick=function(){setSpin(-1);};$("bSpR").onclick=function(){setSpin(1);};
+window.addEventListener("keydown",function(e){
+  if(ov.classList.contains("on")){if(e.key==="Escape"){var p=card.querySelector("button.primary");if(p)p.click();}return;}
+  if(e.key===" "||e.key==="Enter"){if(canAim()&&kb.on){if(!e.repeat)throwNow(kb.ang,kb.f,G.spin,true);e.preventDefault();}else if(canAim()){kb.on=true;e.preventDefault();}else{sweepKey=true;e.preventDefault();}return;}
+  if(e.key==="s"||e.key==="S"){sweepKey=true;return;}
+  if(e.key==="q"||e.key==="Q"||e.key==="a"||e.key==="A"){setSpin(-1);return;}
+  if(e.key==="e"||e.key==="E"||e.key==="d"||e.key==="D"){setSpin(1);return;}
+  if(!canAim())return;var fine=e.shiftKey?.25:1;
+  if(e.key==="ArrowLeft"){kb.on=true;kb.ang=Math.max(-.5,kb.ang-.004*fine);e.preventDefault();}
+  else if(e.key==="ArrowRight"){kb.on=true;kb.ang=Math.min(.5,kb.ang+.004*fine);e.preventDefault();}
+  else if(e.key==="ArrowUp"){kb.on=true;kb.f=Math.min(1,kb.f+.01*fine);e.preventDefault();}
+  else if(e.key==="ArrowDown"){kb.on=true;kb.f=Math.max(.1,kb.f-.01*fine);e.preventDefault();}
+  else if(e.key==="Escape"){pointer=null;kb.on=false;}
+});
+window.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"||e.key==="s"||e.key==="S")sweepKey=false;});
+$("bSnd").onclick=function(){C.setMuted(!C.profile.muted);sndBtn();if(!C.profile.muted)C.blip(660,.08,"triangle",.12);};
+$("bHelp").onclick=function(){if(state==="intro")showHelp(showIntro);else showHelp(null);};
+$("bLv").onclick=function(){if(state!=="over")showLevels();};
+var ro=window.ResizeObserver?new ResizeObserver(function(){layout();}):null;if(ro)ro.observe(wrap);else window.addEventListener("resize",layout);
+
+/* ===================== avvio ===================== */
+C.banner();
+$("hamP").title=T("hamMe");$("hamC").title=T("hamCpu");$("bSpL").setAttribute("aria-label",T("spinL"));$("bSpR").setAttribute("aria-label",T("spinR"));$("bHelp").setAttribute("aria-label",T("help"));
+document.documentElement.lang=C.lang;document.title=C.tr(C.GAMES.curling.name);
+if(mode==="libero"){$("bLv").hidden=false;$("bLv").textContent=T("levels");}
+sndBtn();newMatch();
+if(!SV.help)showHelp(showIntro);else showIntro();
+requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){bg=null;layout();});
+
+/* ===================== prove: il computer contro se' stesso ===================== */
+function headless(lvP,lvC,to,feats){
+  var savedF=F;F=feats?buildIce(feats,Math.random):{fric:1,curl:1,tilt:0,f:{}};
+  var sc={P:0,C:0},ham="C",ends=0,blanks=0,bigP=0;
+  function mk(t){return{t:t,x:FW/2,y:LY,vx:0,vy:0,r:RS,on:false,spin:0,rot:0};}
+  while((sc.P<to&&sc.C<to)&&ends<MAXE){ends++;
+    var bs=[];for(var k=0;k<NB*2;k++){var t=k%2===0?other(ham):ham,b=mk(t);bs.push(b);
+      var pl=new Planner(bs.filter(function(o){return o!==b;}),t,t==="P"?lvP:lvC);pl.work(1e9);var s=pl.pick(),hit=false;
+      b.on=true;setVel(b,s.ang,s.f,s.spin);settle(bs,function(kk,a,c){if(kk==="hit"&&(a===b||c===b))hit=true;});
+      if(b.on&&!hit&&b.y+RS>HOG)b.on=false;}
+    var r=scoreEnd(bs);if(r.team){sc[r.team]+=r.n;ham=other(r.team);if(r.team==="P")bigP=Math.max(bigP,r.n);}else blanks++;
+  }
+  F=savedF;return{P:sc.P,C:sc.C,ends:ends,blanks:blanks,bigP:bigP};
+}
+window.CurlingDebug={headless:headless,
+  auto:function(lv,sp){auto=lv||0;autoSpeed=sp||20;if(auto&&state==="aim"&&G.turn==="P")startThrow("P");},
+  state:function(){return{state:state,score:G&&G.score,end:G&&G.end,turn:G&&G.turn,hammer:G&&G.hammer,cfg:cfg&&{cpu:cfg.cpu,to:cfg.to,f:F.f}};},
+  start:function(){closeCard();startMatch();}};
+})();
+</script>
+</body>
+</html>

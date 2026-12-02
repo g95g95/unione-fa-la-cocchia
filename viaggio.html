@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2b3619">
-<meta name="description" content="Open Cocchia: il viaggio delle cocchie per Ascoli. L'unione fa la cocchia, biliardo, ping pong, bocce, corsa e scacchi.">
+<meta name="description" content="Open Cocchia: il viaggio delle cocchie per Ascoli. L'unione fa la cocchia, biliardo, ping pong, bocce, curling, corsa e scacchi.">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,6 +362,12 @@ function gameIcon(c,id){
     g.fillStyle="#c23f2e";g.beginPath();g.arc(.28*s,.42*s,.26*s,0,7);g.fill();g.fillStyle="#8a5a2b";g.fillRect(.42*s,.58*s,.12*s,.34*s);shell(0,-.3,-.35,.22);}
   else if(id==="bocce"){g.fillStyle="#b9925f";A.rr(g,-.6*s,-.9*s,1.2*s,1.8*s,.1*s);g.fill();g.strokeStyle="#6b4f2a";g.lineWidth=.06*s;g.stroke();
     shell(0,0,-.45,.13);shell(5,-.22,.05,.26);shell(7,.25,.4,.26,{set:"i"});}
+  else if(id==="curling"){/* la pista di ghiaccio con la casa e una pietra */
+    g.fillStyle="#e8f1f8";A.rr(g,-.6*s,-.9*s,1.2*s,1.8*s,.1*s);g.fill();g.strokeStyle="#3e2e1d";g.lineWidth=.06*s;g.stroke();
+    [[.5,"#2f6fb5"],[.33,"#f4f8fb"],[.17,"#c8382b"]].forEach(function(q){g.fillStyle=q[1];g.beginPath();g.arc(0,-.4*s,q[0]*s,0,7);g.fill();});
+    g.strokeStyle="#c8382b";g.lineWidth=.05*s;g.beginPath();g.moveTo(-.6*s,.25*s);g.lineTo(.6*s,.25*s);g.stroke();
+    g.fillStyle="#7d838a";g.beginPath();g.arc(.12*s,.58*s,.27*s,0,7);g.fill();g.strokeStyle="#f5b93b";g.lineWidth=.06*s;g.beginPath();g.arc(.12*s,.58*s,.22*s,0,7);g.stroke();
+    shell(3,.12,.58,.17);g.fillStyle="#7d838a";g.beginPath();g.arc(-.18*s,-.32*s,.16*s,0,7);g.fill();g.strokeStyle="#d8452f";g.lineWidth=.045*s;g.beginPath();g.arc(-.18*s,-.32*s,.13*s,0,7);g.stroke();shell(5,-.18,-.32,.1,{set:"i"});}
   else if(id==="corsa"){g.fillStyle="#e2d6ba";g.beginPath();g.moveTo(-.4*s,-.9*s);g.lineTo(.4*s,-.9*s);g.lineTo(.85*s,.9*s);g.lineTo(-.85*s,.9*s);g.fill();
     g.strokeStyle="rgba(120,95,55,.5)";g.lineWidth=.04*s;for(var i=-1;i<=1;i+=2){g.beginPath();g.moveTo(i*.13*s,-.9*s);g.lineTo(i*.3*s,.9*s);g.stroke();}
     g.strokeStyle="#f5b93b";g.lineWidth=.07*s;g.lineCap="round";[[-.5,.62],[0,.75],[.5,.62]].forEach(function(p){g.beginPath();g.moveTo(p[0]*s,p[1]*s);g.lineTo(p[0]*s*1.1,(p[1]+.2)*s);g.stroke();});
@@ -450,7 +456,7 @@ function buildGames(){
     var un=C.gameUnlocked(g),b=el("button","gcard"+(un?"":" locked"));b.type="button";var c=cv(128);gameIcon(c,g);b.appendChild(c);
     b.appendChild(el("b",null,C.tr(C.GAMES[g].name)));
     if(un){var n=P.plays[g]||0;b.appendChild(el("small",null,hh.plays(n)+(P.best[g]?" · "+hh.best+" "+P.best[g]:"")));b.onclick=function(){location.href=C.gameUrl(g);};}
-    else{var fs=firstStageOf(g);b.appendChild(el("small",null,"🔒 "+hh.unlockAt(fs?stageLabel(fs):"")));b.onclick=function(){if(fs){tab("journey");setTimeout(function(){focusNode(fs.id);},80);}};}
+    else{var fs=firstStageOf(C.GAMES[g].with||g);b.appendChild(el("small",null,"🔒 "+hh.unlockAt(fs?stageLabel(fs):"")));b.onclick=function(){if(fs){tab("journey");setTimeout(function(){focusNode(fs.id);},80);}};}
     grid.appendChild(b);
   });
   t.appendChild(grid);

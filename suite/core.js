@@ -121,11 +121,15 @@ var GAMES={
  bocce:{url:"bocce.html",icon:7,set:"i",name:{it:"Bocce delle cocchie",en:"Cocchia Bocce",fr:"Pétanque des cocchie",de:"Cocchia-Boccia",es:"Bochas de cocchie",ru:"Бочче коккий"},
    short:{it:"Bocce",en:"Bocce",fr:"Pétanque",de:"Boccia",es:"Bochas",ru:"Бочче"},
    params:"cpu: forza del computer 1..10; to: punti per vincere", stats:"won; pf; pa; diff: pf-pa; kiss: bocce finite a contatto col pallino"},
+ /* il curling si apre insieme alle bocce (with): non ha tappe sue */
+ curling:{url:"curling.html",icon:5,set:"i",with:"bocce",name:{it:"Curling delle cocchie",en:"Cocchia Curling",fr:"Curling des cocchie",de:"Cocchia-Curling",es:"Curling de cocchie",ru:"Кёрлинг коккий"},
+   short:{it:"Curling",en:"Curling",fr:"Curling",de:"Curling",es:"Curling",ru:"Кёрлинг"},
+   params:"cpu: forza del computer 1..10; to: punti per vincere", stats:"won; pf; pa; diff: pf-pa; button: tue pietre sul bottone nelle mani vinte; big: punti nella tua mano migliore"},
  corsa:{url:"corsa.html",icon:9,name:{it:"Corsa nelle rue",en:"Run through the Rue",fr:"Course dans les rue",de:"Lauf durch die Rue",es:"Carrera por las rue",ru:"Бег по улочкам"},
    short:{it:"Corsa",en:"Run",fr:"Course",de:"Lauf",es:"Carrera",ru:"Бег"},
    params:"lv: difficolta' 1..10; len: metri del percorso (0 = senza fine)", stats:"won: arrivato al traguardo; dist: metri percorsi; pist: pistacchi raccolti; tier: rango massimo della cocchia 1..15"}
 };
-var GAME_IDS=["unione","biliardo","pingpong","bocce","corsa","ascoli"];
+var GAME_IDS=["unione","biliardo","pingpong","bocce","curling","corsa","ascoli"];
 function gameUrl(id){return GAMES[id].url;}
 function withQ(u,q){return u+(u.indexOf("?")<0?"?":"&")+q;}
 
@@ -269,7 +273,7 @@ function totalStars(){var n=0;for(var k in P.stars)if(STAGES[k])n+=P.stars[k];re
 function chapterOpen(ci){return totalStars()>=CHAPTERS[ci].gate&&(ci===0||P.stars[CHAPTERS[ci-1].stages[0].id]!=null);}
 function stageOpen(id){var s=STAGES[id];if(!s||!chapterOpen(s.chapter))return false;if(s.index===0)return true;
   return P.stars[CHAPTERS[s.chapter].stages[s.index-1].id]>0;}
-function gameUnlocked(g){return !!P.unlockedGames[g];}
+function gameUnlocked(g){return !!(P.unlockedGames[g]||(GAMES[g]&&GAMES[g].with&&P.unlockedGames[GAMES[g].with]));}
 
 /* ---------- la modalita' della pagina: tappa, sfida del giorno o libera ---------- */
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
@@ -335,7 +339,7 @@ var TROPHIES=[
  {id:"primi-passi",t:14,n:tn("Primi passi","First steps","Premiers pas","Erste Schritte","Primeros pasos","Первые шаги"),
   d:tn("Completa la prima tappa del viaggio.","Complete the first stage of the journey.","Termine la première étape du voyage.","Schaffe die erste Etappe der Reise.","Completa la primera etapa del viaje.","Пройди первый этап путешествия."),ok:function(){return totalStars()>0;}},
  {id:"tuttofare",t:6,n:tn("Tuttofare","Jack of all trades","Touche-à-tout","Alleskönner","Todoterreno","Мастер на все руки"),
-  d:tn("Gioca a tutti e sei i giochi.","Play all six games.","Joue aux six jeux.","Spiele alle sechs Spiele.","Juega a los seis juegos.","Сыграй во все шесть игр."),ok:function(){return GAME_IDS.every(function(g){return P.plays[g]>0;});}},
+  d:tn("Gioca a tutti e sette i giochi.","Play all seven games.","Joue aux sept jeux.","Spiele alle sieben Spiele.","Juega a los siete juegos.","Сыграй во все семь игр."),ok:function(){return GAME_IDS.every(function(g){return P.plays[g]>0;});}},
  {id:"primo-acquisto",t:4,n:tn("Primo acquisto","First purchase","Premier achat","Erster Einkauf","Primera compra","Первая покупка"),
   d:tn("Compra qualcosa nel negozio.","Buy something in the shop.","Achète quelque chose à la boutique.","Kaufe etwas im Laden.","Compra algo en la tienda.","Купи что-нибудь в лавке."),ok:function(){return P.spent>0;}},
  {id:"spendaccione",t:12,n:tn("Spendaccione","Big spender","Panier percé","Verschwender","Derrochador","Транжира"),
@@ -360,6 +364,8 @@ var TROPHIES=[
   d:tn("Vinci a bocce senza dare punti al computer.","Win at bocce without giving the computer a point.","Gagne à la pétanque sans donner un point à l'ordinateur.","Gewinne beim Boccia, ohne dem Computer einen Punkt zu lassen.","Gana a las bochas sin dar un punto al ordenador.","Выиграй в бочче, не отдав компьютеру ни очка."),ok:function(r){return r&&r.game==="bocce"&&r.won&&r.stats&&r.stats.pa===0;}},
  {id:"bocce-bacio",t:5,set:"i",n:tn("Il bacio","The kiss","Le bisou","Der Kuss","El beso","Поцелуй"),
   d:tn("A bocce fai fermare una boccia a contatto col pallino.","In bocce, stop a ball touching the jack.","À la pétanque, arrête une boule contre le cochonnet.","Bring beim Boccia eine Kugel direkt am Pallino zum Stehen.","En bochas, deja una bocha tocando el boliche.","В бочче останови шар вплотную к паллино."),ok:function(r){return r&&r.game==="bocce"&&r.stats&&r.stats.kiss>0;}},
+ {id:"curling-tre",t:8,set:"i",n:tn("Mano da tre","Three-ender","Manche à trois","Dreier-End","Entrada de tres","Тройка за энд"),
+  d:tn("A curling fai 3 punti in una sola mano.","In curling, score 3 points in a single end.","Au curling, marque 3 points en une seule manche.","Mach beim Curling 3 Punkte in einem End.","En curling, haz 3 puntos en una sola entrada.","В кёрлинге набери 3 очка за один энд."),ok:function(r){return r&&r.game==="curling"&&r.stats&&r.stats.big>=3;}},
  {id:"corsa-km",t:9,n:tn("Il chilometro","The kilometre","Le kilomètre","Der Kilometer","El kilómetro","Километр"),
   d:tn("Corri 1000 metri in una sola corsa.","Run 1000 metres in a single run.","Cours 1000 mètres en une seule course.","Laufe 1000 Meter in einem Lauf.","Corre 1000 metros en una sola carrera.","Пробеги 1000 метров за один забег."),ok:function(r){return r&&r.game==="corsa"&&r.stats&&r.stats.dist>=1000;}},
  {id:"corsa-100",t:0,n:tn("Cento pistacchi","A hundred pistachios","Cent pistaches","Hundert Pistazien","Cien pistachos","Сто фисташек"),
