@@ -792,15 +792,16 @@ function updCpu(dt){
 
 /* ===================== comandi ===================== */
 function cpos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-function dragMax(){return Math.max(140,Math.min(320,CH*.45));}
+/* quanto trascinare per la forza piena: si adatta allo spazio che resta sotto il dito, fino al bordo dello schermo */
+function dragMax(cy){var full=Math.max(120,Math.min(280,CH*.4));if(cy==null)return full;var room=(window.innerHeight||CH)-cy-16;return Math.max(80,Math.min(full,room));}
 function canAim(){return state==="aim"&&G&&G.turn==="P"&&G.proj&&!ov.classList.contains("on");}
 cv.addEventListener("pointerdown",function(e){
-  if(canAim()){var p=cpos(e);pointer={id:e.pointerId,sx:p.x,sy:p.y,ang:0,f:0};try{cv.setPointerCapture(e.pointerId);}catch(er){}e.preventDefault();}
+  if(canAim()){var p=cpos(e);pointer={id:e.pointerId,sx:p.x,sy:p.y,ang:0,f:0,max:dragMax(e.clientY)};try{cv.setPointerCapture(e.pointerId);}catch(er){}e.preventDefault();}
   else{hold=true;}
 });
 cv.addEventListener("pointermove",function(e){if(!pointer||e.pointerId!==pointer.id)return;var p=cpos(e),dx=p.x-pointer.sx,dy=p.y-pointer.sy,len=Math.hypot(dx,dy);
   if(dy<6||len<12){pointer.f=0;return;}
-  pointer.ang=Math.max(-1.25,Math.min(1.25,Math.atan2(-dx,dy)));var nf=Math.min(1,len/dragMax());
+  pointer.ang=Math.max(-1.25,Math.min(1.25,Math.atan2(-dx,dy)));var nf=Math.min(1,len/pointer.max);
   if(Math.floor(nf*10)!==Math.floor(pointer.f*10))sfx("tick");pointer.f=nf;});
 function endPtr(e,cancel){hold=false;if(!pointer||e.pointerId!==pointer.id)return;var p=pointer;pointer=null;if(!cancel&&p.f>.02&&canAim())throwNow(p.ang,p.f,true);}
 cv.addEventListener("pointerup",function(e){endPtr(e,false);});
