@@ -70,39 +70,48 @@ var T={
    again:"Riprova",next:"Prossima tappa",journey:"Torna al viaggio",best:"Nuovo record",score:"Punti",
    streak:function(n){return"Serie di "+n+(n===1?" giorno":" giorni");},dailyDone:"Sfida del giorno completata",
    newGame:function(g){return"Nuovo gioco nel menu: "+g;},boostOn:"Potenziamento attivo",shiny:"Cocchia lucente!",
-   goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità",endStage:"Fine tappa",stageEnd:"Tappa conclusa",starWord:"stella",allStars:"Tre stelle!",nextGoal:"prossima"},
+   goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità",endStage:"Fine tappa",stageEnd:"Tappa conclusa",starWord:"stella",allStars:"Tre stelle!",nextGoal:"prossima",
+   help:"Aiuta gli sviluppatori",helpP:"Open Cocchia è gratuito. Se ti piace, puoi fare un'offerta libera agli sviluppatori. L'offerta non dà nulla in cambio nel gioco."},
  en:{won:"Victory!",lost:"Game over",stage:"Stage",daily:"Daily challenge",free:"Free play",
    stars:"Stars",gusci:"shells",xp:"experience",rank:"Rank",rankUp:"New rank!",trophy:"Trophy",
    again:"Try again",next:"Next stage",journey:"Back to the journey",best:"New record",score:"Points",
    streak:function(n){return n+(n===1?"-day streak":"-day streak");},dailyDone:"Daily challenge complete",
    newGame:function(g){return"New game in the menu: "+g;},boostOn:"Power-up active",shiny:"Shiny cocchia!",
-   goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New",endStage:"End stage",stageEnd:"Stage complete",starWord:"star",allStars:"Three stars!",nextGoal:"next"},
+   goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New",endStage:"End stage",stageEnd:"Stage complete",starWord:"star",allStars:"Three stars!",nextGoal:"next",
+   help:"Support the developers",helpP:"Open Cocchia is free. If you like it, you can make a voluntary donation to the developers. A donation gives nothing in return in the game."},
  fr:{won:"Victoire !",lost:"Partie terminée",stage:"Étape",daily:"Défi du jour",free:"Partie libre",
    stars:"Étoiles",gusci:"coquilles",xp:"expérience",rank:"Rang",rankUp:"Nouveau rang !",trophy:"Trophée",
    again:"Réessayer",next:"Étape suivante",journey:"Retour au voyage",best:"Nouveau record",score:"Points",
    streak:function(n){return"Série de "+n+(n===1?" jour":" jours");},dailyDone:"Défi du jour réussi",
    newGame:function(g){return"Nouveau jeu dans le menu : "+g;},boostOn:"Bonus actif",shiny:"Cocchia brillante !",
-   goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau",endStage:"Finir l'étape",stageEnd:"Étape terminée",starWord:"étoile",allStars:"Trois étoiles !",nextGoal:"ensuite"},
+   goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau",endStage:"Finir l'étape",stageEnd:"Étape terminée",starWord:"étoile",allStars:"Trois étoiles !",nextGoal:"ensuite",
+   help:"Soutenir les développeurs",helpP:"Open Cocchia est gratuit. Si le jeu te plaît, tu peux faire un don libre aux développeurs. Le don ne donne rien en échange dans le jeu."},
  de:{won:"Sieg!",lost:"Spiel vorbei",stage:"Etappe",daily:"Tagesaufgabe",free:"Freies Spiel",
    stars:"Sterne",gusci:"Schalen",xp:"Erfahrung",rank:"Rang",rankUp:"Neuer Rang!",trophy:"Trophäe",
    again:"Nochmal",next:"Nächste Etappe",journey:"Zurück zur Reise",best:"Neuer Rekord",score:"Punkte",
    streak:function(n){return n+(n===1?" Tag in Folge":" Tage in Folge");},dailyDone:"Tagesaufgabe geschafft",
    newGame:function(g){return"Neues Spiel im Menü: "+g;},boostOn:"Power-up aktiv",shiny:"Glänzende Cocchia!",
-   goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu",endStage:"Etappe beenden",stageEnd:"Etappe geschafft",starWord:"Stern",allStars:"Drei Sterne!",nextGoal:"als Nächstes"},
+   goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu",endStage:"Etappe beenden",stageEnd:"Etappe geschafft",starWord:"Stern",allStars:"Drei Sterne!",nextGoal:"als Nächstes",
+   help:"Die Entwickler unterstützen",helpP:"Open Cocchia ist kostenlos. Wenn es dir gefällt, kannst du den Entwicklern freiwillig etwas spenden. Die Spende bringt dir im Spiel nichts ein."},
  es:{won:"¡Victoria!",lost:"Fin de la partida",stage:"Etapa",daily:"Reto del día",free:"Partida libre",
    stars:"Estrellas",gusci:"cáscaras",xp:"experiencia",rank:"Rango",rankUp:"¡Nuevo rango!",trophy:"Trofeo",
    again:"Reintentar",next:"Siguiente etapa",journey:"Volver al viaje",best:"Nuevo récord",score:"Puntos",
    streak:function(n){return"Racha de "+n+(n===1?" día":" días");},dailyDone:"Reto del día superado",
    newGame:function(g){return"Nuevo juego en el menú: "+g;},boostOn:"Potenciador activo",shiny:"¡Cocchia brillante!",
-   goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad",endStage:"Terminar etapa",stageEnd:"Etapa terminada",starWord:"estrella",allStars:"¡Tres estrellas!",nextGoal:"siguiente"},
+   goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad",endStage:"Terminar etapa",stageEnd:"Etapa terminada",starWord:"estrella",allStars:"¡Tres estrellas!",nextGoal:"siguiente",
+   help:"Apoyar a los desarrolladores",helpP:"Open Cocchia es gratis. Si te gusta, puedes hacer una donación libre a los desarrolladores. La donación no da nada a cambio en el juego."},
  ru:{won:"Победа!",lost:"Игра окончена",stage:"Этап",daily:"Задание дня",free:"Свободная игра",
    stars:"Звёзды",gusci:"скорлупок",xp:"опыта",rank:"Ранг",rankUp:"Новый ранг!",trophy:"Трофей",
    again:"Ещё раз",next:"Следующий этап",journey:"Назад к путешествию",best:"Новый рекорд",score:"Очки",
    streak:function(n){return"Серия: "+n+" дн.";},dailyDone:"Задание дня выполнено",
    newGame:function(g){return"Новая игра в меню: "+g;},boostOn:"Усиление включено",shiny:"Блестящая коккья!",
-   goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка",endStage:"Закончить этап",stageEnd:"Этап пройден",starWord:"звезда",allStars:"Три звезды!",nextGoal:"дальше"}
+   goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка",endStage:"Закончить этап",stageEnd:"Этап пройден",starWord:"звезда",allStars:"Три звезды!",nextGoal:"дальше",
+   help:"Поддержать разработчиков",helpP:"Open Cocchia бесплатна. Если игра тебе нравится, можешь сделать добровольное пожертвование разработчикам. Пожертвование ничего не даёт в игре."}
 };
 function S(){return T[lang]||T.en;}
+
+/* ---------- aiuta gli sviluppatori: i link per le offerte libere; un link vuoto non mostra il suo pulsante ---------- */
+var DONATE=[["PayPal",""],["Satispay",""]].filter(function(d){return d[1];});
 
 /* ---------- i giochi ---------- */
 var GAMES={
@@ -526,6 +535,6 @@ var C=window.Cocchia={
   equip:equip,equipSet:equipSet,owns:owns,buy:buy,boost:boost,
   load:gload,save:gsave,saveProfile:save,exportData:exportData,importData:importData,
   blip:blip,buzz:buzz,setMuted:setMuted,audioOn:audioOn,
-  banner:banner,backUrl:backUrl,toast:toast,track:track,text:S
+  banner:banner,backUrl:backUrl,toast:toast,track:track,text:S,donate:DONATE
 };
 })();

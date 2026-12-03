@@ -220,6 +220,10 @@ Il codice del sito è `unionefalacocchia`, scritto in `suite/core.js` (e in `ind
 
 Nella finestra "Cocchie" del cocchiodromo e nelle impostazioni del viaggio il link "Contatta gli sviluppatori" apre in una nuova scheda un Google Form. Serve la rete. Le risposte arrivano nel modulo, senza nessun server del gioco.
 
+## Aiuta gli sviluppatori
+
+Negli stessi due posti c'è "Aiuta gli sviluppatori": un testo e un pulsante per ogni modo di fare un'offerta libera (PayPal, Satispay), che apre il link in una nuova scheda. L'offerta non dà nulla in cambio nel gioco. I link sono in `suite/core.js`, nella variabile `DONATE`; un link vuoto non mostra il suo pulsante, e senza link la sezione non compare. Il testo è in `suite/core.js`, nelle voci `help` e `helpP` di `T`, nelle sei lingue.
+
 ## Com'è fatto
 
 Nessuna installazione e nessun server (a parte il contatore di GoatCounter): solo pagine HTML, ognuna con il suo gioco dentro.
