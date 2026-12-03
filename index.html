@@ -91,8 +91,8 @@ a.brand{text-decoration:none;display:inline-block}
 .card .mail{margin:0 0 12px;text-align:center;font-size:14px}
 .card .mail a{color:#1c2410;font-weight:700}
 #helpRow{display:none}#helpRow.on{display:block}
+#helpText{margin-top:10px;white-space:pre-line}
 #helpLinks{margin:12px 0 8px}
-#helpLinks a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--yolk);color:#1c2410;font-weight:700;font-size:14px;text-decoration:none}
 .card button{flex:1}
 #legend .card{max-height:100%;overflow:auto}
 .seg{display:flex;gap:4px;margin:12px 0 10px;padding:4px;border-radius:14px;background:#d7cbb0}
@@ -274,7 +274,7 @@ button.primary{background:var(--yolk);color:#1c2410}
 <div id="helpDlg" class="ovl full" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
     <h2 id="helpTitle"></h2>
-    <p id="helpText" style="margin-top:10px"></p>
+    <p id="helpText"></p>
     <div class="row" id="helpLinks"></div>
     <div class="row"><button id="helpClose" type="button" data-t="close">Chiudi</button></div>
   </div>
@@ -2242,11 +2242,11 @@ function ckProgress(live){
 function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$("news").setAttribute("aria-label",t.news);$("newsB").textContent=CK.profile.seenNew.welcome?"":t.newsTag;
   $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
   $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;
-  $("helpOpen").textContent=$("helpTitle").textContent=t.help;$("helpText").textContent=t.helpP;}
+  $("helpOpen").textContent=t.help;$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
 /* aiuta gli sviluppatori: la finestra si apre da quella delle cocchie, con un pulsante per ogni link del nucleo */
 (function(){
   if(!CK||!CK.donate.length)return;$("helpRow").classList.add("on");
-  CK.donate.forEach(function(d){var a=document.createElement("a");a.textContent=d[0];a.href=d[1];a.target="_blank";a.rel="noopener";$("helpLinks").appendChild(a);});
+  CK.payLinks($("helpLinks"));
   function dlg(on){$("helpDlg").classList.toggle("on",on);try{$(on?"helpClose":"helpOpen").focus();}catch(e){}}
   $("helpOpen").addEventListener("click",function(e){e.preventDefault();dlg(true);});
   $("helpClose").addEventListener("click",function(){dlg(false);});

@@ -154,9 +154,7 @@ h1.tt{font:800 24px/1.1 var(--display);margin:8px 0 4px}
 .sheet .opt{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .sheet .opt button{background:#3d4b25;color:var(--trav);text-align:left}
 .sheet .msg{font-size:13px;font-weight:700;color:#3d4b25;min-height:1em}
-.sheet a{color:#3d4b25;font-weight:700}
-.sheet .opt a.pay{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--yolk);color:#2a1d05;font-size:14px;text-decoration:none}
-.bossn{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:999px;background:#1c2410;color:var(--yolk);font-weight:700;font-size:13px}
+.sheet a{color:#3d4b25;font-weight:700}.bossn{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:999px;background:#1c2410;color:var(--yolk);font-weight:700;font-size:13px}
 @media (min-height:700px){.ovl.mid{align-items:center}.ovl.mid .sheet{border-radius:22px}}
 @media (prefers-reduced-motion:reduce){.tab.on,.sheet{animation:none}.node.next::after,.node.flash{animation:none}main{scroll-behavior:auto}}
 </style>
@@ -575,8 +573,8 @@ function buildSettings(){
   var op3=el("div","opt"),ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),alone=!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
   if(!alone&&(installAsk||ios)){var bn=el("button",null,"📲 "+hh.install);bn.type="button";bn.onclick=function(){if(installAsk){var a=installAsk;installAsk=null;try{a.prompt();}catch(e){}}else msg.textContent=hh.installHow;};op3.appendChild(bn);}
   box.appendChild(op3);
-  if(C.donate.length){box.appendChild(el("div","kick",C.text().help));box.appendChild(el("p",null,C.text().helpP));var op4=el("div","opt");
-    C.donate.forEach(function(d){var a=el("a","pay",d[0]);a.href=d[1];a.target="_blank";a.rel="noopener";op4.appendChild(a);});box.appendChild(op4);}
+  if(C.donate.length){var ht=C.text(),hp=el("p",null,ht.helpP),op4=el("div","row2");hp.style.whiteSpace="pre-line";op4.style.marginBottom="14px";C.payLinks(op4);
+    box.appendChild(el("div","kick",ht.help));box.appendChild(el("p",null,ht.helpT)).style.fontWeight="700";box.appendChild(hp);box.appendChild(op4);}
   var lk=el("p");var a1=el("a",null,hh.contact);a1.href="https://docs.google.com/forms/d/e/1FAIpQLSc5hQxr_EeG3eo9QyU8wOLPD7E30JHnMhnrg0zRed1hyOvi0g/viewform";a1.target="_blank";a1.rel="noopener";lk.appendChild(a1);box.appendChild(lk);
   var lk2=el("p");var a2=el("a",null,hh.paper);a2.href="paper/cocchia.pdf";a2.target="_blank";lk2.appendChild(a2);box.appendChild(lk2);
   var row=el("div","row2"),bc=el("button","primary",hh.close);bc.type="button";bc.onclick=function(){dlg("setDlg",false);};row.appendChild(bc);box.appendChild(row);
