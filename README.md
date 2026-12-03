@@ -223,7 +223,7 @@ Nella finestra "Cocchie" del cocchiodromo e nelle impostazioni del viaggio il li
 
 ## Aiuta gli sviluppatori
 
-Negli stessi due posti c'è "Aiuta gli sviluppatori": un testo e un pulsante per ogni modo di fare un'offerta libera (PayPal, Satispay), che apre il link in una nuova scheda. L'offerta non dà nulla in cambio nel gioco. I link sono in `suite/core.js`, nella variabile `DONATE`; un link vuoto non mostra il suo pulsante, e senza link la sezione non compare. Il testo è in `suite/core.js`, nelle voci `help` e `helpP` di `T`, nelle sei lingue.
+Negli stessi due posti c'è "Aiuta gli sviluppatori": il messaggio "Una Cocchia per gli sviluppatori" e un pulsante per ogni modo di fare un'offerta libera (PayPal, Satispay), con il simbolo al posto del nome, che apre il link in una nuova scheda. L'offerta non dà nulla in cambio nel gioco. Nome, link e simbolo sono in `suite/core.js`, nella variabile `DONATE`; un link vuoto non mostra il suo pulsante, e senza link la sezione non compare. I testi sono in `suite/core.js`, nelle voci `help`, `helpT` e `helpP` di `T`, nelle sei lingue.
 
 ## Com'è fatto
 

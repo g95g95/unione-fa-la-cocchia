@@ -71,47 +71,57 @@ var T={
    streak:function(n){return"Serie di "+n+(n===1?" giorno":" giorni");},dailyDone:"Sfida del giorno completata",
    newGame:function(g){return"Nuovo gioco nel menu: "+g;},boostOn:"Potenziamento attivo",shiny:"Cocchia lucente!",
    goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità",endStage:"Fine tappa",stageEnd:"Tappa conclusa",starWord:"stella",allStars:"Tre stelle!",nextGoal:"prossima",
-   help:"Aiuta gli sviluppatori",helpP:"Open Cocchia è gratuito. Se ti piace, puoi fare un'offerta libera agli sviluppatori. L'offerta non dà nulla in cambio nel gioco."},
+   help:"Aiuta gli sviluppatori",helpT:"Una Cocchia per gli sviluppatori",
+   helpP:"L'unione fa la Cocchia oltre che ad un titolo di un gioco è un ideale. Se vi fa piacere potete contribuire al progetto con un'offerta libera agli sviluppatori. Basta una Cocchia, quale la decidete voi.\nCon affetto, mr Cocchia"},
  en:{won:"Victory!",lost:"Game over",stage:"Stage",daily:"Daily challenge",free:"Free play",
    stars:"Stars",gusci:"shells",xp:"experience",rank:"Rank",rankUp:"New rank!",trophy:"Trophy",
    again:"Try again",next:"Next stage",journey:"Back to the journey",best:"New record",score:"Points",
    streak:function(n){return n+(n===1?"-day streak":"-day streak");},dailyDone:"Daily challenge complete",
    newGame:function(g){return"New game in the menu: "+g;},boostOn:"Power-up active",shiny:"Shiny cocchia!",
    goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New",endStage:"End stage",stageEnd:"Stage complete",starWord:"star",allStars:"Three stars!",nextGoal:"next",
-   help:"Support the developers",helpP:"Open Cocchia is free. If you like it, you can make a voluntary donation to the developers. A donation gives nothing in return in the game."},
+   help:"Support the developers",helpT:"A Cocchia for the developers",
+   helpP:"L'unione fa la Cocchia is more than the title of a game: it is an ideal. If you like, you can contribute to the project with a voluntary donation to the developers. One Cocchia is enough, and you decide which one.\nWith love, mr Cocchia"},
  fr:{won:"Victoire !",lost:"Partie terminée",stage:"Étape",daily:"Défi du jour",free:"Partie libre",
    stars:"Étoiles",gusci:"coquilles",xp:"expérience",rank:"Rang",rankUp:"Nouveau rang !",trophy:"Trophée",
    again:"Réessayer",next:"Étape suivante",journey:"Retour au voyage",best:"Nouveau record",score:"Points",
    streak:function(n){return"Série de "+n+(n===1?" jour":" jours");},dailyDone:"Défi du jour réussi",
    newGame:function(g){return"Nouveau jeu dans le menu : "+g;},boostOn:"Bonus actif",shiny:"Cocchia brillante !",
    goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau",endStage:"Finir l'étape",stageEnd:"Étape terminée",starWord:"étoile",allStars:"Trois étoiles !",nextGoal:"ensuite",
-   help:"Soutenir les développeurs",helpP:"Open Cocchia est gratuit. Si le jeu te plaît, tu peux faire un don libre aux développeurs. Le don ne donne rien en échange dans le jeu."},
+   help:"Soutenir les développeurs",helpT:"Une Cocchia pour les développeurs",
+   helpP:"L'unione fa la Cocchia est plus que le titre d'un jeu : c'est un idéal. Si le cœur vous en dit, vous pouvez contribuer au projet avec un don libre aux développeurs. Une Cocchia suffit, à vous de choisir laquelle.\nAvec affection, mr Cocchia"},
  de:{won:"Sieg!",lost:"Spiel vorbei",stage:"Etappe",daily:"Tagesaufgabe",free:"Freies Spiel",
    stars:"Sterne",gusci:"Schalen",xp:"Erfahrung",rank:"Rang",rankUp:"Neuer Rang!",trophy:"Trophäe",
    again:"Nochmal",next:"Nächste Etappe",journey:"Zurück zur Reise",best:"Neuer Rekord",score:"Punkte",
    streak:function(n){return n+(n===1?" Tag in Folge":" Tage in Folge");},dailyDone:"Tagesaufgabe geschafft",
    newGame:function(g){return"Neues Spiel im Menü: "+g;},boostOn:"Power-up aktiv",shiny:"Glänzende Cocchia!",
    goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu",endStage:"Etappe beenden",stageEnd:"Etappe geschafft",starWord:"Stern",allStars:"Drei Sterne!",nextGoal:"als Nächstes",
-   help:"Die Entwickler unterstützen",helpP:"Open Cocchia ist kostenlos. Wenn es dir gefällt, kannst du den Entwicklern freiwillig etwas spenden. Die Spende bringt dir im Spiel nichts ein."},
+   help:"Die Entwickler unterstützen",helpT:"Eine Cocchia für die Entwickler",
+   helpP:"L'unione fa la Cocchia ist mehr als der Titel eines Spiels: Es ist ein Ideal. Wenn ihr mögt, könnt ihr das Projekt mit einer freiwilligen Spende an die Entwickler unterstützen. Eine Cocchia genügt, und welche, entscheidet ihr.\nHerzlich, mr Cocchia"},
  es:{won:"¡Victoria!",lost:"Fin de la partida",stage:"Etapa",daily:"Reto del día",free:"Partida libre",
    stars:"Estrellas",gusci:"cáscaras",xp:"experiencia",rank:"Rango",rankUp:"¡Nuevo rango!",trophy:"Trofeo",
    again:"Reintentar",next:"Siguiente etapa",journey:"Volver al viaje",best:"Nuevo récord",score:"Puntos",
    streak:function(n){return"Racha de "+n+(n===1?" día":" días");},dailyDone:"Reto del día superado",
    newGame:function(g){return"Nuevo juego en el menú: "+g;},boostOn:"Potenciador activo",shiny:"¡Cocchia brillante!",
    goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad",endStage:"Terminar etapa",stageEnd:"Etapa terminada",starWord:"estrella",allStars:"¡Tres estrellas!",nextGoal:"siguiente",
-   help:"Apoyar a los desarrolladores",helpP:"Open Cocchia es gratis. Si te gusta, puedes hacer una donación libre a los desarrolladores. La donación no da nada a cambio en el juego."},
+   help:"Apoyar a los desarrolladores",helpT:"Una Cocchia para los desarrolladores",
+   helpP:"L'unione fa la Cocchia es más que el título de un juego: es un ideal. Si os apetece, podéis contribuir al proyecto con una donación libre a los desarrolladores. Basta una Cocchia, y cuál lo decidís vosotros.\nCon cariño, mr Cocchia"},
  ru:{won:"Победа!",lost:"Игра окончена",stage:"Этап",daily:"Задание дня",free:"Свободная игра",
    stars:"Звёзды",gusci:"скорлупок",xp:"опыта",rank:"Ранг",rankUp:"Новый ранг!",trophy:"Трофей",
    again:"Ещё раз",next:"Следующий этап",journey:"Назад к путешествию",best:"Новый рекорд",score:"Очки",
    streak:function(n){return"Серия: "+n+" дн.";},dailyDone:"Задание дня выполнено",
    newGame:function(g){return"Новая игра в меню: "+g;},boostOn:"Усиление включено",shiny:"Блестящая коккья!",
    goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка",endStage:"Закончить этап",stageEnd:"Этап пройден",starWord:"звезда",allStars:"Три звезды!",nextGoal:"дальше",
-   help:"Поддержать разработчиков",helpP:"Open Cocchia бесплатна. Если игра тебе нравится, можешь сделать добровольное пожертвование разработчикам. Пожертвование ничего не даёт в игре."}
+   help:"Поддержать разработчиков",helpT:"Коккья для разработчиков",
+   helpP:"L'unione fa la Cocchia — это не только название игры, но и идеал. Если хотите, можете поддержать проект добровольным пожертвованием разработчикам. Хватит одной коккьи, а какой — решайте сами.\nС любовью, мистер Коккья"}
 };
 function S(){return T[lang]||T.en;}
 
-/* ---------- aiuta gli sviluppatori: i link per le offerte libere; un link vuoto non mostra il suo pulsante ---------- */
-var DONATE=[["PayPal","https://www.paypal.me/GiulioBonelli95"],["Satispay","https://web.satispay.com/download/qrcode/S6Y-CON--AEA9A971-FCF9-4814-9A49-189F0FF3425F?locale=it"]].filter(function(d){return d[1];});
+/* ---------- aiuta gli sviluppatori: nome, link e simbolo per ogni offerta libera; un link vuoto non mostra il suo pulsante ---------- */
+var DONATE=[
+ ["PayPal","https://www.paypal.me/GiulioBonelli95",'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#003087" d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"/></svg>'],
+ ["Satispay","https://web.satispay.com/download/qrcode/S6Y-CON--AEA9A971-FCF9-4814-9A49-189F0FF3425F?locale=it",'<svg viewBox="-.5 4.6 21 21.5" aria-hidden="true"><path fill="#FF3D00" fill-rule="evenodd" d="M3.765 5.128h6.504l8.841 8.327c.513.483.814 1.162.814 1.868a2.606 2.606 0 0 1-.78 1.868l-8.854 8.423H3.744a.27.27 0 0 1-.184-.469l10.33-9.563a.323.323 0 0 0 .096-.232.329.329 0 0 0-.102-.23L3.58 5.596c-.184-.163-.061-.468.185-.468ZM.793 17.184A2.635 2.635 0 0 1 0 15.303c0-.707.3-1.386.813-1.868l4.749-4.497 3.566 3.315-3.095 2.84a.322.322 0 0 0-.096.23c0 .089.041.17.103.231l3.13 2.894-3.567 3.315-4.81-4.579Zm11.082 8.444h4.352c.246 0 .37-.306.185-.469l-2.043-1.895-2.494 2.364Zm4.503-20.032-2.023 1.861-2.487-2.33h4.325a.27.27 0 0 1 .185.47Z"/></svg>']
+].filter(function(d){return d[1];});
+function payLinks(box){DONATE.forEach(function(d){var a=document.createElement("a");a.className="ck-pay";a.href=d[1];a.target="_blank";a.rel="noopener";a.title=d[0];a.setAttribute("aria-label",d[0]);a.innerHTML=d[2];box.appendChild(a);});}
 
 /* ---------- i giochi ---------- */
 var GAMES={
@@ -535,6 +545,6 @@ var C=window.Cocchia={
   equip:equip,equipSet:equipSet,owns:owns,buy:buy,boost:boost,
   load:gload,save:gsave,saveProfile:save,exportData:exportData,importData:importData,
   blip:blip,buzz:buzz,setMuted:setMuted,audioOn:audioOn,
-  banner:banner,backUrl:backUrl,toast:toast,track:track,text:S,donate:DONATE
+  banner:banner,backUrl:backUrl,toast:toast,track:track,text:S,donate:DONATE,payLinks:payLinks
 };
 })();
