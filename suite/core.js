@@ -111,7 +111,7 @@ var T={
 function S(){return T[lang]||T.en;}
 
 /* ---------- aiuta gli sviluppatori: i link per le offerte libere; un link vuoto non mostra il suo pulsante ---------- */
-var DONATE=[["PayPal",""],["Satispay",""]].filter(function(d){return d[1];});
+var DONATE=[["PayPal","https://www.paypal.me/GiulioBonelli95"],["Satispay","https://web.satispay.com/download/qrcode/S6Y-CON--AEA9A971-FCF9-4814-9A49-189F0FF3425F?locale=it"]].filter(function(d){return d[1];});
 
 /* ---------- i giochi ---------- */
 var GAMES={
