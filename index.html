@@ -90,6 +90,9 @@ a.brand{text-decoration:none;display:inline-block}
 .card .row{display:flex;gap:8px}
 .card .mail{margin:0 0 12px;text-align:center;font-size:14px}
 .card .mail a{color:#1c2410;font-weight:700}
+#helpRow{display:none}#helpRow.on{display:block}
+#helpText{margin-top:10px;white-space:pre-line}
+#helpLinks{margin:12px 0 8px}
 .card button{flex:1}
 #legend .card{max-height:100%;overflow:auto}
 .seg{display:flex;gap:4px;margin:12px 0 10px;padding:4px;border-radius:14px;background:#d7cbb0}
@@ -225,6 +228,7 @@ button.primary{background:var(--yolk);color:#1c2410}
         <p id="legendText"></p>
         <ol id="legendList"></ol>
         <p class="mail"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc5hQxr_EeG3eo9QyU8wOLPD7E30JHnMhnrg0zRed1hyOvi0g/viewform" target="_blank" rel="noopener" data-t="contact">Contatta gli sviluppatori</a></p>
+        <p class="mail" id="helpRow"><a href="#helpDlg" id="helpOpen"></a></p>
         <div class="row"><button id="legendClose" type="button" class="primary" data-t="back">Torna a giocare</button></div>
       </div>
     </div>
@@ -264,6 +268,15 @@ button.primary{background:var(--yolk);color:#1c2410}
     <h2 id="instTitle" data-t="install">Installa Open Cocchia</h2>
     <p style="margin:10px 0 16px" data-t="instHow">Tocca Condividi, il quadrato con la freccia verso l'alto, poi scegli «Aggiungi alla schermata Home».</p>
     <div class="row"><button id="instOk" type="button" class="primary" data-t="gotIt">Ho capito</button></div>
+  </div>
+</div>
+
+<div id="helpDlg" class="ovl full" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="card">
+    <h2 id="helpTitle"></h2>
+    <p id="helpText"></p>
+    <div class="row" id="helpLinks"></div>
+    <div class="row"><button id="helpClose" type="button" data-t="close">Chiudi</button></div>
   </div>
 </div>
 
@@ -2228,7 +2241,18 @@ function ckProgress(live){
 /* "Il viaggio delle cocchie", con l'etichetta Novita' finche' non ci sei mai entrato */
 function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$("news").setAttribute("aria-label",t.news);$("newsB").textContent=CK.profile.seenNew.welcome?"":t.newsTag;
   $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
-  $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;}
+  $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;
+  $("helpOpen").textContent=t.help;$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
+/* aiuta gli sviluppatori: la finestra si apre da quella delle cocchie, con un pulsante per ogni link del nucleo */
+(function(){
+  if(!CK||!CK.donate.length)return;$("helpRow").classList.add("on");
+  CK.payLinks($("helpLinks"));
+  function dlg(on){$("helpDlg").classList.toggle("on",on);try{$(on?"helpClose":"helpOpen").focus();}catch(e){}}
+  $("helpOpen").addEventListener("click",function(e){e.preventDefault();dlg(true);});
+  $("helpClose").addEventListener("click",function(){dlg(false);});
+  $("helpDlg").addEventListener("click",function(e){if(e.target===this)dlg(false);});
+  window.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("helpDlg").classList.contains("on")){dlg(false);e.preventDefault();}});
+})();
 function ckStart(ckStage){
   if(!CK)return;
   $("overHub").addEventListener("click",function(){location.href=CK.backUrl();});
