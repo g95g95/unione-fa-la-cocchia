@@ -118,29 +118,30 @@ Ogni livello ha il suo cocchiodromo. Facendo la Cocchia d'oro vinci la cocchia d
 
 | Livello | Cocchiodromo | Spazio | Premio |
 |---|---|---|---|
-| 1 | Classico | 100% | Cocchia pistacchio |
-| 2 | Smussato | 99% | Cocchia arachide |
-| 3 | Tinozza | 98% | Cocchia nocciola |
-| 4 | Scivolo | 97% | Cocchia mandorla |
-| 5 | Emme | 96% | Cocchia castagna |
-| 6 | Tramoggia | 95% | Cocchia noce |
-| 7 | Conca | 94% | Cocchia uovo |
-| 8 | Scalinata | 93% | Cocchia vongola |
-| 9 | Gradino | 92% | Cocchia cozza |
-| 10 | Dosso | 91% | Cocchia lumaca |
-| 11 | Pozzo | 90% | Cocchia riccio di mare |
-| 12 | Dente | 89% | Cocchia granchio |
-| 13 | Cocchia | 88% | Cocchia cocco |
-| 14 | Clessidra | 87% | Cocchia tartaruga |
-| 15 | Sega | 86% | Cocchia perla |
-| 16 | Pettine | 85% | Cocchia corallo |
+| 1 | Classico | 99% | Cocchia pistacchio |
+| 2 | Smussato | 98% | Cocchia arachide |
+| 3 | Tinozza | 97% | Cocchia nocciola |
+| 4 | Scivolo | 96% | Cocchia mandorla |
+| 5 | Emme | 95% | Cocchia castagna |
+| 6 | Tramoggia | 94% | Cocchia noce |
+| 7 | Conca | 93% | Cocchia uovo |
+| 8 | Scalinata | 92% | Cocchia vongola |
+| 9 | Gradino | 91% | Cocchia cozza |
+| 10 | Dosso | 90% | Cocchia lumaca |
+| 11 | Pozzo | 89% | Cocchia riccio di mare |
+| 12 | Dente | 88% | Cocchia granchio |
+| 13 | Cocchia | 87% | Cocchia cocco |
+| 14 | Clessidra | 86% | Cocchia tartaruga |
+| 15 | Sega | 85% | Cocchia perla |
+| 16 | Pettine | 84% | Cocchia corallo |
 | 17 | Vasca | 3D | Cocchia bronzo |
 | 18 | Cilindro | 3D | Cocchia argento |
 | 19 | Imbuto | 3D | Cocchia oro |
 | 20 | Tesseratto | 4D | Cocchia Dark Matter |
 
 - Nella finestra dei Livelli i 20 cocchiodromi sono divisi come nella filastrocca delle cocchie: 9 + 7 + 3 + 1. I primi 9 sono le cocchie degli uomini mortali («che la dura cocchia attende»), dal 10 al 16 quelle dei signori dei nani («nelle loro sale scocchiate»), i tre in 3D quelle dei re degli elfi («sotto il sole che ti scocchia»), e il tesseratto in 4D è la cocchia dell'Oscuro Signore Cocchion, «nella terra di Cocchior, dove l'ombra scocchia»: la Cocchia Dark Matter. I versi sono in tutte e sei le lingue, nell'oggetto `RING` di `index.html`.
-- Dal livello 1 al 16 la bocca resta uguale e ogni livello toglie l'1% di spazio sotto la linea.
+- Dal livello 1 al 16 la bocca resta uguale e ogni livello toglie l'1% di spazio sotto la linea: il primo ha il 99%, il sedicesimo l'84%.
+- Ogni livello è stato reso un 1% più difficile: i livelli piatti hanno perso un altro 1% di spazio (prima andavano dal 100% all'85%), e nei livelli 3D e 4D il fondo è più alto di quanto toglie l'1% del volume sotto la linea. Le misure del giocatore automatico scritte qui sotto sono di prima di questa modifica.
 - Nei livelli 17, 18 e 19 il cocchiodromo ha anche la profondità e le cocchie sono sfere. Col dito (o col mouse) destra e sinistra spostano la cocchia, su e giù scelgono la profondità: in basso vicino, in alto lontano. Un'ombra gialla segna dove andrà a cadere. Da tastiera: frecce per spostarla, spazio per lasciarla.
 - Il livello 20 è un tesseratto, un ipercubo: oltre alla profondità c'è una quarta dimensione, che si sceglie col cursore sotto il cocchiodromo (o con i tasti Q ed E). Il cubo piccolo disegnato dentro quello grande è l'altro capo della quarta dimensione: le cocchie che stanno da quella parte si vedono più piccole e violacee. Due cocchie si fondono solo se si toccano in tutte e quattro le dimensioni.
 - L'ordine dei livelli piatti è stato tarato con un giocatore automatico (120 partite per livello, sempre la stessa strategia): i suoi punti medi scendono da circa 18.800 al livello 1 a circa 12.400 al livello 16. Nei livelli 3D e 4D lo stesso giocatore arriva di solito al cocco e non vince quasi mai; lì i punti non sono confrontabili con quelli dei livelli piatti, perché le fusioni a catena sono molto più frequenti.

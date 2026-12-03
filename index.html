@@ -775,7 +775,7 @@ var lang=pickLang(),S=I18N[lang];
 
 /* ---------- livelli: 20 cocchiodromi ----------
    Ogni forma e' il contorno interno, dalla parete sinistra al fondo alla parete destra; la bocca resta sempre larga uguale.
-   Dall'1 al 16 ogni livello toglie l'1% di spazio sotto la linea. Il 17, il 18 e il 19 sono a tre dimensioni (vasca, cilindro, imbuto), il 20 a quattro (tesseratto).
+   Dall'1 al 16 il livello n toglie l'n% di spazio sotto la linea. Il 17, il 18 e il 19 sono a tre dimensioni (vasca, cilindro, imbuto), il 20 a quattro (tesseratto): li' il fondo e' alzato di quanto toglie l'1% del volume sotto la linea.
    Ordine e misure vengono da un giocatore automatico: tante partite per forma, con la stessa strategia, e i punti medi che scendono da un livello all'altro. */
 var PI=Math.PI;
 function arcP(cx,cy,rx,ry,a0,a1,n){var o=[];for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]);}return o;}
@@ -784,7 +784,7 @@ function scal(x0,y0,x1,y1,n,sag){var o=[],dx=(x1-x0)/n,dy=(y1-y0)/n,l=Math.sqrt(
 /* le forme: ognuna ha una misura p (in punti del campo) che decide quanto spazio toglie.
    Le due con i cunei sulle pareti (profondi q) sono le piu' dure a parita' di spazio: li' p alza solo il fondo a V, per far tornare lo spazio del livello. */
 var SH={
- Classico:function(){return[[0,H],[W,H]];},
+ Classico:function(p){return[[0,H-p],[W,H-p]];},
  Smussato:function(p){return[[0,H-p],[p,H],[W-p,H],[W,H-p]];},
  Tinozza:function(p){return arcP(p,H-p,p,p,PI,PI/2,10).concat(arcP(W-p,H-p,p,p,PI/2,0,10));},
  Conca:function(p){return[[0,H-p],[W/2,H],[W,H-p]];},
@@ -802,10 +802,10 @@ var SH={
  Cocchia:function(p){return scal(0,H-p,145,H,3,13).concat(scal(255,H,W,H-p,3,13));}
 };
 var LV=[
- {n:"Classico",p:0},{n:"Smussato",p:41},{n:"Tinozza",p:87.1},{n:"Scivolo",p:24.8},{n:"Emme",p:33.3},{n:"Tramoggia",s:"Imbuto",p:37.3},{n:"Conca",p:49.6},{n:"Scalinata",p:19.3},{n:"Gradino",p:82.8},
- {n:"Dosso",p:79.6},{n:"Pozzo",p:61.3},{n:"Dente",p:38.5,q:70},{n:"Cocchia",p:115.5},{n:"Clessidra",p:50.1,q:48},{n:"Sega",p:115.9},{n:"Pettine",p:112.5},
+ {n:"Classico",p:4.1},{n:"Smussato",p:57.5},{n:"Tinozza",p:106.8},{n:"Scivolo",p:33.1},{n:"Emme",p:41.4},{n:"Tramoggia",s:"Imbuto",p:44.8},{n:"Conca",p:58},{n:"Scalinata",p:22.1},{n:"Gradino",p:93.1},
+ {n:"Dosso",p:88.4},{n:"Pozzo",p:67.5},{n:"Dente",p:46.9,q:70},{n:"Cocchia",p:126.1},{n:"Clessidra",p:58.3,q:48},{n:"Sega",p:124.2},{n:"Pettine",p:120.4},
  /* k: "box" e' una scatola (x0..x1, profonda dz, e du nella quarta dimensione), "rev" un solido di rotazione (raggio R in alto, rb sul fondo, pareti dritte fino a y0); fy e' la quota del fondo */
- {n:"Vasca",k:"box",dz:200,fy:360},{n:"Cilindro",k:"rev",R:130,fy:460},{n:"Imbuto",k:"rev",R:200,rb:25,y0:140},{n:"Tesseratto",k:"box",x0:100,x1:300,dz:200,du:200}
+ {n:"Vasca",k:"box",dz:200,fy:357.5},{n:"Cilindro",k:"rev",R:130,fy:456.5},{n:"Imbuto",k:"rev",R:200,rb:25,y0:140,fy:517.3},{n:"Tesseratto",k:"box",x0:100,x1:300,dz:200,du:200,fy:517.9}
 ];
 function shapeOf(L){return SH[L.s||L.n](L.p,L.q);}
 var TROPHY=[["#fdf6f0","#cdb4cf"],["#ff9a7d","#c23f2e"],["#dba066","#7a4a1f"],["#f1f4f7","#8b96a1"],["#ffe27d","#c68a10"],["#7a52cf","#0a0614"]];
