@@ -90,7 +90,10 @@ a.brand{text-decoration:none;display:inline-block}
 .card .row{display:flex;gap:8px}
 .card .mail{margin:0 0 12px;text-align:center;font-size:14px}
 .card .mail a{color:#1c2410;font-weight:700}
-#helpRow{display:none}#helpRow.on{display:block}
+/* aiuta gli sviluppatori, solo in partita libera: la pillola sta sopra "Poi tocca a", sotto la riga del titolo e a destra del punteggio;
+   la larghezza massima lascia posto a cinque cifre. Con min-width:0 il riquadro resta dentro lo schermo anche sui telefoni stretti. */
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.side.on{min-width:0}
+.helpb{display:none;max-width:calc(61vw - 40px);line-height:22px;padding:0 8px;border-radius:999px;background:var(--olive-soft);color:var(--yolk);font-weight:700;font-size:11px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side.on .helpb{display:block}
 #helpText{margin-top:10px;white-space:pre-line}
 #helpLinks{margin:12px 0 8px}
 .card button{flex:1}
@@ -200,7 +203,8 @@ button.primary{background:var(--yolk);color:#1c2410}
       <div id="score" aria-live="polite">0</div>
       <div class="stg" id="stg"></div><a class="news" id="news" href="viaggio.html"><span id="newsT"></span><b id="newsB"></b> ›</a><div class="best"><span data-t="best">Record</span> <b id="best">0</b><button id="langBtn" type="button" class="langb"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langCode">IT</span></button></div>
     </div>
-    <div class="next"><div><span data-t="next">Poi tocca a</span><em id="nextName"></em></div><canvas id="nextc" width="88" height="88"></canvas></div>
+    <div class="side" id="side"><a href="#helpDlg" id="helpOpen" class="helpb"></a>
+    <div class="next"><div><span data-t="next">Poi tocca a</span><em id="nextName"></em></div><canvas id="nextc" width="88" height="88"></canvas></div></div>
   </header>
 
   <div id="stage">
@@ -228,7 +232,6 @@ button.primary{background:var(--yolk);color:#1c2410}
         <p id="legendText"></p>
         <ol id="legendList"></ol>
         <p class="mail"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc5hQxr_EeG3eo9QyU8wOLPD7E30JHnMhnrg0zRed1hyOvi0g/viewform" target="_blank" rel="noopener" data-t="contact">Contatta gli sviluppatori</a></p>
-        <p class="mail" id="helpRow"><a href="#helpDlg" id="helpOpen"></a></p>
         <div class="row"><button id="legendClose" type="button" class="primary" data-t="back">Torna a giocare</button></div>
       </div>
     </div>
@@ -2243,9 +2246,9 @@ function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$
   $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
   $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;
   $("helpOpen").textContent=t.help;$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
-/* aiuta gli sviluppatori: la finestra si apre da quella delle cocchie, con un pulsante per ogni link del nucleo */
+/* aiuta gli sviluppatori: in partita libera la finestra si apre dalla pillola in alto a destra, con un pulsante per ogni link del nucleo */
 (function(){
-  if(!CK||!CK.donate.length)return;$("helpRow").classList.add("on");
+  if(!CK||!CK.donate.length)return;if(CK.mode==="libero")$("side").classList.add("on");
   CK.payLinks($("helpLinks"));
   function dlg(on){$("helpDlg").classList.toggle("on",on);try{$(on?"helpClose":"helpOpen").focus();}catch(e){}}
   $("helpOpen").addEventListener("click",function(e){e.preventDefault();dlg(true);});
