@@ -90,10 +90,12 @@ a.brand{text-decoration:none;display:inline-block}
 .card .row{display:flex;gap:8px}
 .card .mail{margin:0 0 12px;text-align:center;font-size:14px}
 .card .mail a{color:#1c2410;font-weight:700}
-/* aiuta gli sviluppatori, solo in partita libera: la pillola sta sopra "Poi tocca a", sotto la riga del titolo e a destra del punteggio;
-   la larghezza massima lascia posto a cinque cifre. Con min-width:0 il riquadro resta dentro lo schermo anche sui telefoni stretti. */
+/* aiuta gli sviluppatori, solo in partita libera: la pillola sta sopra "Poi tocca a", a destra del titolo, su due righe con la noce accanto.
+   Tutte le misure sono in em: helpFit() sceglie il carattere piu' grande che ci sta, fino a 22px.
+   Con min-width:0 il riquadro resta dentro lo schermo anche sui telefoni stretti. */
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.side.on{min-width:0}
-.helpb{display:none;max-width:calc(61vw - 40px);line-height:22px;padding:0 8px;border-radius:999px;background:var(--olive-soft);color:var(--yolk);font-weight:700;font-size:11px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side.on .helpb{display:block}
+.helpb{display:none;align-items:center;gap:.3em;padding:.14em .6em .14em .35em;border-radius:1em;background:var(--olive-soft);color:var(--yolk);font-weight:700;font-size:22px;line-height:1.02;text-decoration:none;white-space:nowrap}.side.on .helpb{display:flex}
+.helpb canvas{width:1.8em;height:1.8em;flex:none}.helpb span span{display:block}
 #helpText{margin-top:10px;white-space:pre-line}
 #helpLinks{margin:12px 0 8px}
 .card button{flex:1}
@@ -203,7 +205,7 @@ button.primary{background:var(--yolk);color:#1c2410}
       <div id="score" aria-live="polite">0</div>
       <div class="stg" id="stg"></div><a class="news" id="news" href="viaggio.html"><span id="newsT"></span><b id="newsB"></b> ›</a><div class="best"><span data-t="best">Record</span> <b id="best">0</b><button id="langBtn" type="button" class="langb"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langCode">IT</span></button></div>
     </div>
-    <div class="side" id="side"><a href="#helpDlg" id="helpOpen" class="helpb"></a>
+    <div class="side" id="side"><a href="#helpDlg" id="helpOpen" class="helpb"><canvas id="helpNut" width="80" height="80" aria-hidden="true"></canvas><span id="helpTxt"></span></a>
     <div class="next"><div><span data-t="next">Poi tocca a</span><em id="nextName"></em></div><canvas id="nextc" width="88" height="88"></canvas></div></div>
   </header>
 
@@ -2245,10 +2247,26 @@ function ckProgress(live){
 function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$("news").setAttribute("aria-label",t.news);$("newsB").textContent=CK.profile.seenNew.welcome?"":t.newsTag;
   $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
   $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;
-  $("helpOpen").textContent=t.help;$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
+  helpLabel(t.help);$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
+/* il testo della pillola va su due righe, spezzato allo spazio piu' vicino alla meta' */
+function helpLabel(s){
+  var w=s.split(" "),k=1,i,d,b=1e9,el=$("helpTxt");
+  for(i=1;i<w.length;i++){d=Math.abs(w.slice(0,i).join(" ").length-w.slice(i).join(" ").length);if(d<b){b=d;k=i;}}
+  el.textContent="";[w.slice(0,k),w.slice(k)].forEach(function(p){if(p.length){var n=document.createElement("span");n.textContent=p.join(" ");el.appendChild(n);}});
+  $("helpOpen").setAttribute("aria-label",s);helpFit();
+}
+/* la pillola non deve toccare il titolo: si misura a 22px e, se non ci sta, il carattere scende in proporzione (mai sotto 11px) */
+function helpFit(){
+  var a=$("helpOpen"),g;if(!$("side").classList.contains("on"))return;
+  a.style.fontSize="22px";g=document.createRange();g.selectNodeContents($("toHub"));
+  var room=$("side").getBoundingClientRect().right-g.getBoundingClientRect().right-8,w=a.getBoundingClientRect().width;
+  if(w>room)a.style.fontSize=Math.max(11,Math.floor(220*room/w)/10)+"px";
+}
 /* aiuta gli sviluppatori: in partita libera la finestra si apre dalla pillola in alto a destra, con un pulsante per ogni link del nucleo */
 (function(){
-  if(!CK||!CK.donate.length)return;if(CK.mode==="libero")$("side").classList.add("on");
+  if(!CK||!CK.donate.length)return;
+  if(CK.mode==="libero"){$("side").classList.add("on");CK.art.paintInto($("helpNut"),5);helpFit();
+    window.addEventListener("resize",helpFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(helpFit);}
   CK.payLinks($("helpLinks"));
   function dlg(on){$("helpDlg").classList.toggle("on",on);try{$(on?"helpClose":"helpOpen").focus();}catch(e){}}
   $("helpOpen").addEventListener("click",function(e){e.preventDefault();dlg(true);});
