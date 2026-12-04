@@ -118,7 +118,7 @@ function S(){return T[lang]||T.en;}
 
 /* ---------- aiuta gli sviluppatori: nome, link e simbolo per ogni offerta libera; un link vuoto non mostra il suo pulsante ---------- */
 var DONATE=[
- ["Stripe","",'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#635BFF" fill-rule="evenodd" d="M4 4h16a3 3 0 0 1 3 3v1.5H1V7a3 3 0 0 1 3-3Zm-3 7.5h22V17a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Zm4 3.75a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5Z"/></svg>']
+ ["Stripe","https://buy.stripe.com/test_28E5kD8XDgKk5zw5Ibds400",'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#635BFF" fill-rule="evenodd" d="M4 4h16a3 3 0 0 1 3 3v1.5H1V7a3 3 0 0 1 3-3Zm-3 7.5h22V17a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Zm4 3.75a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5Z"/></svg>']
 ].filter(function(d){return d[1];});
 function payLinks(box){DONATE.forEach(function(d){var a=document.createElement("a");a.className="ck-pay";a.href=d[1];a.target="_blank";a.rel="noopener";a.title=d[0];a.setAttribute("aria-label",d[0]);a.innerHTML=d[2];box.appendChild(a);});}
 
