@@ -13,7 +13,7 @@
       in tappa e sfida e' un generatore con seme fisso, cosi' la sfida del giorno e' uguale per tutti.
    3. quando una cocchia compare o nasce chiama Cocchia.seen(rango, set, lucente) (rango 0..14, set "a"|"i").
       Cocchia.rollShiny() dice se una cocchia nuova deve essere lucente (1 su 150).
-   4. a fine partita chiama Cocchia.finish({score, won, stats:{...}, earn}, {again:fn, againLabel:"testo"}).
+   4. a fine partita chiama Cocchia.finish({score, won, stats:{...}, earn}, {again:fn, againLabel:"testo", title:"testo", note:"una riga sotto il titolo"}).
       stats contiene le chiavi del gioco (GAMES[id].stats); earn sono i gusci guadagnati giocando (0..40).
       Il nucleo calcola stelle, gusci, esperienza, trofei e mostra la schermata finale comune.
    5. negozio: Cocchia.equip(slot) da' il valore dell'oggetto scelto (colori ecc.), Cocchia.boost(id) consuma
@@ -70,7 +70,7 @@ var T={
    again:"Riprova",next:"Prossima tappa",journey:"Torna al viaggio",best:"Nuovo record",score:"Punti",
    streak:function(n){return"Serie di "+n+(n===1?" giorno":" giorni");},dailyDone:"Sfida del giorno completata",
    newGame:function(g){return"Nuovo gioco nel menu: "+g;},boostOn:"Potenziamento attivo",shiny:"Cocchia lucente!",
-   goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità",endStage:"Fine tappa",stageEnd:"Tappa conclusa",starWord:"stella",allStars:"Tre stelle!",nextGoal:"prossima",
+   goalNeedWin:"vinci",back:"Viaggio",news:"Il viaggio delle cocchie",newsTag:"Novità",relS:"Cocchie speciali",relG:"Cocchie generali",endStage:"Fine tappa",stageEnd:"Tappa conclusa",starWord:"stella",allStars:"Tre stelle!",nextGoal:"prossima",
    help:"Aiuta gli sviluppatori",helpT:"Una Cocchia per gli sviluppatori",
    helpP:"L'unione fa la Cocchia oltre che ad un titolo di un gioco è un ideale. Se vi fa piacere potete contribuire al progetto con un'offerta libera agli sviluppatori. Basta una Cocchia, quale la decidete voi.\nCon affetto, mr Cocchia"},
  en:{won:"Victory!",lost:"Game over",stage:"Stage",daily:"Daily challenge",free:"Free play",
@@ -78,7 +78,7 @@ var T={
    again:"Try again",next:"Next stage",journey:"Back to the journey",best:"New record",score:"Points",
    streak:function(n){return n+(n===1?"-day streak":"-day streak");},dailyDone:"Daily challenge complete",
    newGame:function(g){return"New game in the menu: "+g;},boostOn:"Power-up active",shiny:"Shiny cocchia!",
-   goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New",endStage:"End stage",stageEnd:"Stage complete",starWord:"star",allStars:"Three stars!",nextGoal:"next",
+   goalNeedWin:"win",back:"Journey",news:"The cocchie's journey",newsTag:"New",relS:"Special cocchie",relG:"General cocchie",endStage:"End stage",stageEnd:"Stage complete",starWord:"star",allStars:"Three stars!",nextGoal:"next",
    help:"Support the developers",helpT:"A Cocchia for the developers",
    helpP:"L'unione fa la Cocchia is more than the title of a game: it is an ideal. If you like, you can contribute to the project with a voluntary donation to the developers. One Cocchia is enough, and you decide which one.\nWith love, mr Cocchia"},
  fr:{won:"Victoire !",lost:"Partie terminée",stage:"Étape",daily:"Défi du jour",free:"Partie libre",
@@ -86,7 +86,7 @@ var T={
    again:"Réessayer",next:"Étape suivante",journey:"Retour au voyage",best:"Nouveau record",score:"Points",
    streak:function(n){return"Série de "+n+(n===1?" jour":" jours");},dailyDone:"Défi du jour réussi",
    newGame:function(g){return"Nouveau jeu dans le menu : "+g;},boostOn:"Bonus actif",shiny:"Cocchia brillante !",
-   goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau",endStage:"Finir l'étape",stageEnd:"Étape terminée",starWord:"étoile",allStars:"Trois étoiles !",nextGoal:"ensuite",
+   goalNeedWin:"gagne",back:"Voyage",news:"Le voyage des cocchie",newsTag:"Nouveau",relS:"Cocchie spéciales",relG:"Cocchie générales",endStage:"Finir l'étape",stageEnd:"Étape terminée",starWord:"étoile",allStars:"Trois étoiles !",nextGoal:"ensuite",
    help:"Soutenir les développeurs",helpT:"Une Cocchia pour les développeurs",
    helpP:"L'unione fa la Cocchia est plus que le titre d'un jeu : c'est un idéal. Si le cœur vous en dit, vous pouvez contribuer au projet avec un don libre aux développeurs. Une Cocchia suffit, à vous de choisir laquelle.\nAvec affection, mr Cocchia"},
  de:{won:"Sieg!",lost:"Spiel vorbei",stage:"Etappe",daily:"Tagesaufgabe",free:"Freies Spiel",
@@ -94,7 +94,7 @@ var T={
    again:"Nochmal",next:"Nächste Etappe",journey:"Zurück zur Reise",best:"Neuer Rekord",score:"Punkte",
    streak:function(n){return n+(n===1?" Tag in Folge":" Tage in Folge");},dailyDone:"Tagesaufgabe geschafft",
    newGame:function(g){return"Neues Spiel im Menü: "+g;},boostOn:"Power-up aktiv",shiny:"Glänzende Cocchia!",
-   goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu",endStage:"Etappe beenden",stageEnd:"Etappe geschafft",starWord:"Stern",allStars:"Drei Sterne!",nextGoal:"als Nächstes",
+   goalNeedWin:"gewinne",back:"Reise",news:"Die Reise der Cocchie",newsTag:"Neu",relS:"Spezielle Cocchie",relG:"Allgemeine Cocchie",endStage:"Etappe beenden",stageEnd:"Etappe geschafft",starWord:"Stern",allStars:"Drei Sterne!",nextGoal:"als Nächstes",
    help:"Die Entwickler unterstützen",helpT:"Eine Cocchia für die Entwickler",
    helpP:"L'unione fa la Cocchia ist mehr als der Titel eines Spiels: Es ist ein Ideal. Wenn ihr mögt, könnt ihr das Projekt mit einer freiwilligen Spende an die Entwickler unterstützen. Eine Cocchia genügt, und welche, entscheidet ihr.\nHerzlich, mr Cocchia"},
  es:{won:"¡Victoria!",lost:"Fin de la partida",stage:"Etapa",daily:"Reto del día",free:"Partida libre",
@@ -102,7 +102,7 @@ var T={
    again:"Reintentar",next:"Siguiente etapa",journey:"Volver al viaje",best:"Nuevo récord",score:"Puntos",
    streak:function(n){return"Racha de "+n+(n===1?" día":" días");},dailyDone:"Reto del día superado",
    newGame:function(g){return"Nuevo juego en el menú: "+g;},boostOn:"Potenciador activo",shiny:"¡Cocchia brillante!",
-   goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad",endStage:"Terminar etapa",stageEnd:"Etapa terminada",starWord:"estrella",allStars:"¡Tres estrellas!",nextGoal:"siguiente",
+   goalNeedWin:"gana",back:"Viaje",news:"El viaje de las cocchie",newsTag:"Novedad",relS:"Cocchie especiales",relG:"Cocchie generales",endStage:"Terminar etapa",stageEnd:"Etapa terminada",starWord:"estrella",allStars:"¡Tres estrellas!",nextGoal:"siguiente",
    help:"Apoyar a los desarrolladores",helpT:"Una Cocchia para los desarrolladores",
    helpP:"L'unione fa la Cocchia es más que el título de un juego: es un ideal. Si os apetece, podéis contribuir al proyecto con una donación libre a los desarrolladores. Basta una Cocchia, y cuál lo decidís vosotros.\nCon cariño, mr Cocchia"},
  ru:{won:"Победа!",lost:"Игра окончена",stage:"Этап",daily:"Задание дня",free:"Свободная игра",
@@ -110,7 +110,7 @@ var T={
    again:"Ещё раз",next:"Следующий этап",journey:"Назад к путешествию",best:"Новый рекорд",score:"Очки",
    streak:function(n){return"Серия: "+n+" дн.";},dailyDone:"Задание дня выполнено",
    newGame:function(g){return"Новая игра в меню: "+g;},boostOn:"Усиление включено",shiny:"Блестящая коккья!",
-   goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка",endStage:"Закончить этап",stageEnd:"Этап пройден",starWord:"звезда",allStars:"Три звезды!",nextGoal:"дальше",
+   goalNeedWin:"победи",back:"Путешествие",news:"Путешествие коккий",newsTag:"Новинка",relS:"Специальные коккьи",relG:"Общие коккьи",endStage:"Закончить этап",stageEnd:"Этап пройден",starWord:"звезда",allStars:"Три звезды!",nextGoal:"дальше",
    help:"Поддержать разработчиков",helpT:"Коккья для разработчиков",
    helpP:"L'unione fa la Cocchia — это не только название игры, но и идеал. Если хотите, можете поддержать проект добровольным пожертвованием разработчикам. Хватит одной коккьи, а какой — решайте сами.\nС любовью, мистер Коккья"}
 };
@@ -145,13 +145,20 @@ var GAMES={
    params:"cpu: forza del computer 1..10; to: punti per vincere", stats:"won; pf; pa; diff: pf-pa; button: tue pietre sul bottone nelle mani vinte; big: punti nella tua mano migliore"},
  corsa:{url:"corsa.html",icon:9,name:{it:"Corsa nelle rue",en:"Run through the Rue",fr:"Course dans les rue",de:"Lauf durch die Rue",es:"Carrera por las rue",ru:"Бег по улочкам"},
    short:{it:"Corsa",en:"Run",fr:"Course",de:"Lauf",es:"Carrera",ru:"Бег"},
-   params:"lv: difficolta' 1..10; len: metri del percorso (0 = senza fine)", stats:"won: arrivato al traguardo; dist: metri percorsi; pist: pistacchi raccolti; tier: rango massimo della cocchia 1..15"}
+   params:"lv: difficolta' 1..10; len: metri del percorso (0 = senza fine)", stats:"won: arrivato al traguardo; dist: metri percorsi; pist: pistacchi raccolti; tier: rango massimo della cocchia 1..15"},
+ /* i due giochi della relativita': aperti da subito tra i giochi liberi (open) */
+ proxima:{url:"proxima.html",icon:6,open:1,name:{it:"Cocchia a Proxima",en:"Cocchia to Proxima",fr:"Cocchia vers Proxima",de:"Cocchia nach Proxima",es:"Cocchia a Proxima",ru:"Коккья к Проксиме"},
+   short:{it:"Proxima",en:"Proxima",fr:"Proxima",de:"Proxima",es:"Proxima",ru:"Проксима"},
+   params:"dest: stella d'arrivo 0..7 (0 = Proxima); lv: difficolta' 1..10", stats:"won: arrivata e fermata; pist: pistacchi raccolti; tier: rango all'arrivo 1..15; anni: anni passati sulla cocchia; terra: anni passati ad Ascoli; vmax: velocita' massima in centesimi di quella della luce"},
+ buconero:{url:"buconero.html",icon:12,open:1,name:{it:"Il tuffo nel buco nero",en:"Black Hole Dive",fr:"Le plongeon dans le trou noir",de:"Sprung zum Schwarzen Loch",es:"El salto al agujero negro",ru:"Прыжок к чёрной дыре"},
+   short:{it:"Buco nero",en:"Black hole",fr:"Trou noir",de:"Schwarzes Loch",es:"Agujero negro",ru:"Чёрная дыра"},
+   params:"lv: buco nero 1..8", stats:"won: almeno meta' delle cocchie tornate; score; prof: passaggio piu' vicino di una cocchia tornata, in raggi dell'orizzonte; giri: giri attorno al buco nel tuffo migliore; futuro: minuti di salto nel futuro; ritorni; cadute; integre: tornate senza spezzarsi"}
 };
-var GAME_IDS=["unione","biliardo","pingpong","bocce","curling","corsa","ascoli"];
+var GAME_IDS=["unione","biliardo","pingpong","bocce","curling","corsa","ascoli","proxima","buconero"];
 function gameUrl(id){return GAMES[id].url;}
 function withQ(u,q){return u+(u.indexOf("?")<0?"?":"&")+q;}
 
-/* ---------- il viaggio: sei capitoli per Ascoli, otto tappe ciascuno, l'ultima col boss ----------
+/* ---------- il viaggio: sei capitoli per Ascoli e uno nello spazio, otto tappe ciascuno, l'ultima col boss ----------
    goal: key = statistica che conta, s = soglie per 1, 2, 3 stelle, lo = true se meno e' meglio, w = true se bisogna anche vincere */
 var CHAPTERS=[
  {id:"c1",gate:0,place:{it:"Piazza del Popolo",en:"Piazza del Popolo",fr:"Piazza del Popolo",de:"Piazza del Popolo",es:"Piazza del Popolo",ru:"Пьяцца-дель-Пополо"},
@@ -213,7 +220,18 @@ var CHAPTERS=[
       ["bocce",{cpu:10,to:9},{key:"diff",s:[1,3,5],w:1}],
       ["ascoli",{lv:6},{key:"moves",s:[999,70,45],lo:1,w:1}],
       ["unione",{lv:20},{key:"tier",s:[8,10,11]}],
-      ["pingpong",{cpu:10,to:11},{key:"diff",s:[1,4,7],w:1}]]}
+      ["pingpong",{cpu:10,to:11},{key:"diff",s:[1,4,7],w:1}]]},
+ /* la relativita': un capitolo nello spazio, aperto da subito (free). Per chiuderlo dietro alle stelle basta togliere free e mettere gate */
+ {id:"c7",gate:0,free:1,place:{it:"Oltre il Tronto",en:"Beyond the Tronto",fr:"Au-delà du Tronto",de:"Jenseits des Tronto",es:"Más allá del Tronto",ru:"За рекой Тронто"},
+  boss:"Il Gran Guscio",col:["#d9cff5","#7a52cf"],
+  st:[["proxima",{dest:0,lv:1},{key:"pist",s:[30,55,80],w:1}],
+      ["buconero",{lv:1},{key:"score",s:[50,100,150]}],
+      ["proxima",{dest:0,lv:2},{key:"tier",s:[4,5,6],w:1}],
+      ["buconero",{lv:2},{key:"prof",s:[5,3.5,2.7],lo:1}],
+      ["proxima",{dest:0,lv:3},{key:"anni",s:[5,4.2,3.6],lo:1,w:1}],
+      ["buconero",{lv:4},{key:"giri",s:[.6,.8,1]}],
+      ["proxima",{dest:4,lv:5},{key:"tier",s:[5,6,7],w:1}],
+      ["buconero",{lv:6},{key:"score",s:[120,220,310]}]]}
 ];
 var STAGES={},STAGE_LIST=[];
 CHAPTERS.forEach(function(ch,ci){ch.stages=ch.st.map(function(s,si){
@@ -288,10 +306,10 @@ function load(){var p=null;try{p=JSON.parse(localStorage.getItem(PKEY)||"null");
 function save(){try{localStorage.setItem(PKEY,JSON.stringify(P));}catch(e){}}
 function owns(id){var it=item(id);return !!(it&&(it.price===0||P.owned[id]));}
 function totalStars(){var n=0;for(var k in P.stars)if(STAGES[k])n+=P.stars[k];return n;}
-function chapterOpen(ci){return totalStars()>=CHAPTERS[ci].gate&&(ci===0||P.stars[CHAPTERS[ci-1].stages[0].id]!=null);}
+function chapterOpen(ci){var ch=CHAPTERS[ci];if(ch.free)return true;return totalStars()>=ch.gate&&(ci===0||P.stars[CHAPTERS[ci-1].stages[0].id]!=null);}
 function stageOpen(id){var s=STAGES[id];if(!s||!chapterOpen(s.chapter))return false;if(s.index===0)return true;
   return P.stars[CHAPTERS[s.chapter].stages[s.index-1].id]>0;}
-function gameUnlocked(g){return !!(P.unlockedGames[g]||(GAMES[g]&&GAMES[g].with&&P.unlockedGames[GAMES[g].with]));}
+function gameUnlocked(g){return !!(P.unlockedGames[g]||(GAMES[g]&&(GAMES[g].open||GAMES[g].with&&P.unlockedGames[GAMES[g].with])));}
 
 /* ---------- la modalita' della pagina: tappa, sfida del giorno o libera ---------- */
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
@@ -329,19 +347,28 @@ function starsFor(goal,res){
 }
 /* la frase dell'obiettivo, per il viaggio e per la schermata finale */
 var GOALT={
- it:{tier:function(v){return"arriva "+alIt(stage&&GAMES[stage.game]&&GAMES[stage.game].set||"a",Math.max(0,Math.min(14,v-1)));},pocket:function(v){return"imbuca "+v+" cocchie";},diff:function(v){return"vinci con "+v+(v===1?" punto":" punti")+" di scarto";},
+ it:{anni:function(v){return"arriva in meno di "+num(v)+" anni di cocchia";},prof:function(v){return"torna dopo essere passata a meno di "+num(v)+" raggi dal buco";},giri:function(v){return v>=1?"fai "+num(v)+(v===1?" giro":" giri")+" attorno al buco e torna":"fai il "+pct(v)+" di un giro attorno al buco e torna";},futuro:function(v){return"salta "+v+" minuti nel futuro";},
+   tier:function(v){return"arriva "+alIt(stage&&GAMES[stage.game]&&GAMES[stage.game].set||"a",Math.max(0,Math.min(14,v-1)));},pocket:function(v){return"imbuca "+v+" cocchie";},diff:function(v){return"vinci con "+v+(v===1?" punto":" punti")+" di scarto";},
    rally:function(v){return"vinci, con uno scambio di "+v+" colpi";},pist:function(v){return"arriva in fondo con "+v+" pistacchi";},moves:function(v){return v>=999?"vinci la partita":"vinci in "+v+" mosse";},score:function(v){return"fai "+v+" punti";}},
- en:{tier:function(v){return"reach the "+art(v);},pocket:function(v){return"pot "+v+" cocchie";},diff:function(v){return"win by "+v+(v===1?" point":" points");},
+ en:{anni:function(v){return"arrive in under "+num(v)+" cocchia years";},prof:function(v){return"come back after passing within "+num(v)+" radii of the hole";},giri:function(v){return v>=1?"loop "+num(v)+(v===1?" time":" times")+" around the hole and come back":"go "+pct(v)+" of the way around the hole and come back";},futuro:function(v){return"jump "+v+" minutes into the future";},
+   tier:function(v){return"reach the "+art(v);},pocket:function(v){return"pot "+v+" cocchie";},diff:function(v){return"win by "+v+(v===1?" point":" points");},
    rally:function(v){return"win, with a "+v+"-hit rally";},pist:function(v){return"finish with "+v+" pistachios";},moves:function(v){return v>=999?"win the game":"win in "+v+" moves";},score:function(v){return"score "+v+" points";}},
- fr:{tier:function(v){return"atteins : "+art(v);},pocket:function(v){return"empoche "+v+" cocchie";},diff:function(v){return"gagne avec "+v+(v===1?" point":" points")+" d'écart";},
+ fr:{anni:function(v){return"arrive en moins de "+num(v)+" ans de cocchia";},prof:function(v){return"reviens après être passée à moins de "+num(v)+" rayons du trou";},giri:function(v){return v>=1?"fais "+num(v)+(v===1?" tour":" tours")+" du trou et reviens":"fais "+pct(v)+" d'un tour du trou et reviens";},futuro:function(v){return"saute "+v+" minutes dans le futur";},
+   tier:function(v){return"atteins : "+art(v);},pocket:function(v){return"empoche "+v+" cocchie";},diff:function(v){return"gagne avec "+v+(v===1?" point":" points")+" d'écart";},
    rally:function(v){return"gagne, avec un échange de "+v+" coups";},pist:function(v){return"finis avec "+v+" pistaches";},moves:function(v){return v>=999?"gagne la partie":"gagne en "+v+" coups";},score:function(v){return"marque "+v+" points";}},
- de:{tier:function(v){return"erreiche: "+art(v);},pocket:function(v){return"versenke "+v+" Cocchie";},diff:function(v){return"gewinne mit "+v+(v===1?" Punkt":" Punkten")+" Vorsprung";},
+ de:{anni:function(v){return"komm in unter "+num(v)+" Cocchia-Jahren an";},prof:function(v){return"komm zurück, nachdem du näher als "+num(v)+" Radien am Loch warst";},giri:function(v){return v>=1?"umrunde das Loch "+num(v)+"-mal und komm zurück":"schaffe "+pct(v)+" einer Runde ums Loch und komm zurück";},futuro:function(v){return"spring "+v+" Minuten in die Zukunft";},
+   tier:function(v){return"erreiche: "+art(v);},pocket:function(v){return"versenke "+v+" Cocchie";},diff:function(v){return"gewinne mit "+v+(v===1?" Punkt":" Punkten")+" Vorsprung";},
    rally:function(v){return"gewinne, mit einem Ballwechsel von "+v+" Schlägen";},pist:function(v){return"komm mit "+v+" Pistazien ins Ziel";},moves:function(v){return v>=999?"gewinne die Partie":"gewinne in "+v+" Zügen";},score:function(v){return"mach "+v+" Punkte";}},
- es:{tier:function(v){return"llega a: "+art(v);},pocket:function(v){return"entronera "+v+" cocchie";},diff:function(v){return"gana por "+v+(v===1?" punto":" puntos");},
+ es:{anni:function(v){return"llega en menos de "+num(v)+" años de cocchia";},prof:function(v){return"vuelve tras pasar a menos de "+num(v)+" radios del agujero";},giri:function(v){return v>=1?"da "+num(v)+(v===1?" vuelta":" vueltas")+" al agujero y vuelve":"da el "+pct(v)+" de una vuelta al agujero y vuelve";},futuro:function(v){return"salta "+v+" minutos al futuro";},
+   tier:function(v){return"llega a: "+art(v);},pocket:function(v){return"entronera "+v+" cocchie";},diff:function(v){return"gana por "+v+(v===1?" punto":" puntos");},
    rally:function(v){return"gana, con un peloteo de "+v+" golpes";},pist:function(v){return"llega a la meta con "+v+" pistachos";},moves:function(v){return v>=999?"gana la partida":"gana en "+v+" jugadas";},score:function(v){return"haz "+v+" puntos";}},
- ru:{tier:function(v){return"дойди до: "+art(v);},pocket:function(v){return"забей коккий: "+v;},diff:function(v){return"победи с разницей "+v;},
+ ru:{anni:function(v){return"долети быстрее; лет по часам коккьи — меньше "+num(v);},prof:function(v){return"вернись, пройдя ближе "+num(v)+" радиусов от дыры";},giri:function(v){return v>=1?"облети дыру: кругов — "+num(v)+", и вернись":"облети дыру на "+pct(v)+" круга и вернись";},futuro:function(v){return"прыгни в будущее на "+v+" мин";},
+   tier:function(v){return"дойди до: "+art(v);},pocket:function(v){return"забей коккий: "+v;},diff:function(v){return"победи с разницей "+v;},
    rally:function(v){return"победи, разыграв "+v+" ударов подряд";},pist:function(v){return"добеги с фисташками: "+v;},moves:function(v){return v>=999?"выиграй партию":"выиграй за "+v+" ходов";},score:function(v){return"набери очков: "+v;}}
 };
+/* i numeri con la virgola dove si usa, e le parti di giro in percento */
+function num(v){var t=String(Math.round(v*100)/100);return lang==="en"?t:t.replace(".",",");}
+function pct(v){return Math.round(v*100)+(lang==="fr"||lang==="de"||lang==="ru"?" %":"%");}
 function art(v){var n=names(stage&&GAMES[stage.game]&&GAMES[stage.game].set||"a");return n[Math.max(0,Math.min(14,v-1))];}
 function goalText(goal,i,gameId){var g=GOALT[lang]||GOALT.en,f=g[goal.key];if(!f)return"";
   var old=stage;if(gameId)stage={game:gameId};var s=f(goal.s[i]);stage=old;return s;}
@@ -357,7 +384,7 @@ var TROPHIES=[
  {id:"primi-passi",t:14,n:tn("Primi passi","First steps","Premiers pas","Erste Schritte","Primeros pasos","Первые шаги"),
   d:tn("Completa la prima tappa del viaggio.","Complete the first stage of the journey.","Termine la première étape du voyage.","Schaffe die erste Etappe der Reise.","Completa la primera etapa del viaje.","Пройди первый этап путешествия."),ok:function(){return totalStars()>0;}},
  {id:"tuttofare",t:6,n:tn("Tuttofare","Jack of all trades","Touche-à-tout","Alleskönner","Todoterreno","Мастер на все руки"),
-  d:tn("Gioca a tutti e sette i giochi.","Play all seven games.","Joue aux sept jeux.","Spiele alle sieben Spiele.","Juega a los siete juegos.","Сыграй во все семь игр."),ok:function(){return GAME_IDS.every(function(g){return P.plays[g]>0;});}},
+  d:tn("Gioca a tutti e nove i giochi.","Play all nine games.","Joue aux neuf jeux.","Spiele alle neun Spiele.","Juega a los nueve juegos.","Сыграй во все девять игр."),ok:function(){return GAME_IDS.every(function(g){return P.plays[g]>0;});}},
  {id:"primo-acquisto",t:4,n:tn("Primo acquisto","First purchase","Premier achat","Erster Einkauf","Primera compra","Первая покупка"),
   d:tn("Compra qualcosa nel negozio.","Buy something in the shop.","Achète quelque chose à la boutique.","Kaufe etwas im Laden.","Compra algo en la tienda.","Купи что-нибудь в лавке."),ok:function(){return P.spent>0;}},
  {id:"spendaccione",t:12,n:tn("Spendaccione","Big spender","Panier percé","Verschwender","Derrochador","Транжира"),
@@ -391,7 +418,15 @@ var TROPHIES=[
  {id:"ascoli-5",t:13,n:tn("Ascolo attento","Careful ascolo","Ascolo attentif","Aufmerksames Ascolo","Ascolo atento","Внимательное асколо"),
   d:tn("Batti il livello 5 di Ascoli.","Beat level 5 of Ascoli.","Bats le niveau 5 d'Ascoli.","Besiege Stufe 5 von Ascoli.","Vence el nivel 5 de Ascoli.","Победи 5-й уровень Асколи."),ok:function(r){return r&&r.game==="ascoli"&&r.won&&r.stats&&r.stats.lv>=5;}},
  {id:"ascoli-10",t:14,n:tn("Ascolo matto d'oro","Golden ascolo mate","Ascolo et mat en or","Goldenes Ascolo-Matt","Ascolo mate de oro","Золотое асколо и мат"),
-  d:tn("Batti il livello 10 di Ascoli.","Beat level 10 of Ascoli.","Bats le niveau 10 d'Ascoli.","Besiege Stufe 10 von Ascoli.","Vence el nivel 10 de Ascoli.","Победи 10-й уровень Асколи."),ok:function(r){return r&&r.game==="ascoli"&&r.won&&r.stats&&r.stats.lv>=10;}}
+  d:tn("Batti il livello 10 di Ascoli.","Beat level 10 of Ascoli.","Bats le niveau 10 d'Ascoli.","Besiege Stufe 10 von Ascoli.","Vence el nivel 10 de Ascoli.","Победи 10-й уровень Асколи."),ok:function(r){return r&&r.game==="ascoli"&&r.won&&r.stats&&r.stats.lv>=10;}},
+ {id:"proxima-arrivo",t:6,n:tn("La gemella più giovane","The younger twin","La jumelle la plus jeune","Der jüngere Zwilling","La gemela más joven","Младшая из близнецов"),
+  d:tn("Arriva su Proxima e fermati.","Reach Proxima and stop there.","Arrive sur Proxima et arrête-toi.","Erreiche Proxima und halte dort an.","Llega a Proxima y detente.","Долети до Проксимы и остановись."),ok:function(r){return r&&r.game==="proxima"&&r.won;}},
+ {id:"proxima-luce",t:11,n:tn("Quasi la luce","Almost light","Presque la lumière","Fast das Licht","Casi la luz","Почти свет"),
+  d:tn("Arriva a destinazione dopo aver toccato il 95% della velocità della luce.","Reach your star after touching 95% of the speed of light.","Arrive à destination après avoir touché 95 % de la vitesse de la lumière.","Komm ans Ziel, nachdem du 95 % der Lichtgeschwindigkeit erreicht hast.","Llega a tu destino tras tocar el 95 % de la velocidad de la luz.","Долети до цели, разогнавшись до 95 % скорости света."),ok:function(r){return r&&r.game==="proxima"&&r.won&&r.stats&&r.stats.vmax>=95;}},
+ {id:"buconero-orlo",t:12,n:tn("Sull'orlo","On the brink","Au bord du gouffre","Am Abgrund","Al borde","На краю"),
+  d:tn("Riporta a casa una cocchia passata a meno di 2,5 raggi dal buco nero.","Bring home a cocchia that passed within 2.5 radii of the black hole.","Ramène une cocchia passée à moins de 2,5 rayons du trou noir.","Bring eine Cocchia heim, die näher als 2,5 Radien am Schwarzen Loch war.","Trae a casa una cocchia que pasó a menos de 2,5 radios del agujero negro.","Верни домой коккью, прошедшую ближе 2,5 радиуса от чёрной дыры."),ok:function(r){return r&&r.game==="buconero"&&r.stats&&r.stats.prof>0&&r.stats.prof<=2.5;}},
+ {id:"buconero-giro",t:8,n:tn("Il giro completo","Full circle","Le tour complet","Die volle Runde","La vuelta entera","Полный круг"),
+  d:tn("Fai fare a una cocchia un giro intero attorno al buco nero, e falla tornare.","Send a cocchia all the way around the black hole, and get it back.","Fais faire à une cocchia un tour entier du trou noir, et fais-la revenir.","Schick eine Cocchia einmal ganz um das Schwarze Loch und hol sie zurück.","Haz que una cocchia dé una vuelta entera al agujero negro, y que vuelva.","Пусть коккья облетит чёрную дыру целиком и вернётся."),ok:function(r){return r&&r.game==="buconero"&&r.stats&&r.stats.giri>=1;}}
 ];
 /* trofei in serie: capitoli, stelle, rango, giorni di fila */
 CHAPTERS.forEach(function(ch,ci){TROPHIES.push({id:"cap"+(ci+1),t:2+ci*2,n:ch.place,
@@ -425,7 +460,7 @@ function finish(res,opt){
       if(out.stars>out.oldStars){out.gusci+=(out.stars-out.oldStars)*15+(out.oldStars===0?10:0)+(stage.boss&&out.oldStars===0?50:0);out.xp+=(out.stars-out.oldStars)*20;P.stars[stage.id]=out.stars;}
       else if(P.stars[stage.id]==null)P.stars[stage.id]=0;
       /* la prima tappa vinta di un gioco lo apre anche nel menu libero */
-      if(out.stars>0&&!P.unlockedGames[g]){P.unlockedGames[g]=1;out.newGames.push(g);}
+      if(out.stars>0&&!P.unlockedGames[g]){P.unlockedGames[g]=1;if(!GAMES[g].open)out.newGames.push(g);}
     }else if(mode==="sfida"&&out.stars>0&&!P.daily.done[daily]){
       out.daily=true;
       var prev=P.daily.last,y=prev?dayIndex(prev):-9;
@@ -454,6 +489,7 @@ function showResult(res,out,opt){
   var head=el("div","ck-kicker",mode==="tappa"?s.stage+" "+(stage.chapter+1)+"·"+(stage.index+1)+" · "+tr(CHAPTERS[stage.chapter].place):mode==="sfida"?s.daily:s.free);
   card.appendChild(head);
   card.appendChild(el("h2","ck-title",opt.title||(res.won?s.won:s.lost)));
+  if(opt.note)card.appendChild(el("p","ck-say",opt.note));
   if(typeof res.score==="number"){var sc=el("div","ck-big",String(res.score));card.appendChild(sc);if(out.record)card.appendChild(el("div","ck-rec",s.best));}
   if(stage){card.appendChild(starRow(out.stars));
     var gl=el("ul","ck-goals");for(var i=0;i<3;i++){var li=el("li",i<out.stars?"ok":"",(i<out.stars?"★ ":"☆ ")+goalText(stage.goal,i));gl.appendChild(li);}card.appendChild(gl);}

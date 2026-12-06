@@ -211,7 +211,7 @@ function cv(px,cls){var c=document.createElement("canvas");c.width=c.height=px;i
 /* ---------- testi del viaggio ---------- */
 var H={
  it:{vetT:"Bentornato!",vetP:function(l,a,g){return"Hai già vinto "+l+(l===1?" livello":" livelli")+" del cocchiodromo"+(a?" e "+a+(a===1?" livello":" livelli")+" di Ascoli":"")+": eccoti "+g+" gusci per il viaggio.";},tabJourney:"Viaggio",tabGames:"Giochi",tabDaily:"Sfida",tabShop:"Negozio",tabBoard:"Bacheca",settings:"Impostazioni",
-  journeyT:"Il viaggio delle cocchie",journeySub:"Sei capitoli per Ascoli, dalla piazza alla Quintana. Ogni tappa vale fino a 3 stelle.",
+  journeyT:"Il viaggio delle cocchie",journeySub:"Sei capitoli per Ascoli, dalla piazza alla Quintana, e uno nello spazio. Ogni tappa vale fino a 3 stelle.",
   chapter:function(n){return"Capitolo "+n;},gate:function(n){return"Servono "+n+" stelle";},gateHave:function(h){return"Ne hai "+h;},gatePrev:"Inizia prima il capitolo precedente",
   stage:"Tappa",boss:"Boss",play:"Gioca",replay:"Rigioca",close:"Chiudi",lockedStage:"Finisci prima la tappa precedente.",yourBest:function(n){return n?"Il tuo meglio: "+n+(n===1?" stella":" stelle"):"Non ancora giocata";},
   rewards:"Premio: 15 gusci per stella, 10 alla prima vittoria, 50 contro il boss.",endNote:"Fine del viaggio. Per ora.",
@@ -233,7 +233,7 @@ var H={
   install:"Installa Open Cocchia",installHow:"Su iPhone: Condividi, poi «Aggiungi alla schermata Home».",contact:"Contatta gli sviluppatori",paper:"Leggi il paper scientifico sulle cocchie",
   welT:"Benvenuto in Open Cocchia",welP:"Le cocchie sono i gusci, in ascolano. Qui le porti in viaggio per Ascoli: ogni tappa è una sfida in uno dei giochi, e ogni stella apre un pezzo di strada. Con i gusci che guadagni compri panni, tavoli, campi e potenziamenti; ogni giorno c'è una sfida nuova.",welGift:"Per cominciare, 50 gusci in regalo.",welGo:"Partiamo"},
  en:{vetT:"Welcome back!",vetP:function(l,a,g){return"You've already won "+l+(l===1?" cocchiodromo level":" cocchiodromo levels")+(a?" and "+a+(a===1?" Ascoli level":" Ascoli levels"):"")+": here are "+g+" shells for the journey.";},tabJourney:"Journey",tabGames:"Games",tabDaily:"Daily",tabShop:"Shop",tabBoard:"Board",settings:"Settings",
-  journeyT:"The cocchie's journey",journeySub:"Six chapters across Ascoli, from the square to the Quintana. Each stage is worth up to 3 stars.",
+  journeyT:"The cocchie's journey",journeySub:"Six chapters across Ascoli, from the square to the Quintana, and one in space. Each stage is worth up to 3 stars.",
   chapter:function(n){return"Chapter "+n;},gate:function(n){return n+" stars needed";},gateHave:function(h){return"You have "+h;},gatePrev:"Start the previous chapter first",
   stage:"Stage",boss:"Boss",play:"Play",replay:"Play again",close:"Close",lockedStage:"Finish the previous stage first.",yourBest:function(n){return n?"Your best: "+n+(n===1?" star":" stars"):"Not played yet";},
   rewards:"Reward: 15 shells per star, 10 on the first win, 50 against the boss.",endNote:"End of the journey. For now.",
@@ -255,7 +255,7 @@ var H={
   install:"Install Open Cocchia",installHow:"On iPhone: Share, then “Add to Home Screen”.",contact:"Contact the developers",paper:"Read the scientific paper on cocchie",
   welT:"Welcome to Open Cocchia",welP:"Cocchie are shells, in the dialect of Ascoli. Here you take them on a journey across Ascoli: every stage is a challenge in one of the games, and every star opens more of the road. With the shells you earn you buy cloths, tables, courts and power-ups; every day there's a new challenge.",welGift:"To get you started, 50 shells as a gift.",welGo:"Let's go"},
  fr:{vetT:"Bon retour !",vetP:function(l,a,g){return"Tu as déjà gagné "+l+(l===1?" niveau":" niveaux")+" du cocchiodromo"+(a?" et "+a+(a===1?" niveau":" niveaux")+" d'Ascoli":"")+" : voici "+g+" coquilles pour le voyage.";},tabJourney:"Voyage",tabGames:"Jeux",tabDaily:"Défi",tabShop:"Boutique",tabBoard:"Vitrine",settings:"Réglages",
-  journeyT:"Le voyage des cocchie",journeySub:"Six chapitres à travers Ascoli, de la place à la Quintana. Chaque étape vaut jusqu'à 3 étoiles.",
+  journeyT:"Le voyage des cocchie",journeySub:"Six chapitres à travers Ascoli, de la place à la Quintana, et un dans l'espace. Chaque étape vaut jusqu'à 3 étoiles.",
   chapter:function(n){return"Chapitre "+n;},gate:function(n){return n+" étoiles nécessaires";},gateHave:function(h){return"Tu en as "+h;},gatePrev:"Commence d'abord le chapitre précédent",
   stage:"Étape",boss:"Boss",play:"Jouer",replay:"Rejouer",close:"Fermer",lockedStage:"Termine d'abord l'étape précédente.",yourBest:function(n){return n?"Ton meilleur : "+n+(n===1?" étoile":" étoiles"):"Pas encore jouée";},
   rewards:"Récompense : 15 coquilles par étoile, 10 à la première victoire, 50 contre le boss.",endNote:"Fin du voyage. Pour l'instant.",
@@ -277,7 +277,7 @@ var H={
   install:"Installer Open Cocchia",installHow:"Sur iPhone : Partager, puis « Sur l'écran d'accueil ».",contact:"Contacter les développeurs",paper:"Lire l'article scientifique sur les cocchie",
   welT:"Bienvenue dans Open Cocchia",welP:"Les cocchie, ce sont les coquilles, dans le dialecte d'Ascoli. Ici tu les emmènes en voyage à travers Ascoli : chaque étape est un défi dans l'un des jeux, et chaque étoile ouvre un bout de chemin. Avec les coquilles gagnées tu achètes tapis, tables, terrains et bonus ; chaque jour, un nouveau défi.",welGift:"Pour commencer, 50 coquilles offertes.",welGo:"C'est parti"},
  de:{vetT:"Willkommen zurück!",vetP:function(l,a,g){return"Du hast schon "+l+(l===1?" Cocchiodromo-Stufe":" Cocchiodromo-Stufen")+(a?" und "+a+(a===1?" Ascoli-Stufe":" Ascoli-Stufen"):"")+" gewonnen: Hier sind "+g+" Schalen für die Reise.";},tabJourney:"Reise",tabGames:"Spiele",tabDaily:"Aufgabe",tabShop:"Laden",tabBoard:"Vitrine",settings:"Einstellungen",
-  journeyT:"Die Reise der Cocchie",journeySub:"Sechs Kapitel durch Ascoli, vom Platz bis zur Quintana. Jede Etappe bringt bis zu 3 Sterne.",
+  journeyT:"Die Reise der Cocchie",journeySub:"Sechs Kapitel durch Ascoli, vom Platz bis zur Quintana, und eines im Weltall. Jede Etappe bringt bis zu 3 Sterne.",
   chapter:function(n){return"Kapitel "+n;},gate:function(n){return n+" Sterne nötig";},gateHave:function(h){return"Du hast "+h;},gatePrev:"Beginne zuerst das vorige Kapitel",
   stage:"Etappe",boss:"Boss",play:"Spielen",replay:"Nochmal",close:"Schließen",lockedStage:"Schaffe zuerst die vorige Etappe.",yourBest:function(n){return n?"Dein Bestes: "+n+(n===1?" Stern":" Sterne"):"Noch nicht gespielt";},
   rewards:"Belohnung: 15 Schalen pro Stern, 10 beim ersten Sieg, 50 gegen den Boss.",endNote:"Ende der Reise. Vorerst.",
@@ -299,7 +299,7 @@ var H={
   install:"Open Cocchia installieren",installHow:"Auf dem iPhone: Teilen, dann „Zum Home-Bildschirm“.",contact:"Die Entwickler kontaktieren",paper:"Die wissenschaftliche Arbeit über Cocchie lesen",
   welT:"Willkommen bei Open Cocchia",welP:"Cocchie sind Schalen, im Dialekt von Ascoli. Hier nimmst du sie mit auf eine Reise durch Ascoli: Jede Etappe ist eine Aufgabe in einem der Spiele, und jeder Stern öffnet ein Stück Weg. Mit den verdienten Schalen kaufst du Tücher, Tische, Bahnen und Power-ups; jeden Tag gibt es eine neue Aufgabe.",welGift:"Zum Start schenken wir dir 50 Schalen.",welGo:"Los geht's"},
  es:{vetT:"¡Bienvenido de nuevo!",vetP:function(l,a,g){return"Ya has ganado "+l+(l===1?" nivel":" niveles")+" del cocchiodromo"+(a?" y "+a+(a===1?" nivel":" niveles")+" de Ascoli":"")+": aquí tienes "+g+" cáscaras para el viaje.";},tabJourney:"Viaje",tabGames:"Juegos",tabDaily:"Reto",tabShop:"Tienda",tabBoard:"Vitrina",settings:"Ajustes",
-  journeyT:"El viaje de las cocchie",journeySub:"Seis capítulos por Ascoli, de la plaza a la Quintana. Cada etapa vale hasta 3 estrellas.",
+  journeyT:"El viaje de las cocchie",journeySub:"Seis capítulos por Ascoli, de la plaza a la Quintana, y uno en el espacio. Cada etapa vale hasta 3 estrellas.",
   chapter:function(n){return"Capítulo "+n;},gate:function(n){return"Hacen falta "+n+" estrellas";},gateHave:function(h){return"Tienes "+h;},gatePrev:"Empieza antes el capítulo anterior",
   stage:"Etapa",boss:"Jefe",play:"Jugar",replay:"Volver a jugar",close:"Cerrar",lockedStage:"Termina antes la etapa anterior.",yourBest:function(n){return n?"Tu mejor: "+n+(n===1?" estrella":" estrellas"):"Aún sin jugar";},
   rewards:"Premio: 15 cáscaras por estrella, 10 en la primera victoria, 50 contra el jefe.",endNote:"Fin del viaje. Por ahora.",
@@ -321,7 +321,7 @@ var H={
   install:"Instalar Open Cocchia",installHow:"En iPhone: Compartir y luego «Añadir a pantalla de inicio».",contact:"Contactar con los desarrolladores",paper:"Leer el artículo científico sobre las cocchie",
   welT:"Bienvenido a Open Cocchia",welP:"Las cocchie son las cáscaras, en el dialecto de Ascoli. Aquí te las llevas de viaje por Ascoli: cada etapa es un reto en uno de los juegos, y cada estrella abre un trozo de camino. Con las cáscaras que ganas compras paños, mesas, canchas y potenciadores; cada día hay un reto nuevo.",welGift:"Para empezar, 50 cáscaras de regalo.",welGo:"Vamos"},
  ru:{vetT:"С возвращением!",vetP:function(l,a,g){return"Ты уже прошёл уровней коккьодрома: "+l+(a?", уровней Асколи: "+a:"")+". Держи "+g+" скорлупок на дорогу.";},tabJourney:"Путь",tabGames:"Игры",tabDaily:"Задание",tabShop:"Лавка",tabBoard:"Витрина",settings:"Настройки",
-  journeyT:"Путешествие коккий",journeySub:"Шесть глав по Асколи, от площади до Кинтаны. Каждый этап даёт до 3 звёзд.",
+  journeyT:"Путешествие коккий",journeySub:"Шесть глав по Асколи, от площади до Кинтаны, и одна в космосе. Каждый этап даёт до 3 звёзд.",
   chapter:function(n){return"Глава "+n;},gate:function(n){return"Нужно звёзд: "+n;},gateHave:function(h){return"У тебя: "+h;},gatePrev:"Сначала начни предыдущую главу",
   stage:"Этап",boss:"Босс",play:"Играть",replay:"Сыграть снова",close:"Закрыть",lockedStage:"Сначала пройди предыдущий этап.",yourBest:function(n){return n?"Твой лучший результат: звёзд "+n:"Ещё не сыгран";},
   rewards:"Награда: 15 скорлупок за звезду, 10 за первую победу, 50 за босса.",endNote:"Конец путешествия. Пока что.",
@@ -371,6 +371,20 @@ function gameIcon(c,id){
     g.strokeStyle="rgba(120,95,55,.5)";g.lineWidth=.04*s;for(var i=-1;i<=1;i+=2){g.beginPath();g.moveTo(i*.13*s,-.9*s);g.lineTo(i*.3*s,.9*s);g.stroke();}
     g.strokeStyle="#f5b93b";g.lineWidth=.07*s;g.lineCap="round";[[-.5,.62],[0,.75],[.5,.62]].forEach(function(p){g.beginPath();g.moveTo(p[0]*s,p[1]*s);g.lineTo(p[0]*s*1.1,(p[1]+.2)*s);g.stroke();});
     shell(9,0,.15,.38);shell(0,-.25,-.55,.1);shell(0,.2,-.7,.08);}
+  else if(id==="proxima"){/* lo spazio: le stelle ammucchiate e azzurre davanti, la cocchia con la fiamma */
+    g.fillStyle="#070912";A.rr(g,-.85*s,-.9*s,1.7*s,1.8*s,.22*s);g.fill();
+    var r=A.rng(7),i;for(i=0;i<16;i++){var a=r()*6.283,d=.12+r()*r()*.6;g.fillStyle=i%3?"#cfe0ff":"#ffffff";g.beginPath();g.arc(Math.cos(a)*d*s,(-.5+Math.sin(a)*d*.6)*s,(.02+r()*.03)*s,0,7);g.fill();}
+    g.strokeStyle="#ffe9a8";g.lineWidth=.045*s;g.lineCap="round";g.beginPath();g.moveTo(-.2*s,-.55*s);g.lineTo(.2*s,-.55*s);g.moveTo(0,-.75*s);g.lineTo(0,-.35*s);g.stroke();
+    g.fillStyle="#ffffff";g.beginPath();g.arc(0,-.55*s,.07*s,0,7);g.fill();
+    g.fillStyle="#f5b93b";g.beginPath();g.moveTo(-.16*s,.5*s);g.lineTo(0,.92*s);g.lineTo(.16*s,.5*s);g.fill();g.fillStyle="#fff3c4";g.beginPath();g.moveTo(-.08*s,.5*s);g.lineTo(0,.74*s);g.lineTo(.08*s,.5*s);g.fill();
+    shell(5,0,.25,.33);}
+  else if(id==="buconero"){/* il buco nero col suo anello di luce, e la cocchia che gli gira attorno */
+    g.fillStyle="#070912";A.rr(g,-.85*s,-.9*s,1.7*s,1.8*s,.22*s);g.fill();
+    var gr=g.createRadialGradient(0,-.1*s,.2*s,0,-.1*s,.72*s);gr.addColorStop(0,"rgba(255,225,150,.85)");gr.addColorStop(.4,"rgba(245,150,60,.45)");gr.addColorStop(1,"rgba(120,40,60,0)");
+    g.fillStyle=gr;g.beginPath();g.arc(0,-.1*s,.72*s,0,7);g.fill();
+    g.strokeStyle="#fff4d6";g.lineWidth=.06*s;g.beginPath();g.arc(0,-.1*s,.36*s,0,7);g.stroke();g.fillStyle="#000";g.beginPath();g.arc(0,-.1*s,.27*s,0,7);g.fill();
+    g.strokeStyle="rgba(245,185,59,.9)";g.lineWidth=.05*s;g.lineCap="round";g.setLineDash([.02*s,.11*s]);g.beginPath();g.arc(0,-.1*s,.6*s,.9,3.6);g.stroke();g.setLineDash([]);
+    shell(3,.38,.37,.2);}
   g.restore();
 }
 function coinInto(c){A.paintInto(c,0,{face:false});}

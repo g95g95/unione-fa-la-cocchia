@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cocchia a Proxima · Open Cocchia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Open Cocchia">
+<meta name="apple-mobile-web-app-title" content="Open Cocchia">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b3619">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="suite/suite.css">
+<style>
+/* Cocchia a Proxima: la relativita' speciale. La cocchia vola verso l'alto, lo spazio le scende incontro.
+   Colonna unica da telefono: orologi e rotta in alto, lo spazio al centro, il motore sotto il pollice.
+   Su schermi bassi e larghi (telefono in orizzontale) i comandi vanno di lato. */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  padding:6px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#hud{display:flex;flex-direction:column;gap:5px}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.clk{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 9px;border-radius:14px;background:var(--olive-soft);position:relative}
+.clk.asc{background:#46562b}
+.dial{flex:none;position:relative;width:30px;height:30px;border-radius:50%;background:var(--trav);box-shadow:inset 0 0 0 2px #1c2410}
+.dial::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#1c2410}
+.dial i{position:absolute;left:50%;top:50%;width:2.5px;height:12px;margin:-12px 0 0 -1.25px;border-radius:2px;background:#1c2410;transform-origin:50% 100%}
+.clk.asc .dial i{background:var(--danger)}
+.ct{min-width:0;display:flex;flex-direction:column;line-height:1.05}
+.ct span{font-size:11px;font-weight:700;color:var(--trav-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct b{font:800 22px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.ct b small{font:700 11px/1 var(--body);color:var(--trav-dim);margin-left:3px;letter-spacing:0}
+#rate{position:absolute;right:7px;top:5px;font:800 11px/1 var(--display);font-style:normal;color:#2a1d05;background:var(--yolk);border-radius:999px;padding:3px 6px;
+  font-variant-numeric:tabular-nums;transition:transform .15s}
+#rate.hot{transform:scale(1.18)}
+.route{display:flex;align-items:center;gap:7px}
+.route canvas{flex:none;width:20px;height:20px}
+.rbar{flex:1;position:relative;height:8px;border-radius:8px;background:var(--olive-deep)}
+.rbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:linear-gradient(90deg,#c9b78f,var(--yolk))}
+#rStop{position:absolute;top:-7px;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--ok);border-bottom:0;transition:border-top-color .2s}
+#rStop.late{border-top-color:var(--danger)}
+.sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--trav-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub b{color:var(--trav)}
+.sub span{overflow:hidden;text-overflow:ellipsis}
+#row2{display:flex;align-items:center;gap:8px;min-height:24px;flex-wrap:wrap;row-gap:4px}
+.rk{flex:1 1 96px;min-width:0;display:flex;align-items:center;gap:6px}
+.rk canvas{width:24px;height:24px;flex:none}
+.rk .bar{flex:1;height:7px;border-radius:7px;background:var(--olive-deep);overflow:hidden}
+.rk .bar i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#6f8b35,#9cc95a);transition:width .18s}
+#rkNext{opacity:.45}
+.hd-pist{flex:none;display:flex;align-items:center;gap:4px}
+.hd-pist canvas{width:20px;height:20px}
+.hd-pist b{font:800 20px/1 var(--display);font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.goals{flex:none;display:flex;gap:4px}
+.gp{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;background:var(--olive-soft);font-size:12px;font-weight:700;color:var(--trav-dim);font-variant-numeric:tabular-nums;transition:background .25s,color .25s}
+.gp.on{background:var(--yolk);color:#2a1d05}
+.gp canvas{width:16px;height:16px}
+#stage{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;touch-action:none;background:#070912;cursor:ew-resize;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#cv{position:absolute;left:0;top:0;display:block}
+.tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.tools button{width:38px;min-height:38px;height:38px;padding:0;border-radius:50%;background:rgba(25,32,15,.6);display:inline-flex;align-items:center;justify-content:center}
+.tools svg{width:18px;height:18px;fill:none;stroke:var(--trav);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* il motore: tre pulsanti grandi, uno resta acceso */
+#gear{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;touch-action:none}
+#gear button{min-height:52px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px;font:800 15px/1 var(--display);border-radius:14px;
+  background:var(--olive-soft);color:var(--trav-dim);box-shadow:0 3px 0 rgba(0,0,0,.25);transition:background .12s,color .12s,transform .08s}
+#gear button svg{width:18px;height:18px;flex:none;fill:currentColor}
+#gear button[aria-pressed="true"]{color:#2a1d05;transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#gA[aria-pressed="true"]{background:var(--yolk)}
+#gN[aria-pressed="true"]{background:var(--trav)}
+#gB[aria-pressed="true"]{background:#8fd0ff}
+#gear button.call{animation:call .5s ease-in-out infinite alternate}
+@keyframes call{from{box-shadow:0 0 0 0 rgba(245,185,59,0),0 3px 0 rgba(0,0,0,.25)}to{box-shadow:0 0 0 4px rgba(245,185,59,.9),0 3px 0 rgba(0,0,0,.25);color:var(--trav)}}
+.ovl{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(6,8,18,.66)}
+.ovl.on{display:flex}
+.card{background:var(--trav);color:#1c2410;border-radius:18px;padding:18px 18px 16px;width:min(372px,100%);max-height:100%;overflow:auto;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);animation:ck-pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.card .kick{font:800 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#6b5a33}
+.card h2{font:800 27px/1.05 var(--display);margin:4px 0 6px;text-wrap:balance}
+.card p{font-size:14px;line-height:1.35;margin:4px 0}
+.card .info{font-weight:700;color:#3d4b25}
+.card ul{list-style:none;padding:0;margin:6px 0}
+.card .gl li{padding:2px 0;font-size:14px;color:#5b5034}
+.card .gl li.ok{color:#1c2410;font-weight:700}
+.card .row{display:flex;gap:8px;margin-top:12px}
+.card .row button{flex:1}
+.card button{background:#d7cbb0;color:#1c2410}
+.card button.primary{background:#1c2410;color:var(--trav)}
+.lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
+.card .lvg button{position:relative;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 16px/1 var(--display)}
+.card .lvg button small{font:700 10px/1 var(--body);opacity:.75}
+.card .lvg button[aria-pressed="true"]{background:#1c2410;color:var(--trav)}
+.card .lvg button.done::after{content:"★";position:absolute;right:5px;top:3px;font-size:11px;color:#c98510}
+.card .lvg button:disabled{opacity:.4}
+.help li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.3;padding:4px 0}
+.help li b{flex:none;width:22px;height:22px;border-radius:50%;background:#1c2410;color:var(--trav);display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 var(--display)}
+.icons{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;background:#ddd0b1;font-size:13px;line-height:1.25}
+.icons canvas{width:30px;height:30px}
+@media (max-height:640px){.ct b{font-size:18px}.dial{width:26px;height:26px}.dial i{height:10px;margin-top:-10px}#gear button{min-height:46px}#app{gap:4px}}
+@media (max-width:350px){#gear button{font-size:13px}.ct b{font-size:19px}}
+/* telefono in orizzontale: orologi, rotta e motore a sinistra, lo spazio a destra */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  #app{max-width:none;display:grid;grid-template-columns:minmax(210px,250px) 1fr;grid-template-rows:auto 1fr;column-gap:10px;row-gap:5px}
+  #hud{grid-column:1;grid-row:1}#gear{grid-column:1;grid-row:2;align-self:end}#stage{grid-column:2;grid-row:1/3}
+  .clocks{grid-template-columns:1fr}#gear button{min-height:44px;font-size:13px}#gear button svg{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card{animation:none}#gear button.call{animation:none;box-shadow:0 0 0 4px rgba(245,185,59,.9)}}
+</style>
+</head>
+<body data-game="proxima">
+<div id="app">
+  <div id="hud">
+    <div class="clocks">
+      <div class="clk"><span class="dial"><i id="hS"></i></span><div class="ct"><span id="lbS"></span><b id="tS">0,00</b></div></div>
+      <div class="clk asc"><span class="dial"><i id="hA"></i></span><div class="ct"><span id="lbA"></span><b id="tA">0,00</b></div><em id="rate">×1</em></div>
+    </div>
+    <div class="route"><canvas id="icHome" width="40" height="40"></canvas><div class="rbar"><i id="rFill"></i><span id="rStop"></span></div><canvas id="icStar" width="40" height="40"></canvas></div>
+    <div class="sub"><span id="hSpeed"></span><span id="hLeft"></span></div>
+    <div id="row2">
+      <div class="rk" id="rk"><canvas id="rkCur" width="48" height="48"></canvas><div class="bar"><i id="rkBar"></i></div><canvas id="rkNext" width="48" height="48"></canvas></div>
+      <div class="hd-pist"><canvas id="hPistIco" width="40" height="40"></canvas><b id="hPist">0</b></div>
+      <div class="goals" id="goals"></div>
+    </div>
+  </div>
+  <div id="stage" role="application">
+    <canvas id="cv"></canvas>
+    <div class="tools">
+      <button type="button" id="bPause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button type="button" id="bSound"></button>
+      <button type="button" id="bHelp"><svg viewBox="0 0 24 24"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg></button>
+    </div>
+  </div>
+  <div id="gear" role="group">
+    <button type="button" id="gB" data-g="-1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 4 7h16z"/></svg><span></span></button>
+    <button type="button" id="gN" data-g="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><span></span></button>
+    <button type="button" id="gA" data-g="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 12H4z"/></svg><span></span></button>
+  </div>
+</div>
+<div class="ovl" id="ovl" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<script src="suite/art.js"></script><script src="suite/core.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.Cocchia,A=window.CocchiaArt,TAU=Math.PI*2,PI=Math.PI;
+function $(id){return document.getElementById(id);}
+
+/* ======================= testi ======================= */
+var TX={
+ it:{tag:"Porta la cocchia fino a un'altra stella. Più corri, più il tuo orologio resta indietro rispetto a quello di Ascoli.",go:"Via!",howto:"Come si gioca",ok:"Ho capito",
+  h:["Sposta la cocchia trascinando il dito, muovendo il mouse o con le frecce ← →.",
+     "Il motore ha tre pulsanti: ▲ accelera, ● a folle (nello spazio la velocità resta quella che hai), ▼ frena. Da tastiera: ↑, spazio, ↓.",
+     "Raccogli i pistacchi spaziali: ogni tanti la cocchia sale di rango. Schiva i sassi: più vai veloce, più ranghi perdi a ogni urto. Da pistacchio, un urto è la fine.",
+     "Guarda i due orologi: più vai veloce, più quello di Ascoli corre rispetto al tuo. E lo spazio davanti si schiaccia.",
+     "Frena in tempo! Sulla rotta il triangolino mostra dove ti fermeresti frenando adesso: quando arriva sulla stella, frena. Se arrivi troppo veloce la passi."],
+  pistL:"Pistacchio spaziale: un atomo di idrogeno. Quello lucente vale 5.",rockL:"Sasso: a bassa velocità costa un rango, a metà due, quasi alla luce tre.",
+  ship:"Sulla cocchia",home:"Ad Ascoli",yr:"anni",ly:"al",lyLong:"anni luce",sun:"Sole",
+  speed:function(p){return"<b>"+p+"%</b> della luce";},left:function(a,b){return"mancano <b>"+a+"</b> al · per te <b>"+b+"</b>";},
+  gA:"Accelera",gN:"Folle",gB:"Frena",brakeNow:"Frena!",pushOn:"Ancora un po': accelera",
+  rate:function(k){return"Ad Ascoli il tempo corre "+k+" volte il tuo!";},squash:"Lo spazio davanti a te si accorcia",
+  pause:"Pausa",resume:"Riprendi",restart:"Ricomincia",pauseInfo:function(p,n){return p+"% del viaggio · "+n+" pistacchi";},
+  ouch:"Ahia!",down:function(n){return n===1?"giù di un rango":"giù di "+n+" ranghi";},crash:"Crac!",
+  arrived:function(n){return"Sei su "+n+"!";},lostTitle:"Viaggio finito",passedT:function(n){return n+" è passata!";},
+  passedN:function(p){return"Andavi ancora al "+p+"% della luce: troppo per fermarti. Si frena da metà strada.";},
+  crashN:"Da pistacchio, un urto è la fine del viaggio. Più vai veloce, più i sassi fanno male.",
+  twin:function(a,b,d){return"Sulla cocchia sono passati "+a+" anni. Ad Ascoli "+b+": tua sorella cocchia ora ha "+d+" anni più di te.";},
+  destInfo:function(n,d){return n+" · "+d+" anni luce";},best:function(y){return"Il tuo meglio: "+y+" anni di cocchia";},lock:"Arriva su una stella per aprire la prossima.",
+  stageInfo:function(n,d,l){return n+" · "+d+" anni luce · difficoltà "+l;},sound:"Audio",help:"Aiuto",pauseL:"Pausa",engine:"Motore"},
+ en:{tag:"Fly the cocchia to another star. The faster you go, the more your clock falls behind the one in Ascoli.",go:"Go!",howto:"How to play",ok:"Got it",
+  h:["Move the cocchia by dragging your finger, moving the mouse or with the ← → keys.",
+     "The engine has three buttons: ▲ speed up, ● coast (in space you keep the speed you have), ▼ brake. On a keyboard: ↑, space, ↓.",
+     "Collect space pistachios: every few, the cocchia goes up a rank. Dodge the rocks: the faster you go, the more ranks each hit costs. As a pistachio, one hit ends the trip.",
+     "Watch the two clocks: the faster you go, the faster Ascoli's runs compared with yours. And the space ahead gets squashed.",
+     "Brake in time! On the route, the little triangle shows where you would stop if you braked now: when it reaches the star, brake. Arrive too fast and you fly past."],
+  pistL:"Space pistachio: a hydrogen atom. The shiny one is worth 5.",rockL:"Rock: costs one rank at low speed, two at medium, three near light speed.",
+  ship:"On the cocchia",home:"In Ascoli",yr:"years",ly:"ly",lyLong:"light-years",sun:"Sun",
+  speed:function(p){return"<b>"+p+"%</b> of light speed";},left:function(a,b){return"<b>"+a+"</b> ly to go · for you <b>"+b+"</b>";},
+  gA:"Speed up",gN:"Coast",gB:"Brake",brakeNow:"Brake!",pushOn:"A little more: speed up",
+  rate:function(k){return"In Ascoli time runs "+k+" times faster than yours!";},squash:"The space ahead of you is shrinking",
+  pause:"Paused",resume:"Resume",restart:"Restart",pauseInfo:function(p,n){return p+"% of the trip · "+n+" pistachios";},
+  ouch:"Ouch!",down:function(n){return n===1?"down a rank":"down "+n+" ranks";},crash:"Crack!",
+  arrived:function(n){return"You reached "+n+"!";},lostTitle:"Trip over",passedT:function(n){return"You flew past "+n+"!";},
+  passedN:function(p){return"You were still doing "+p+"% of light speed: too fast to stop. Start braking halfway.";},
+  crashN:"As a pistachio, one hit ends the trip. The faster you go, the more the rocks hurt.",
+  twin:function(a,b,d){return a+" years went by on the cocchia. In Ascoli, "+b+": your sister cocchia is now "+d+" years older than you.";},
+  destInfo:function(n,d){return n+" · "+d+" light-years";},best:function(y){return"Your best: "+y+" cocchia years";},lock:"Reach a star to open the next one.",
+  stageInfo:function(n,d,l){return n+" · "+d+" light-years · difficulty "+l;},sound:"Sound",help:"Help",pauseL:"Pause",engine:"Engine"},
+ fr:{tag:"Emmène la cocchia jusqu'à une autre étoile. Plus tu vas vite, plus ton horloge prend du retard sur celle d'Ascoli.",go:"Partez !",howto:"Comment jouer",ok:"Compris",
+  h:["Déplace la cocchia en glissant le doigt, en bougeant la souris ou avec les flèches ← →.",
+     "Le moteur a trois boutons : ▲ accélère, ● roue libre (dans l'espace, tu gardes ta vitesse), ▼ freine. Au clavier : ↑, espace, ↓.",
+     "Ramasse les pistaches de l'espace : de temps en temps la cocchia monte d'un rang. Évite les cailloux : plus tu vas vite, plus chaque choc coûte de rangs. En pistache, un choc termine le voyage.",
+     "Regarde les deux horloges : plus tu vas vite, plus celle d'Ascoli file par rapport à la tienne. Et l'espace devant toi s'écrase.",
+     "Freine à temps ! Sur la route, le petit triangle montre où tu t'arrêterais en freinant maintenant : quand il atteint l'étoile, freine. Si tu arrives trop vite, tu la dépasses."],
+  pistL:"Pistache de l'espace : un atome d'hydrogène. La brillante vaut 5.",rockL:"Caillou : coûte un rang à basse vitesse, deux à mi-vitesse, trois près de la lumière.",
+  ship:"Sur la cocchia",home:"À Ascoli",yr:"ans",ly:"al",lyLong:"années-lumière",sun:"Soleil",
+  speed:function(p){return"<b>"+p+" %</b> de la lumière";},left:function(a,b){return"encore <b>"+a+"</b> al · pour toi <b>"+b+"</b>";},
+  gA:"Accélère",gN:"Roue libre",gB:"Freine",brakeNow:"Freine !",pushOn:"Encore un peu : accélère",
+  rate:function(k){return"À Ascoli le temps file "+k+" fois plus vite que le tien !";},squash:"L'espace devant toi rétrécit",
+  pause:"Pause",resume:"Reprendre",restart:"Recommencer",pauseInfo:function(p,n){return p+" % du voyage · "+n+" pistaches";},
+  ouch:"Aïe !",down:function(n){return n===1?"un rang de moins":n+" rangs de moins";},crash:"Crac !",
+  arrived:function(n){return"Te voilà sur "+n+" !";},lostTitle:"Voyage terminé",passedT:function(n){return n+" est passée !";},
+  passedN:function(p){return"Tu filais encore à "+p+" % de la lumière : trop vite pour t'arrêter. On freine à mi-chemin.";},
+  crashN:"En pistache, un choc termine le voyage. Plus tu vas vite, plus les cailloux font mal.",
+  twin:function(a,b,d){return"Sur la cocchia, "+a+" ans ont passé. À Ascoli, "+b+" : ta sœur cocchia a maintenant "+d+" ans de plus que toi.";},
+  destInfo:function(n,d){return n+" · "+d+" années-lumière";},best:function(y){return"Ton meilleur : "+y+" ans de cocchia";},lock:"Atteins une étoile pour ouvrir la suivante.",
+  stageInfo:function(n,d,l){return n+" · "+d+" années-lumière · difficulté "+l;},sound:"Son",help:"Aide",pauseL:"Pause",engine:"Moteur"},
+ de:{tag:"Flieg die Cocchia zu einem anderen Stern. Je schneller du bist, desto mehr bleibt deine Uhr hinter der in Ascoli zurück.",go:"Los!",howto:"So wird gespielt",ok:"Verstanden",
+  h:["Bewege die Cocchia, indem du den Finger ziehst, die Maus bewegst oder mit den Pfeiltasten ← →.",
+     "Der Antrieb hat drei Tasten: ▲ beschleunigen, ● Leerlauf (im All behältst du dein Tempo), ▼ bremsen. Auf der Tastatur: ↑, Leertaste, ↓.",
+     "Sammle Weltraum-Pistazien: Immer wieder steigt die Cocchia einen Rang auf. Weiche den Steinen aus: Je schneller du bist, desto mehr Ränge kostet ein Treffer. Als Pistazie beendet ein Treffer die Reise.",
+     "Schau auf die zwei Uhren: Je schneller du bist, desto schneller läuft die in Ascoli im Vergleich zu deiner. Und der Raum vor dir wird gestaucht.",
+     "Brems rechtzeitig! Auf der Strecke zeigt das kleine Dreieck, wo du anhalten würdest, wenn du jetzt bremst: Wenn es den Stern erreicht, bremsen. Kommst du zu schnell an, fliegst du vorbei."],
+  pistL:"Weltraum-Pistazie: ein Wasserstoffatom. Die glänzende zählt 5.",rockL:"Stein: kostet langsam einen Rang, bei mittlerem Tempo zwei, nahe Lichtgeschwindigkeit drei.",
+  ship:"Auf der Cocchia",home:"In Ascoli",yr:"Jahre",ly:"Lj",lyLong:"Lichtjahre",sun:"Sonne",
+  speed:function(p){return"<b>"+p+" %</b> des Lichts";},left:function(a,b){return"noch <b>"+a+"</b> Lj · für dich <b>"+b+"</b>";},
+  gA:"Gas",gN:"Leerlauf",gB:"Bremse",brakeNow:"Bremsen!",pushOn:"Noch ein Stück: Gas geben",
+  rate:function(k){return"In Ascoli läuft die Zeit "+k+"-mal so schnell wie deine!";},squash:"Der Raum vor dir schrumpft",
+  pause:"Pause",resume:"Weiter",restart:"Neu starten",pauseInfo:function(p,n){return p+" % der Reise · "+n+" Pistazien";},
+  ouch:"Autsch!",down:function(n){return n===1?"einen Rang runter":n+" Ränge runter";},crash:"Knacks!",
+  arrived:function(n){return"Du bist bei "+n+"!";},lostTitle:"Reise vorbei",passedT:function(n){return"An "+n+" vorbeigeflogen!";},
+  passedN:function(p){return"Du warst noch mit "+p+" % der Lichtgeschwindigkeit unterwegs: zu schnell zum Anhalten. Gebremst wird ab der Hälfte.";},
+  crashN:"Als Pistazie beendet ein Treffer die Reise. Je schneller du bist, desto mehr tun die Steine weh.",
+  twin:function(a,b,d){return"Auf der Cocchia sind "+a+" Jahre vergangen. In Ascoli "+b+": Deine Schwester-Cocchia ist jetzt "+d+" Jahre älter als du.";},
+  destInfo:function(n,d){return n+" · "+d+" Lichtjahre";},best:function(y){return"Dein Bestes: "+y+" Cocchia-Jahre";},lock:"Erreiche einen Stern, um den nächsten freizuschalten.",
+  stageInfo:function(n,d,l){return n+" · "+d+" Lichtjahre · Schwierigkeit "+l;},sound:"Ton",help:"Hilfe",pauseL:"Pause",engine:"Antrieb"},
+ es:{tag:"Lleva la cocchia hasta otra estrella. Cuanto más corres, más se atrasa tu reloj respecto al de Ascoli.",go:"¡Ya!",howto:"Cómo se juega",ok:"Entendido",
+  h:["Mueve la cocchia arrastrando el dedo, moviendo el ratón o con las flechas ← →.",
+     "El motor tiene tres botones: ▲ acelera, ● punto muerto (en el espacio conservas la velocidad que llevas), ▼ frena. Con teclado: ↑, espacio, ↓.",
+     "Recoge los pistachos espaciales: cada cierto número la cocchia sube de rango. Esquiva las piedras: cuanto más rápido vas, más rangos pierdes en cada choque. Siendo pistacho, un choque acaba el viaje.",
+     "Mira los dos relojes: cuanto más rápido vas, más corre el de Ascoli respecto al tuyo. Y el espacio de delante se aplasta.",
+     "¡Frena a tiempo! En la ruta, el triangulito muestra dónde te pararías si frenaras ahora: cuando llegue a la estrella, frena. Si llegas demasiado rápido, te la pasas."],
+  pistL:"Pistacho espacial: un átomo de hidrógeno. El brillante vale 5.",rockL:"Piedra: cuesta un rango a baja velocidad, dos a media, tres cerca de la luz.",
+  ship:"En la cocchia",home:"En Ascoli",yr:"años",ly:"al",lyLong:"años luz",sun:"Sol",
+  speed:function(p){return"<b>"+p+" %</b> de la luz";},left:function(a,b){return"faltan <b>"+a+"</b> al · para ti <b>"+b+"</b>";},
+  gA:"Acelera",gN:"Punto muerto",gB:"Frena",brakeNow:"¡Frena!",pushOn:"Un poco más: acelera",
+  rate:function(k){return"¡En Ascoli el tiempo corre "+k+" veces más que el tuyo!";},squash:"El espacio de delante se encoge",
+  pause:"Pausa",resume:"Seguir",restart:"Empezar de nuevo",pauseInfo:function(p,n){return p+" % del viaje · "+n+" pistachos";},
+  ouch:"¡Ay!",down:function(n){return n===1?"un rango menos":n+" rangos menos";},crash:"¡Crac!",
+  arrived:function(n){return"¡Estás en "+n+"!";},lostTitle:"Viaje terminado",passedT:function(n){return"¡Te has pasado "+n+"!";},
+  passedN:function(p){return"Ibas todavía al "+p+" % de la luz: demasiado para parar. Se frena desde la mitad del camino.";},
+  crashN:"Siendo pistacho, un choque acaba el viaje. Cuanto más rápido vas, más duelen las piedras.",
+  twin:function(a,b,d){return"En la cocchia han pasado "+a+" años. En Ascoli, "+b+": tu hermana cocchia ya es "+d+" años mayor que tú.";},
+  destInfo:function(n,d){return n+" · "+d+" años luz";},best:function(y){return"Tu mejor marca: "+y+" años de cocchia";},lock:"Llega a una estrella para abrir la siguiente.",
+  stageInfo:function(n,d,l){return n+" · "+d+" años luz · dificultad "+l;},sound:"Sonido",help:"Ayuda",pauseL:"Pausa",engine:"Motor"},
+ ru:{tag:"Доведи коккью до другой звезды. Чем быстрее летишь, тем сильнее твои часы отстают от часов в Асколи.",go:"Вперёд!",howto:"Как играть",ok:"Понятно",
+  h:["Двигай коккью пальцем, мышью или стрелками ← →.",
+     "У двигателя три кнопки: ▲ разгон, ● по инерции (в космосе скорость сохраняется сама), ▼ тормоз. С клавиатуры: ↑, пробел, ↓.",
+     "Собирай космические фисташки: время от времени коккья поднимается в ранге. Уворачивайся от камней: чем быстрее летишь, тем больше рангов теряешь за удар. Если ты фисташка, удар заканчивает полёт.",
+     "Смотри на двое часов: чем быстрее летишь, тем быстрее идут часы в Асколи по сравнению с твоими. А пространство впереди сплющивается.",
+     "Тормози вовремя! Треугольник на маршруте показывает, где ты остановишься, если затормозить сейчас: когда он дойдёт до звезды, тормози. Прилетишь слишком быстро — проскочишь."],
+  pistL:"Космическая фисташка: атом водорода. Блестящая даёт 5.",rockL:"Камень: на малой скорости стоит один ранг, на средней — два, у скорости света — три.",
+  ship:"На коккье",home:"В Асколи",yr:"лет",ly:"св. г.",lyLong:"св. лет",sun:"Солнце",
+  speed:function(p){return"<b>"+p+" %</b> скорости света";},left:function(a,b){return"осталось <b>"+a+"</b> св. г. · для тебя <b>"+b+"</b>";},
+  gA:"Разгон",gN:"Инерция",gB:"Тормоз",brakeNow:"Тормози!",pushOn:"Ещё чуть-чуть: разгон",
+  rate:function(k){return"В Асколи время идёт в "+k+" раза быстрее твоего!";},squash:"Пространство впереди сжимается",
+  pause:"Пауза",resume:"Продолжить",restart:"Заново",pauseInfo:function(p,n){return p+" % пути · фисташек: "+n;},
+  ouch:"Ой!",down:function(n){return"минус рангов: "+n;},crash:"Хрясь!",
+  arrived:function(n){return"Ты у цели: "+n+"!";},lostTitle:"Полёт окончен",passedT:function(n){return"Мимо: "+n+"!";},
+  passedN:function(p){return"Скорость была ещё "+p+" % световой: слишком быстро, чтобы остановиться. Тормозить надо с середины пути.";},
+  crashN:"Если ты фисташка, удар заканчивает полёт. Чем быстрее летишь, тем больнее камни.",
+  twin:function(a,b,d){return"На коккье прошло "+a+" года. В Асколи — "+b+": твоя сестра-коккья теперь старше тебя на "+d+" года.";},
+  destInfo:function(n,d){return n+" · "+d+" св. лет";},best:function(y){return"Твой лучший: "+y+" года по часам коккьи";},lock:"Долети до звезды, чтобы открыть следующую.",
+  stageInfo:function(n,d,l){return n+" · "+d+" св. лет · сложность "+l;},sound:"Звук",help:"Помощь",pauseL:"Пауза",engine:"Двигатель"}
+};
+var TT=C.tr(TX);
+function tx(k){return TT[k]!=null?TT[k]:TX.en[k];}
+var NAMES=C.names("a"),GNAME=C.tr(C.GAMES.proxima.name);
+var SEP=C.lang==="en"?".":",";
+function fmt(v,d){return v.toFixed(d).replace(".",SEP);}
+document.documentElement.lang=C.lang;
+document.title=GNAME+" · Open Cocchia";
+$("stage").setAttribute("aria-label",GNAME+": "+tx("h").slice(0,2).join(" "));
+
+/* ======================= costanti: la fisica e' quella vera =======================
+   La cocchia spinge sempre a 1 g, come la gravita' di Ascoli. Con c = 1 e le distanze in anni luce:
+   rapidita' phi, d(phi)/d(tau) = a/c; velocita' = tanh(phi); strada per anno di cocchia = sinh(phi); anni di Ascoli per anno di cocchia = cosh(phi).
+   Proxima a 1 g, meta' spinta e meta' frenata: 3,5 anni di cocchia e 5,9 di Ascoli, punta massima al 95% della luce. */
+var C2A=0.969;        /* c al quadrato diviso a, in anni luce: e' anche c/a in anni */
+var YPS=0.042;        /* anni di cocchia per secondo di gioco */
+var PX=12400;         /* unita' di schermo per anno luce, da fermi: in corsa lo spazio davanti si accorcia di gamma */
+var EDGE=150;         /* mezza larghezza dello spazio di gioco */
+var DOCK=0.12,VARR=0.3,CALL=0.1; /* la stella ti prende se le passi entro 0,12 anni luce andando sotto il 30% della luce; "Frena!" compare un attimo prima del punto giusto */
+/* le stelle vicine: nome, anni luce, temperatura (per il colore) */
+var DEST=[
+ {n:{it:"Proxima Centauri",en:"Proxima Centauri",fr:"Proxima du Centaure",de:"Proxima Centauri",es:"Próxima Centauri",ru:"Проксима Центавра"},d:4.24,T:3000},
+ {n:{it:"Stella di Barnard",en:"Barnard's Star",fr:"Étoile de Barnard",de:"Barnards Stern",es:"Estrella de Barnard",ru:"Звезда Барнарда"},d:5.96,T:3100},
+ {n:{it:"Wolf 359",en:"Wolf 359",fr:"Wolf 359",de:"Wolf 359",es:"Wolf 359",ru:"Вольф 359"},d:7.86,T:2800},
+ {n:{it:"Lalande 21185",en:"Lalande 21185",fr:"Lalande 21185",de:"Lalande 21185",es:"Lalande 21185",ru:"Лаланд 21185"},d:8.31,T:3600},
+ {n:{it:"Sirio",en:"Sirius",fr:"Sirius",de:"Sirius",es:"Sirio",ru:"Сириус"},d:8.6,T:9900},
+ {n:{it:"Epsilon Eridani",en:"Epsilon Eridani",fr:"Epsilon Eridani",de:"Epsilon Eridani",es:"Épsilon Eridani",ru:"Эпсилон Эридана"},d:10.47,T:5000},
+ {n:{it:"Procione",en:"Procyon",fr:"Procyon",de:"Prokyon",es:"Proción",ru:"Процион"},d:11.46,T:6500},
+ {n:{it:"Tau Ceti",en:"Tau Ceti",fr:"Tau Ceti",de:"Tau Ceti",es:"Tau Ceti",ru:"Тау Кита"},d:11.9,T:5300}
+];
+var MODE=C.mode,ST=C.stage;
+if(ST&&ST.game&&ST.game!=="proxima"){location.replace(MODE==="tappa"?C.stageUrl(ST):C.gameUrl(ST.game)+(C.gameUrl(ST.game).indexOf("?")<0?"?":"&")+"sfida="+C.daily);return;}
+var SAVE=C.load("proxima");if(!SAVE||typeof SAVE!=="object")SAVE={};
+SAVE.un=Math.max(1,Math.min(DEST.length,SAVE.un|0||1));if(!SAVE.best||typeof SAVE.best!=="object")SAVE.best={};
+if(SAVE.sel==null||SAVE.sel>=SAVE.un||SAVE.sel<0)SAVE.sel=SAVE.un-1;
+var BASESEED=MODE!=="libero"?Math.floor(C.rand()*4294967296):0;
+var DI=0,LV=1,D=4.24,STAR=DEST[0],SNAME="";
+function setupParams(){
+  if(ST){DI=Math.max(0,Math.min(DEST.length-1,ST.p.dest|0));LV=Math.max(1,Math.min(10,ST.p.lv||1));}
+  else{DI=SAVE.sel;LV=Math.min(10,1+DI);}
+  STAR=DEST[DI];D=STAR.d;SNAME=C.tr(STAR.n);
+}
+setupParams();
+/* livello -> quanto sono fitti i sassi lungo la rotta (anni luce tra due file) e come sono disposti */
+function lvp(lv){var k=lv-1;return{gap:.074-.0045*k,dbl:Math.min(.6,.1+.05*k),wall:Math.max(0,(k-2)*.04),mov:Math.max(0,(k-1)*.05)};}
+function need(r){return 6+3*(r-1);}             /* pistacchi per passare dal rango r al successivo */
+function PR(r){return 15+(A.RAD[r-1]-13)*.3;}  /* raggio della cocchia, in unita' di schermo */
+function lossAt(g){return g<1.5?1:g<2.5?2:3;}  /* ranghi persi in un urto: dipende da gamma */
+
+/* ======================= canvas e misure ======================= */
+var stage=$("stage"),cv=$("cv"),ctx=cv.getContext("2d");
+var cssW=360,cssH=560,dpr=1,s=1,sd=1,VW=360,VH=560,PY=410,TOPY=50;
+var RSPR={};
+function resize(){
+  cssW=Math.max(160,stage.clientWidth);cssH=Math.max(160,stage.clientHeight);
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  s=Math.min(cssW/360,cssH/520);VW=cssW/s;VH=cssH/s;sd=s*dpr;PY=VH*.76;TOPY=Math.max(44,VH*.1);
+  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.width=cssW+"px";cv.style.height=cssH+"px";
+  RSPR={};
+}
+
+/* ======================= stato ======================= */
+var R=null,ROCKS=[],PIS=[],SKY=[],DUST=[],P=[],FT=[];
+var S=null,state="menu",T=0,cd=0,cdLast=-1,endT=0,shake=0,flash=0,flashC="255,255,255",alarmT=0;
+var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+function newRun(){
+  setupParams();
+  var seed=MODE==="libero"?Math.floor(C.rand()*4294967296):BASESEED;
+  R=A.rng(seed);
+  genRoute();genSky(seed);
+  P=[];FT=[];
+  S={s:0,phi:0,tau:0,tA:0,x:0,tx:0,gear:0,flip:0,rank:1,prog:0,pist:0,hits:0,inv:0,ga:0,shiny:false,vmax:0,won:false,lost:false,passed:false,
+     said:{},tilt:0,combo:0,comboT:9,flame:0};
+  T=0;shake=0;flash=0;alarmT=0;
+  gearUI();hudInit();
+}
+function startRun(){
+  newRun();
+  S.shiny=C.rollShiny();C.seen(0,"a",S.shiny);
+  hideOvl();state="count";cd=1.8;cdLast=-1;setGear(1,true);
+  C.track&&C.track("proxima-via");
+}
+
+/* ======================= la rotta: sassi e pistacchi, fermi nello spazio ======================= */
+function pick(a){return a[Math.floor(R()*a.length)];}
+function genRoute(){
+  ROCKS=[];PIS=[];
+  var p=lvp(LV),sy=.1,end=D-.2,xm=EDGE-22,first=.5;
+  while(sy<end){
+    var gap=p.gap*(.8+R()*.45),row=[],r=R(),i,x,n;
+    /* il primo tratto e' senza sassi: la cocchia parte pistacchio e deve avere il tempo di crescere */
+    if(sy<first){}
+    else if(r<p.wall){/* un muro con un varco */
+      var hole=(R()*2-1)*(xm-46);for(x=-xm;x<=xm;x+=44)if(Math.abs(x-hole)>62)row.push(x+(R()-.5)*8);
+    }else if(r<p.wall+p.dbl){x=(R()*2-1)*xm;row.push(x);var x2=x+(x>0?-1:1)*(118+R()*110);row.push(Math.max(-xm,Math.min(xm,x2)));}
+    else row.push((R()*2-1)*xm);
+    for(i=0;i<row.length;i++){var mv=row.length<3&&R()<p.mov;
+      ROCKS.push({s:sy,x:row[i],x0:row[i],r:17+Math.floor(R()*3)*3.5,v:Math.floor(R()*4),rot:R()*TAU,mv:mv?{amp:36+R()*44,w:.9+R()*1.1,ph:R()*TAU}:null,hit:false});}
+    /* i pistacchi: una fila tra questa riga di sassi e la prossima, lontana dai sassi */
+    n=3+Math.floor(R()*3);var ds=.0062,s0=sy+gap*.24,room=gap*.6;if(n*ds>room)n=Math.max(2,Math.floor(room/ds));
+    var xa=(R()*2-1)*(xm-10),xb=R()<.45?xa:Math.max(-xm+10,Math.min(xm-10,xa+(R()*2-1)*130)),gold=R()<.05?Math.floor(R()*n):-1;
+    if(sy<first){xa*=.45;xb=xa;}else if(R()<.42)n=0;
+    if(s0+n*ds<D-.13)for(i=0;i<n;i++){var k=n>1?i/(n-1):0;k=k*k*(3-2*k);PIS.push({s:s0+i*ds,x:xa+(xb-xa)*k,gold:i===gold,got:false});}
+    sy+=gap;
+  }
+}
+/* il cielo: stelle sparse su tutta la sfera, ognuna con l'angolo dalla direzione di marcia e la sua temperatura */
+function genSky(seed){
+  var r=A.rng(seed^0x5bd1e995),i;SKY=[];
+  for(i=0;i<170;i++){var tt=r();SKY.push({c:r()*2-1,u:r()*2-1,T:tt<.5?3000+r()*1500:tt<.85?4800+r()*1800:7000+r()*4000,m:.35+r()*r()*.9,tw:r()*TAU});}
+  DUST=[];for(i=0;i<44;i++)DUST.push({x:(r()*2-1),y:r(),z:.4+r()*.6});
+}
+
+/* ======================= colori: il corpo nero, per l'effetto Doppler ======================= */
+var PAL=[],PALN=56,PT0=600,PT1=64000;
+(function(){for(var i=0;i<PALN;i++){var Tk=PT0*Math.pow(PT1/PT0,i/(PALN-1)),t=Tk/100,r,g,b;
+  if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04;}
+  else{r=329.7*Math.pow(t-60,-.1332);g=288.12*Math.pow(t-60,-.0755);b=255;}
+  var vis=Math.max(0,Math.min(1,(Tk-650)/1300));          /* sotto i mille gradi e' infrarosso: non si vede */
+  if(Tk>24000){var u=Math.min(1,(Tk-24000)/40000);r*=1-.25*u;g*=1-.3*u;}  /* oltre, vira al violetto */
+  function cl(v){return Math.round(Math.max(0,Math.min(255,v)));}
+  PAL.push({c:"rgb("+cl(r)+","+cl(g)+","+cl(b)+")",vis:vis});}})();
+function palAt(Tk){var i=Math.round(Math.log(Math.max(PT0,Math.min(PT1,Tk))/PT0)/Math.log(PT1/PT0)*(PALN-1));return PAL[i];}
+
+/* ======================= disegni ======================= */
+function ell(g,x,y,rx,ry,rot){g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,TAU);}
+function circ(g,x,y,r){g.beginPath();g.arc(x,y,r,0,TAU);}
+function drawRock(g,v){
+  var r=A.rng(v*131+7),n=11,i,pts=[];
+  for(i=0;i<n;i++){var a=i/n*TAU,d=.78+r()*.24;pts.push([Math.cos(a)*d,Math.sin(a)*d]);}
+  var gr=g.createRadialGradient(-.3,-.35,.1,0,0,1.1),cols=[["#b9aa93","#5b4f41"],["#a8a39b","#4a4640"],["#bfa68a","#62492f"],["#9fa6ad","#454b52"]][v%4];
+  gr.addColorStop(0,cols[0]);gr.addColorStop(1,cols[1]);
+  g.beginPath();for(i=0;i<n;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fillStyle=gr;g.fill();
+  g.save();g.clip();
+  for(i=0;i<5;i++){var cx=(r()-.5)*1.3,cy=(r()-.5)*1.3,cr=.1+r()*.16;g.fillStyle="rgba(20,14,8,.32)";circ(g,cx,cy,cr);g.fill();g.fillStyle="rgba(255,245,225,.16)";circ(g,cx+cr*.25,cy+cr*.3,cr*.75);g.fill();}
+  g.restore();
+  g.lineWidth=.07;g.strokeStyle="rgba(12,10,6,.7)";g.beginPath();for(i=0;i<n;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.stroke();
+}
+function rockSpr(v){
+  var c=RSPR[v];if(c)return c;
+  var px=Math.ceil(26*sd);c=document.createElement("canvas");c.width=c.height=px*2+4;
+  var g=c.getContext("2d");g.translate(px+2,px+2);g.scale(px,px);drawRock(g,v);return RSPR[v]=c;
+}
+
+/* ======================= gioco ======================= */
+function snd(n,a){
+  var B=C.blip;
+  if(n==="pist"){var f=660*Math.pow(2,Math.min(S.combo,14)/12);B(f,.07,"triangle",.07);B(f*1.5,.05,"sine",.04,.03);}
+  else if(n==="gold"){B(988,.08,"triangle",.1);B(1319,.1,"triangle",.1,.07);B(1760,.16,"triangle",.09,.14);}
+  else if(n==="hit"){B(110,.25,"sawtooth",.13);B(78,.32,"square",.09,.05);}
+  else if(n==="crash"){B(220,.12,"sawtooth",.14);B(150,.2,"sawtooth",.12,.08);B(90,.5,"square",.1,.18);}
+  else if(n==="up"){[523,659,784,1047].forEach(function(f,i){B(f,.14,"triangle",.12,i*.07);});}
+  else if(n==="tick")B(a||440,.09,"triangle",.1);
+  else if(n==="win"){[523,659,784,1047,1319].forEach(function(f,i){B(f,.18,"triangle",.13,i*.09);});}
+  else if(n==="gear")B(a>0?520:a<0?260:390,.06,"square",.045);
+  else if(n==="alarm"){B(880,.09,"square",.06);B(660,.09,"square",.06,.11);}
+  else if(n==="miss"){B(300,.5,"sawtooth",.1);B(180,.6,"sine",.1,.2);}
+  else if(n==="rate"){B(740,.1,"sine",.07);B(1110,.16,"sine",.06,.08);}
+}
+function pt(x,y,o){var q={x:x,y:y,vx:0,vy:0,life:.6,t:0,s:4,c:"#fff",k:"dot",g:0,rot:0,vr:0,drag:0};for(var k in o)q[k]=o[k];if(P.length<360)P.push(q);}
+function ft(text,o){var q={s:text,x:0,y:VH*.5,t:0,life:1.2,c:"#f5b93b",size:22,vy:-34};for(var k in o)q[k]=o[k];FT.push(q);}
+function shellCol(t){return A.SHELL_A[Math.max(0,Math.min(14,t))].c;}
+function gam(){return Math.cosh(S.phi);}
+function beta(){return Math.tanh(S.phi);}
+function setGear(g,quiet){
+  if(!S)return;if(!quiet&&state!=="run"&&state!=="count")return;
+  if(S.gear!==g&&!quiet)snd("gear",g);S.gear=g;gearUI();
+}
+function gearUI(){var g=S?S.gear:0;[["gB",-1],["gN",0],["gA",1]].forEach(function(q){$(q[0]).setAttribute("aria-pressed",String(g===q[1]));});}
+function addPist(n,x,y){
+  S.pist+=n;S.prog+=n;
+  if(S.comboT<1.2)S.combo++;else S.combo=1;S.comboT=0;
+  while(S.rank<15&&S.prog>=need(S.rank)){S.prog-=need(S.rank);grow();}
+}
+function grow(){
+  S.rank++;S.shiny=C.rollShiny();C.seen(S.rank-1,"a",S.shiny);
+  S.ga=.6;flash=.3;flashC="255,250,225";shake=Math.max(shake,3);
+  var c=shellCol(S.rank-1),i;
+  for(i=0;i<22;i++){var a=i/22*TAU;pt(S.x,PY,{vx:Math.cos(a)*(150+Math.random()*110),vy:Math.sin(a)*(150+Math.random()*110),life:.7,s:3+Math.random()*4,c:i%2?c[0]:"#f5b93b",drag:2.5});}
+  pt(S.x,PY,{k:"ring",life:.55,s:PR(S.rank)});
+  var nm=NAMES[S.rank-1];ft(nm.charAt(0).toUpperCase()+nm.slice(1)+"!",{x:0,y:PY-PR(S.rank)-58,size:28,life:1.4});
+  snd("up");C.buzz(25);
+}
+function hit(o){
+  if(S.inv>0||state!=="run")return;
+  o.hit=true;
+  var g=gam(),loss=lossAt(g),i;
+  for(i=0;i<12;i++)pt(o.x,PY-10,{k:"shard",vx:(Math.random()-.5)*280,vy:(Math.random()-.2)*240,life:.7,s:3+Math.random()*4,c:i%2?"#b9aa93":"#5b4f41",vr:(Math.random()-.5)*14,drag:2});
+  S.hits++;shake=8+loss*2;S.combo=0;
+  if(S.rank<=1){crash();return;}
+  var oc=shellCol(S.rank-1),nl=Math.min(loss,S.rank-1);
+  S.rank-=nl;S.prog=0;S.inv=1.5;flash=.4;flashC="226,85,58";S.ga=-.4;
+  for(i=0;i<16;i++)pt(S.x,PY,{k:"shard",vx:(Math.random()-.5)*300,vy:(Math.random()-.3)*300,life:.8,s:4+Math.random()*5,c:i%2?oc[0]:oc[1],vr:(Math.random()-.5)*16,drag:1.5});
+  ft(tx("ouch"),{x:0,y:PY-92,c:"#ff9a80",size:26});ft(tx("down")(nl),{x:0,y:PY-64,c:"#eadfc6",size:14,life:1.1});
+  snd("hit");C.buzz([60,40,60]);
+}
+function crash(){
+  S.lost=true;state="end";endT=0;flash=.6;flashC="226,85,58";shake=14;
+  var c=shellCol(0);
+  for(var i=0;i<30;i++)pt(S.x,PY,{k:"shard",vx:(Math.random()-.5)*360,vy:(Math.random()-.3)*360,life:1,s:3+Math.random()*6,c:i%3?c[0]:"#86a646",vr:(Math.random()-.5)*18,drag:1.4});
+  ft(tx("crash"),{x:0,y:PY-90,c:"#ff9a80",size:40,life:1.4});
+  snd("crash");C.buzz([120,60,200]);
+}
+function win(){
+  S.won=true;state="end";endT=0;setGear(0,true);
+  ft(tx("arrived")(SNAME),{x:0,y:VH*.42,size:30,life:2.2,vy:-8});
+  snd("win");C.buzz([40,40,40,40,120]);
+  for(var i=0;i<80;i++)pt((Math.random()-.5)*VW,PY*(.1+Math.random()*.7),{k:"conf",vx:(Math.random()-.5)*200,vy:-60-Math.random()*200,g:340,life:1.8+Math.random(),s:4+Math.random()*4,
+    c:["#f5b93b","#9cc95a","#e2553a","#eadfc6","#7a52cf","#5aa0d8"][i%6],rot:Math.random()*TAU,vr:(Math.random()-.5)*12});
+}
+function miss(){
+  S.lost=true;S.passed=true;state="end";endT=0;shake=6;
+  ft(tx("passedT")(SNAME),{x:0,y:VH*.42,size:26,life:2,c:"#ff9a80",vy:-8});
+  snd("miss");C.buzz([80,40,80]);
+}
+var keys={l:false,r:false};
+function update(dt){
+  T+=dt;
+  if(state==="count"){var k=Math.ceil(cd/.6);if(k!==cdLast&&k>0){cdLast=k;snd("tick",440);}cd-=dt;if(cd<=0){state="run";snd("tick",880);ft(tx("go"),{x:0,y:VH*.4,size:46,life:.8,c:"#eadfc6",vy:-60});}}
+  if(state==="run"||state==="end")step(dt);
+  var i,q;
+  for(i=P.length-1;i>=0;i--){q=P[i];q.t+=dt;if(q.t>=q.life){P.splice(i,1);continue;}
+    if(q.drag){var f=Math.max(0,1-q.drag*dt);q.vx*=f;q.vy*=f;}q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;}
+  for(i=FT.length-1;i>=0;i--){q=FT[i];q.t+=dt;q.y+=q.vy*dt;if(q.t>=q.life)FT.splice(i,1);}
+  shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*1.4);
+}
+function step(dt){
+  var running=state==="run",dTau=dt*YPS,s0=S.s,i,o;
+  if(running){
+    /* il motore: aggiunge o toglie rapidita', non velocita'. Per questo la luce non si raggiunge mai */
+    if(S.gear===1)S.phi+=dTau/C2A;else if(S.gear===-1)S.phi=Math.max(0,S.phi-dTau/C2A);
+    var sh=Math.sinh(S.phi),ch=Math.cosh(S.phi);
+    S.s+=sh*dTau;S.tau+=dTau;S.tA+=ch*dTau;
+    S.vmax=Math.max(S.vmax,Math.tanh(S.phi));
+    if(keys.l)S.tx-=340*dt;if(keys.r)S.tx+=340*dt;
+  }else if(S.won){S.phi=Math.max(0,S.phi-dt*.6);}
+  else if(S.passed){S.s+=Math.sinh(S.phi)*dTau;}
+  endT+=running?0:dt;
+  var pr=PR(S.rank),lim=EDGE-pr*.55;
+  S.tx=Math.max(-lim,Math.min(lim,S.tx));
+  var dx=S.tx-S.x;S.x+=dx*Math.min(1,dt*20);S.tilt+=(Math.max(-.4,Math.min(.4,dx*.012))-S.tilt)*Math.min(1,dt*12);
+  S.flip+=((S.gear===-1?1:0)-S.flip)*Math.min(1,dt*9);
+  S.flame+=((running&&S.gear!==0&&!(S.gear===-1&&S.phi<=0)?1:0)-S.flame)*Math.min(1,dt*10);
+  S.inv=Math.max(0,S.inv-dt);S.comboT+=dt;
+  if(S.ga>0)S.ga=Math.max(0,S.ga-dt);else if(S.ga<0)S.ga=Math.min(0,S.ga+dt);
+  if(!running){if(endT>(S.won?2.4:S.passed?1.9:1.3)&&state==="end")callFinish();return;}
+  var g=gam(),kx=PX/g,trav=(S.s-s0)*kx;
+  /* i sassi che dondolano */
+  for(i=0;i<ROCKS.length;i++){o=ROCKS[i];if(o.mv)o.x=Math.max(-EDGE+18,Math.min(EDGE-18,o.x0+Math.sin(T*o.mv.w+o.mv.ph)*o.mv.amp));}
+  /* urti: lungo la rotta gli oggetti sono schiacciati di gamma, di lato no */
+  var cr=pr*.72;
+  for(i=0;i<ROCKS.length;i++){o=ROCKS[i];if(o.hit)continue;var dy=(o.s-S.s)*kx;if(dy>60)break;if(dy<-60-trav)continue;
+    var ry=Math.max(3,o.r*.8/g)+cr;if(dy<ry&&dy>-ry-trav&&Math.abs(o.x-S.x)<o.r*.8+cr){hit(o);if(state!=="run")return;}}
+  var gr=pr+13;
+  for(i=0;i<PIS.length;i++){var p=PIS[i];if(p.got)continue;var py=(p.s-S.s)*kx;if(py>40)break;if(py<-40-trav)continue;
+    if(py<gr&&py>-gr-trav&&Math.abs(p.x-S.x)<gr){p.got=true;addPist(p.gold?5:1,p.x,PY);snd(p.gold?"gold":"pist");
+      for(var j=0;j<(p.gold?9:4);j++)pt(p.x,PY-py,{vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:.4,s:3,c:p.gold?"#ffd34d":"#a9c468",drag:3});}}
+  /* gli avvisi: il tempo di Ascoli che corre, lo spazio che si accorcia */
+  [1.5,2,3,5].forEach(function(k){if(g>=k&&!S.said[k]){S.said[k]=1;ft(tx("rate")(fmt(k,k%1?1:0)),{x:0,y:VH*.3,size:15,life:2.6,c:"#eadfc6",vy:-10});snd("rate");
+    var e=$("rate");e.classList.add("hot");setTimeout(function(){e.classList.remove("hot");},500);}});
+  /* l'arrivo: bisogna essere li' e andare piano */
+  var rem=D-S.s,b=Math.tanh(S.phi),stop=S.s+C2A*(g-1);
+  if(rem<=DOCK&&b<=VARR){win();return;}
+  if(rem<-DOCK){miss();return;}
+  var needBrake=S.gear!==-1&&b>VARR&&stop>=D-CALL,needPush=S.gear===-1&&S.phi<=0&&rem>DOCK;
+  $("gB").classList.toggle("call",needBrake);$("gA").classList.toggle("call",needPush);
+  S.warn=needBrake?1:needPush?2:0;
+  if(needBrake){alarmT-=dt;if(alarmT<=0){alarmT=.55;snd("alarm");C.buzz(20);}}else alarmT=0;
+}
+function callFinish(){
+  state="done";
+  $("gB").classList.remove("call");$("gA").classList.remove("call");
+  var won=!!S.won,tau=Math.round(S.tau*100)/100,tA=Math.round(S.tA*100)/100,vmax=Math.round(S.vmax*100);
+  var score=S.pist*10+(won?300+S.rank*40:0),earn=Math.max(2,Math.min(30,Math.round(S.pist/8+(won?10:0))));
+  var title,note;
+  if(won){title=tx("arrived")(SNAME);note=tx("twin")(fmt(S.tau,1),fmt(S.tA,1),fmt(S.tA-S.tau,1));}
+  else if(S.passed){title=tx("passedT")(SNAME);note=tx("passedN")(Math.round(Math.tanh(S.phi)*100));}
+  else{title=tx("crash")+" "+tx("lostTitle");note=tx("crashN");}
+  if(MODE==="libero"){
+    var bst=SAVE.best[DI]||{anni:0,tier:0,done:0};
+    if(won){bst.done=1;bst.tier=Math.max(bst.tier,S.rank);if(!bst.anni||tau<bst.anni)bst.anni=tau;SAVE.un=Math.max(SAVE.un,Math.min(DEST.length,DI+2));}
+    SAVE.best[DI]=bst;C.save("proxima",SAVE);
+  }
+  C.finish({score:score,won:won,stats:{won:won,pist:S.pist,tier:S.rank,anni:tau,terra:tA,vmax:vmax},earn:earn},{again:again,title:title,note:note});
+}
+function again(){if(MODE==="libero"){newRun();showMenu();}else startRun();}
+
+/* ======================= disegno ======================= */
+function render(){
+  var W=cv.width,H=cv.height,i,o,y;
+  var shx=shake&&!REDUCE?(Math.random()-.5)*shake:0,shy=shake&&!REDUCE?(Math.random()-.5)*shake:0;
+  var g=gam(),b=beta(),kx=PX/g,rem=D-S.s;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle="#070912";ctx.fillRect(0,0,W,H);
+  ctx.setTransform(sd,0,0,sd,W/2+shx*sd,shy*sd);
+  /* --- il cielo: aberrazione (le stelle si stringono davanti) e Doppler (blu davanti, rosse dietro) --- */
+  var span=VH-TOPY+24,hw=VW/2;
+  for(i=0;i<SKY.length;i++){o=SKY[i];
+    var c2=(o.c+b)/(1+b*o.c),th=Math.acos(c2),dop=1/(g*(1-b*c2)),pal=palAt(o.T*dop);
+    var a=o.m*Math.pow(dop,1.5)*pal.vis*(.8+.2*Math.sin(T*2+o.tw));if(a<.03)continue;
+    var sx=o.u*hw*(.12+.88*Math.sin(th)),syy=TOPY+th/PI*span,rr=Math.min(2.6,.7+o.m*Math.pow(dop,.5));
+    ctx.globalAlpha=Math.min(1,a);ctx.fillStyle=pal.c;circ(ctx,sx,syy,rr);ctx.fill();
+    if(a>1.3){ctx.globalAlpha=Math.min(.35,(a-1.3)*.2);circ(ctx,sx,syy,rr*2.6);ctx.fill();}}
+  ctx.globalAlpha=1;
+  /* il Sole, dietro: si arrossa e si spegne */
+  var dB=1/(g*(1+b)),pS=palAt(5800*dB),aS=Math.min(1,Math.pow(dB,1.2))*pS.vis;
+  if(aS>.04&&!S.won){ctx.globalAlpha=aS;ctx.fillStyle=pS.c;circ(ctx,0,VH-14,3.2);ctx.fill();ctx.globalAlpha=aS*.3;circ(ctx,0,VH-14,8);ctx.fill();
+    ctx.globalAlpha=aS*.8;ctx.font="700 10px Figtree,system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#b3aa8f";ctx.fillText(tx("sun"),10,VH-14);ctx.globalAlpha=1;}
+  /* la stella d'arrivo, davanti: l'effetto Doppler la fa piu' calda */
+  var dF=g*(1+b),pF=palAt(STAR.T*dF),sr=Math.max(3,Math.min(VH,2.1/(Math.abs(rem)+.018))),syS=TOPY+(rem<0?-rem*kx*1.2:0);
+  if(S.won)sr=sr+(endT*26);
+  if(S.passed){syS=TOPY+(-rem)*kx+endT*40;}
+  var gl=ctx.createRadialGradient(0,syS,sr*.2,0,syS,sr*3.2+8);gl.addColorStop(0,pF.c);gl.addColorStop(.3,pF.c);gl.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.globalAlpha=.5;ctx.fillStyle=gl;circ(ctx,0,syS,sr*3.2+8);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=pF.c;circ(ctx,0,syS,sr);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.55)";circ(ctx,0,syS,sr*.55);ctx.fill();
+  if(sr<30){var fl=10+sr*1.6+Math.sin(T*3)*2;ctx.strokeStyle=pF.c;ctx.globalAlpha=.7;ctx.lineWidth=1.4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-fl,syS);ctx.lineTo(fl,syS);ctx.moveTo(0,syS-fl);ctx.lineTo(0,syS+fl);ctx.stroke();ctx.globalAlpha=1;}
+  if(rem>.2){ctx.font="700 10px Figtree,system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="rgba(234,223,198,.75)";ctx.fillText(SNAME,sr+14,syS-9);}
+  /* --- la polvere, per sentire la velocita' --- */
+  var dv=b*PX*YPS;
+  ctx.strokeStyle="rgba(200,215,255,.5)";ctx.lineCap="round";
+  for(i=0;i<DUST.length;i++){o=DUST[i];var len=Math.min(46,dv*.06*o.z);
+    if(len<1.2){ctx.globalAlpha=.25*o.z;ctx.fillStyle="#c8d7ff";ctx.fillRect(o.x*hw,o.y*VH,1.2,1.2);}
+    else{ctx.globalAlpha=.16+.3*o.z*Math.min(1,b*1.4);ctx.lineWidth=.8+o.z*.6;ctx.beginPath();ctx.moveTo(o.x*hw,o.y*VH);ctx.lineTo(o.x*hw,o.y*VH-len);ctx.stroke();}}
+  ctx.globalAlpha=1;
+  /* --- i bordi dello spazio di gioco --- */
+  ctx.strokeStyle="rgba(122,82,207,.28)";ctx.lineWidth=1.5;ctx.setLineDash([3,9]);
+  ctx.beginPath();ctx.moveTo(-EDGE-4,0);ctx.lineTo(-EDGE-4,VH);ctx.moveTo(EDGE+4,0);ctx.lineTo(EDGE+4,VH);ctx.stroke();ctx.setLineDash([]);
+  /* --- pistacchi e sassi: schiacciati di gamma nella direzione di marcia --- */
+  var sq=1/g,lo=-(VH-PY+50)/kx,hi=(PY+50)/kx;
+  var ps=A.sprite(0,Math.round(10*sd),{face:false}),pg=A.sprite(0,Math.round(11*sd),{face:false,shiny:true});
+  for(i=0;i<PIS.length;i++){var p=PIS[i];if(p.got)continue;var ds=p.s-S.s;if(ds>hi)break;if(ds<lo)continue;y=PY-ds*kx;
+    var rad=p.gold?11:10,bob=Math.sin(T*5+p.s*900)*1.5;
+    ctx.drawImage(p.gold?pg:ps,p.x-rad,y-rad*Math.max(.3,sq)+bob*sq,rad*2,rad*2*Math.max(.3,sq));}
+  for(i=0;i<ROCKS.length;i++){o=ROCKS[i];var dr=o.s-S.s;if(dr>hi)break;if(dr<lo)continue;y=PY-dr*kx;
+    ctx.save();ctx.translate(o.x,y);ctx.scale(1,Math.max(.2,sq));ctx.rotate(o.rot);if(o.hit)ctx.globalAlpha=.3;
+    var sp=rockSpr(o.v);ctx.drawImage(sp,-o.r,-o.r,o.r*2,o.r*2);ctx.restore();}
+  ctx.globalAlpha=1;
+  /* --- la cocchia --- */
+  drawPlayer(g);
+  /* --- particelle --- */
+  for(i=0;i<P.length;i++){var q=P[i],al=1-q.t/q.life;
+    if(q.k==="ring"){ctx.strokeStyle="rgba(245,185,59,"+al+")";ctx.lineWidth=4*al+1;circ(ctx,q.x,q.y,q.s+(q.t/q.life)*70);ctx.stroke();continue;}
+    ctx.globalAlpha=Math.max(0,Math.min(1,al*1.4));ctx.fillStyle=q.c;
+    if(q.k==="shard"||q.k==="conf"){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);ctx.fillRect(-q.s/2,-q.s/(q.k==="conf"?3:2),q.s,q.s/(q.k==="conf"?1.6:1.2));ctx.restore();}
+    else{circ(ctx,q.x,q.y,q.s*(.5+al*.5));ctx.fill();}}
+  ctx.globalAlpha=1;
+  /* --- avviso di frenata, scritte, conto alla rovescia --- */
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  if(state==="run"&&S.warn){var blink=.6+.4*Math.sin(T*14),wt=S.warn===1?tx("brakeNow"):tx("pushOn");
+    ctx.globalAlpha=blink;ctx.font="800 "+(S.warn===1?34:19)+"px 'Bricolage Grotesque','Arial Black',sans-serif";ctx.lineWidth=6;ctx.strokeStyle="rgba(7,9,18,.85)";ctx.lineJoin="round";
+    ctx.strokeText(wt,0,VH*.2);ctx.fillStyle=S.warn===1?"#8fd0ff":"#f5b93b";ctx.fillText(wt,0,VH*.2);ctx.globalAlpha=1;}
+  for(i=0;i<FT.length;i++){var t=FT[i],k=t.t/t.life,a2=k<.12?k/.12:k>.7?(1-k)/.3:1,sc=k<.15?.7+k*2:1,size=Math.round(t.size*sc);
+    ctx.font="800 "+size+"px 'Bricolage Grotesque','Arial Black',sans-serif";
+    /* le scritte lunghe si stringono per stare nello schermo */
+    var mw=ctx.measureText(t.s).width,maxW=VW-24;if(mw>maxW){size=Math.max(10,Math.floor(size*maxW/mw));ctx.font="800 "+size+"px 'Bricolage Grotesque','Arial Black',sans-serif";}
+    ctx.globalAlpha=Math.max(0,a2);ctx.lineWidth=Math.max(3,size*.2);ctx.lineJoin="round";ctx.strokeStyle="rgba(7,9,18,.85)";ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y);}
+  ctx.globalAlpha=1;
+  if(state==="count"){var n=Math.ceil(cd/.6);if(n>0){var fr=cd/.6-Math.floor(cd/.6);ctx.globalAlpha=Math.min(1,fr*2);
+    ctx.font="800 "+Math.round(80+fr*30)+"px 'Bricolage Grotesque','Arial Black',sans-serif";ctx.lineWidth=8;ctx.strokeStyle="rgba(7,9,18,.85)";ctx.strokeText(String(n),0,VH*.4);ctx.fillStyle="#eadfc6";ctx.fillText(String(n),0,VH*.4);ctx.globalAlpha=1;}}
+  if(flash>0&&!REDUCE){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="rgba("+flashC+","+Math.min(.5,flash)+")";ctx.fillRect(0,0,W,H);}
+  /* la polvere scende */
+  if(state==="run"||state==="end"&&S.passed)for(i=0;i<DUST.length;i++){o=DUST[i];o.y+=dv*o.z*lastDt/VH;if(o.y>1.04){o.y-=1.08;o.x=Math.random()*2-1;}}
+}
+var lastDt=0;
+function drawPlayer(g){
+  var pr=PR(S.rank)*(1+Math.max(0,S.ga)*.5),px=S.x,py=PY,ang=S.flip*PI+S.tilt*(1-S.flip*2);
+  if(S.lost&&!S.passed)return;
+  if(S.won){var k=Math.min(1,endT/1.6);py=PY-(PY-TOPY-70)*k*k*(3-2*k);px=S.x*(1-k)+Math.sin(endT*2.4)*46*k;}
+  if(S.inv>0&&Math.floor(T*14)%2)ctx.globalAlpha=.45;
+  ctx.save();ctx.translate(px,py);ctx.rotate(ang);
+  /* la fiamma del motore: dietro quando spinge, davanti (la cocchia e' girata) quando frena */
+  if(S.flame>.03){var fl=S.flame*(.8+.2*Math.sin(T*40)),L=pr*(1.5+.5*Math.sin(T*31))*fl,col=S.gear===-1?["rgba(143,208,255,.95)","rgba(60,120,255,0)"]:["rgba(255,225,130,.95)","rgba(245,120,40,0)"];
+    var fg=ctx.createLinearGradient(0,pr*.6,0,pr+L);fg.addColorStop(0,col[0]);fg.addColorStop(1,col[1]);ctx.fillStyle=fg;
+    ctx.beginPath();ctx.moveTo(-pr*.5,pr*.7);ctx.quadraticCurveTo(-pr*.35,pr+L*.5,0,pr+L);ctx.quadraticCurveTo(pr*.35,pr+L*.5,pr*.5,pr*.7);ctx.closePath();ctx.fill();}
+  var sp=A.sprite(S.rank-1,Math.round(pr*sd),{shiny:S.shiny});ctx.drawImage(sp,-pr-2/sd,-pr-2/sd,sp.width/sd,sp.height/sd);
+  ctx.restore();ctx.globalAlpha=1;
+}
+
+/* ======================= HUD ======================= */
+var hud={},HC={};
+function setText(el,k,v,html){if(HC[k]===v)return;HC[k]=v;if(html)el.innerHTML=v;else el.textContent=v;}
+function starIcon(cv2,Tk){var g=cv2.getContext("2d"),w=cv2.width;g.clearRect(0,0,w,w);var c=palAt(Tk).c,gr=g.createRadialGradient(w/2,w/2,w*.1,w/2,w/2,w/2);
+  gr.addColorStop(0,"#fff");gr.addColorStop(.35,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,w,w);}
+function hudInit(){
+  HC={};
+  $("lbS").textContent=tx("ship");$("lbA").textContent=tx("home");
+  A.paintInto($("hPistIco"),0,{face:false});
+  A.paintInto($("icHome"),13,{set:"i",face:false});starIcon($("icStar"),STAR.T);
+  $("icHome").title="Ascoli";$("icStar").title=SNAME;
+  var gw=$("goals");gw.innerHTML="";hud.gp=[];
+  if(ST){var gl=ST.goal;for(var i=0;i<3;i++){var sp=document.createElement("span");sp.className="gp";sp.title=C.goalText(gl,i);
+      var st=document.createElement("span");st.textContent="★";sp.appendChild(st);
+      if(gl.key==="tier"){var c=document.createElement("canvas");c.width=c.height=32;A.paintInto(c,gl.s[i]-1);sp.appendChild(c);}
+      else sp.appendChild(document.createTextNode(gl.key==="anni"?fmt(gl.s[i],gl.s[i]%1?1:0):String(gl.s[i])));
+      gw.appendChild(sp);hud.gp.push(sp);}}
+  hud.rank=-1;
+}
+function hudUpdate(){
+  var g=gam(),b=beta(),rem=Math.max(0,D-S.s);
+  setText($("tS"),"ts",fmt(S.tau,2)+"<small>"+tx("yr")+"</small>",true);
+  setText($("tA"),"ta",fmt(S.tA,2)+"<small>"+tx("yr")+"</small>",true);
+  setText($("rate"),"rt","×"+fmt(g,g<9.95?1:0));
+  /* le lancette: tre giri per anno, ciascuna col suo tempo */
+  var aS=(S.tau*3%1*360).toFixed(1),aA=(S.tA*3%1*360).toFixed(1);
+  if(HC.aS!==aS){HC.aS=aS;$("hS").style.transform="rotate("+aS+"deg)";}
+  if(HC.aA!==aA){HC.aA=aA;$("hA").style.transform="rotate("+aA+"deg)";}
+  var pc=Math.min(100,S.s/D*100).toFixed(1);if(HC.pc!==pc){HC.pc=pc;$("rFill").style.width=pc+"%";}
+  /* dove ti fermeresti frenando adesso */
+  var stop=S.s+C2A*(g-1),sp=Math.min(104,stop/D*100).toFixed(1),late=stop>D+.02;
+  if(HC.sp!==sp){HC.sp=sp;$("rStop").style.left=Math.min(100,+sp)+"%";}
+  if(HC.late!==late){HC.late=late;$("rStop").classList.toggle("late",late);}
+  var bp=b>.995?fmt(b*100,1):String(Math.round(b*100));
+  setText($("hSpeed"),"v",tx("speed")(bp),true);
+  setText($("hLeft"),"l",tx("left")(fmt(rem,2),fmt(rem/g,2)),true);
+  setText($("hPist"),"p",String(S.pist));
+  var rk=S.rank+(S.shiny?100:0);if(hud.rank!==rk){hud.rank=rk;A.paintInto($("rkCur"),S.rank-1,{shiny:S.shiny});var nx=$("rkNext");if(S.rank<15){nx.style.visibility="";A.paintInto(nx,S.rank);}else nx.style.visibility="hidden";
+    $("rk").title=NAMES[S.rank-1]+(S.rank<15?" → "+NAMES[S.rank]:"");}
+  var br=S.rank<15?Math.min(100,S.prog/need(S.rank)*100).toFixed(0):"100";if(HC.br!==br){HC.br=br;$("rkBar").style.width=br+"%";}
+  if(ST)for(var i=0;i<3;i++){var k=ST.goal.key,v=ST.goal.s[i],on=k==="tier"?S.rank>=v:k==="anni"?S.tau<=v:S.pist>=v,key="g"+i;if(HC[key]!==on){HC[key]=on;hud.gp[i].classList.toggle("on",on);}}
+}
+
+/* ======================= finestre ======================= */
+var ovl=$("ovl"),card=$("card");
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function btn(txt,cls,fn){var b=el("button",cls||"",txt);b.type="button";b.onclick=fn;return b;}
+function openCard(){card.innerHTML="";ovl.classList.add("on");card.style.animation="none";void card.offsetWidth;card.style.animation="";return card;}
+function hideOvl(){ovl.classList.remove("on");var a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur();}
+function ovlOpen(){return ovl.classList.contains("on");}
+function iconCanvas(fn,ext,cssPx){var c=document.createElement("canvas"),px=Math.round(cssPx*Math.min(2,window.devicePixelRatio||1));c.width=c.height=px;var g=c.getContext("2d"),k=px/(2*ext);g.setTransform(k,0,0,k,px/2,px/2);fn(g);return c;}
+function showMenu(){
+  state="menu";var c=openCard(),i;
+  if(MODE==="libero"){
+    c.appendChild(el("div","kick",C.text().free));c.appendChild(el("h2",null,GNAME));c.appendChild(el("p",null,tx("tag")));
+    var gr=el("div","lvg"),info=el("p","info");
+    function refresh(){
+      [].forEach.call(gr.children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.lv===SAVE.sel));});
+      var d=DEST[SAVE.sel],bst=SAVE.best[SAVE.sel];info.textContent=tx("destInfo")(C.tr(d.n),fmt(d.d,2));
+      if(bst&&bst.done)info.appendChild(el("div",null,tx("best")(fmt(bst.anni,1))+" · "+NAMES[Math.max(0,bst.tier-1)]+" ★"));
+      if(SAVE.sel===SAVE.un-1&&SAVE.un<DEST.length)info.appendChild(el("div",null,tx("lock")));
+    }
+    for(i=0;i<DEST.length;i++)(function(l){var b=btn("",SAVE.best[l]&&SAVE.best[l].done?"done":"",function(){SAVE.sel=l;C.save("proxima",SAVE);newRun();refresh();});
+      b.dataset.lv=l;b.appendChild(document.createTextNode(String(l+1)));b.appendChild(el("small",null,fmt(DEST[l].d,1)+" "+tx("ly")));b.disabled=l>=SAVE.un;b.title=tx("destInfo")(C.tr(DEST[l].n),fmt(DEST[l].d,2));gr.appendChild(b);})(i);
+    c.appendChild(gr);c.appendChild(info);refresh();
+  }else{
+    var kick=MODE==="tappa"?C.text().stage+" "+(ST.chapter+1)+"·"+(ST.index+1)+" · "+C.tr(C.CHAPTERS[ST.chapter].place):C.text().daily+" · "+C.daily;
+    c.appendChild(el("div","kick",kick));c.appendChild(el("h2",null,GNAME));
+    c.appendChild(el("p","info",tx("stageInfo")(SNAME,fmt(D,2),LV)));
+    var have=MODE==="tappa"?(C.profile.stars[ST.id]||0):(C.profile.daily.done[C.daily]||0),ul=el("ul","gl");
+    for(i=0;i<3;i++)ul.appendChild(el("li",i<have?"ok":"",(i<have?"★ ":"☆ ")+C.goalText(ST.goal,i)));
+    c.appendChild(ul);
+  }
+  var row=el("div","row");row.appendChild(btn(tx("howto"),"",function(){showHelp(showMenu);}));var go=btn(tx("go"),"primary",startRun);row.appendChild(go);c.appendChild(row);
+  setTimeout(function(){try{go.focus({preventScroll:true});}catch(e){}},30);
+}
+function showHelp(back){
+  var prev=state;if(state==="run")state="pause";
+  var c=openCard();c.appendChild(el("div","kick",GNAME));c.appendChild(el("h2",null,tx("howto")));
+  var ul=el("ul","help");tx("h").forEach(function(h,i){var li=el("li");li.appendChild(el("b",null,String(i+1)));li.appendChild(el("span",null,h));ul.appendChild(li);});c.appendChild(ul);
+  var ic=el("div","icons");
+  ic.appendChild(iconCanvas(function(g){g.scale(.9,.9);A.paintShell(g,0,{face:false});},1,30));ic.appendChild(el("span",null,tx("pistL")));
+  ic.appendChild(iconCanvas(function(g){g.scale(.9,.9);drawRock(g,0);},1,30));ic.appendChild(el("span",null,tx("rockL")));
+  c.appendChild(ic);
+  var r=el("div","row"),ok=btn(tx("ok"),"primary",function(){SAVE.help=1;C.save("proxima",SAVE);if(back)back();else if(prev==="run"){hideOvl();resume();}else hideOvl();});r.appendChild(ok);c.appendChild(r);
+  setTimeout(function(){try{ok.focus({preventScroll:true});}catch(e){}},30);
+}
+function pause(){
+  if(state!=="run"&&state!=="count")return;state="pause";keys.l=keys.r=false;
+  var c=openCard();c.appendChild(el("h2",null,tx("pause")));
+  c.appendChild(el("p","info",tx("pauseInfo")(Math.round(Math.min(1,S.s/D)*100),S.pist)));
+  var r=el("div","row");r.appendChild(btn(tx("restart"),"",function(){if(MODE==="libero"){newRun();showMenu();}else startRun();}));
+  var rs=btn(tx("resume"),"primary",function(){hideOvl();resume();});r.appendChild(rs);c.appendChild(r);
+  var r2=el("div","row");r2.appendChild(btn(C.text().journey,"",function(){location.href=C.backUrl();}));c.appendChild(r2);
+  setTimeout(function(){try{rs.focus({preventScroll:true});}catch(e){}},30);
+}
+function resume(){state="count";cd=1.2;cdLast=-1;}
+
+/* ======================= comandi =======================
+   Dito: si trascina in qualunque punto dello spazio e la cocchia si sposta di altrettanto. Mouse: la cocchia segue il puntatore, senza premere.
+   Il motore sta nei tre pulsanti sotto, cosi' si puo' sterzare anche mentre si frena. */
+var ptr=null;
+function ptrX(e){var r=cv.getBoundingClientRect();return(e.clientX-r.left-r.width/2)/s;}
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".tools")||e.target.closest(".ovl"))return;
+  e.preventDefault();C.audioOn&&C.audioOn();
+  if(e.pointerType==="mouse"){if(S&&state==="run")S.tx=ptrX(e);return;}
+  ptr={id:e.pointerId,lx:e.clientX};
+  try{stage.setPointerCapture(e.pointerId);}catch(_){}
+});
+stage.addEventListener("pointermove",function(e){
+  if(!S||state!=="run"&&state!=="count")return;
+  if(e.pointerType==="mouse"){if(!ovlOpen())S.tx=ptrX(e);return;}
+  if(!ptr||e.pointerId!==ptr.id)return;
+  S.tx+=(e.clientX-ptr.lx)/s*1.25;ptr.lx=e.clientX;
+  var lim=EDGE-PR(S.rank)*.55;S.tx=Math.max(-lim,Math.min(lim,S.tx));
+});
+function endPtr(e){if(ptr&&e.pointerId===ptr.id)ptr=null;}
+stage.addEventListener("pointerup",endPtr);stage.addEventListener("pointercancel",endPtr);
+stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+[].forEach.call(document.querySelectorAll("#gear button"),function(b){
+  var g=+b.dataset.g;
+  b.addEventListener("pointerdown",function(e){e.preventDefault();C.audioOn&&C.audioOn();setGear(g);});
+  b.addEventListener("click",function(e){if(e.detail===0)setGear(g);});
+  b.addEventListener("contextmenu",function(e){e.preventDefault();});
+});
+window.addEventListener("keydown",function(e){
+  if(state==="done"||document.querySelector(".ck-ovl.on"))return;
+  var k=e.key;
+  if(ovlOpen()){if(e.target&&e.target.tagName==="BUTTON"&&(k===" "||k==="Enter"))return;if(k==="Enter"||k===" "){var p=card.querySelector(".primary");if(p){p.click();e.preventDefault();}}else if(k==="Escape"&&state==="pause"){hideOvl();resume();}return;}
+  if(k==="ArrowLeft"||k==="a"||k==="A"){keys.l=true;e.preventDefault();}
+  else if(k==="ArrowRight"||k==="d"||k==="D"){keys.r=true;e.preventDefault();}
+  else if(e.repeat){if(k===" "||k==="ArrowUp"||k==="ArrowDown")e.preventDefault();return;}
+  else if(k==="ArrowUp"||k==="w"||k==="W"){setGear(1);e.preventDefault();}
+  else if(k==="ArrowDown"||k==="s"||k==="S"){setGear(-1);e.preventDefault();}
+  else if(k===" "){setGear(0);e.preventDefault();}
+  else if(k==="p"||k==="P"||k==="Escape"){pause();e.preventDefault();}
+});
+window.addEventListener("keyup",function(e){var k=e.key;if(k==="ArrowLeft"||k==="a"||k==="A")keys.l=false;else if(k==="ArrowRight"||k==="d"||k==="D")keys.r=false;});
+document.addEventListener("visibilitychange",function(){if(document.hidden)pause();});
+window.addEventListener("blur",function(){keys.l=keys.r=false;if(state==="run")pause();});
+$("bPause").onclick=function(){if(state==="pause"){hideOvl();resume();}else pause();};
+$("bHelp").onclick=function(){if(state==="run"||state==="count"){state="run";pause();showHelp(function(){hideOvl();resume();});}else if(state==="menu")showHelp(showMenu);else if(state==="pause")showHelp(function(){hideOvl();resume();});};
+var SVG_ON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+    SVG_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function soundBtn(){var b=$("bSound"),m=!!C.profile.muted;b.innerHTML=m?SVG_OFF:SVG_ON;b.setAttribute("aria-label",tx("sound"));b.setAttribute("aria-pressed",String(!m));b.title=tx("sound");}
+$("bSound").onclick=function(){C.setMuted(!C.profile.muted);soundBtn();if(!C.profile.muted)C.blip(660,.08,"triangle",.08);this.blur();};
+[].forEach.call(document.querySelectorAll(".tools button"),function(b){b.addEventListener("pointerup",function(){setTimeout(function(){if(document.activeElement===b&&!ovlOpen())b.blur();},0);});});
+$("bPause").setAttribute("aria-label",tx("pauseL"));$("bPause").title=tx("pauseL");$("bHelp").setAttribute("aria-label",tx("help"));$("bHelp").title=tx("help");
+$("gear").setAttribute("aria-label",tx("engine"));
+[["gA","gA"],["gN","gN"],["gB","gB"]].forEach(function(q){var b=$(q[0]);b.querySelector("span").textContent=tx(q[1]);b.title=tx(q[1]);});
+soundBtn();
+
+/* ======================= avvio ======================= */
+var last=0,manual=false;
+function frame(ts){
+  var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+  if(!manual){lastDt=state==="pause"||state==="menu"||state==="done"?0:dt;update(dt);}
+  render();hudUpdate();
+  requestAnimationFrame(frame);
+}
+C.banner();
+resize();
+function onResize(){var w=stage.clientWidth,h=stage.clientHeight;if(Math.abs(w-cssW)>1||Math.abs(h-cssH)>1||Math.min(2,window.devicePixelRatio||1)!==dpr)resize();}
+window.addEventListener("resize",onResize);window.addEventListener("orientationchange",function(){setTimeout(onResize,200);});
+if(window.ResizeObserver)new ResizeObserver(onResize).observe(stage);
+newRun();
+if(!SAVE.help)showHelp(showMenu);else showMenu();
+requestAnimationFrame(frame);
+
+/* aggancio per le prove automatiche (?debug) */
+if(/[?&]debug\b/.test(location.search))window.ProximaDebug={
+  get S(){return S;},get ROCKS(){return ROCKS;},get PIS(){return PIS;},get state(){return state;},get D(){return D;},get LV(){return LV;},
+  PX:PX,C2A:C2A,YPS:YPS,EDGE:EDGE,CALL:CALL,PR:PR,update:function(dt){lastDt=dt;update(dt);},render:render,start:startRun,setGear:setGear,setManual:function(m){manual=!!m;},need:need
+};
+})();
+</script>
+</body>
+</html>

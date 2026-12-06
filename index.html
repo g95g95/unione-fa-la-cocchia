@@ -48,7 +48,15 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .best b{color:var(--trav);font-weight:700}
 a.brand{text-decoration:none;display:inline-block}
 .stg{display:none;margin-top:3px;font-size:11px;font-weight:700;color:var(--yolk);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stg.on{display:block}
-.news{display:none;align-items:center;gap:6px;margin:5px 0 3px;min-height:26px;padding:0 10px;border-radius:999px;background:var(--yolk);color:#2a1d05;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}.news.on{display:inline-flex}
+/* le pillole sotto l'intestazione: il Viaggio e i due giochi della relativita' (Cocchie speciali, Cocchie generali). Su una riga se ci stanno, altrimenti vanno a capo */
+.pills{display:none;flex-wrap:wrap;gap:4px;margin:-2px 0 0}.pills.on{display:flex}
+.news{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 7px;border-radius:999px;background:var(--yolk);color:#2a1d05;font-weight:700;font-size:clamp(10.5px,3.07vw,12px);text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.news.sp{background:#7a52cf;color:#fff}.news.gn{background:#0d0b18;color:var(--trav);box-shadow:inset 0 0 0 1.5px rgba(245,185,59,.55),0 2px 0 rgba(0,0,0,.25)}
+.news i{flex:none;width:9px;height:9px;margin:0 1px}
+/* se non stanno su una riga si tolgono prima i disegnini, poi l'etichetta Novita' (vedi fitPills) */
+.pills.t1 .news i{display:none}.pills.t2 .news b{display:none}
+.news.sp i{background:#ffe9a8;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.news.gn i{border-radius:50%;background:#000;box-shadow:0 0 0 1.5px #ffd98a,0 0 5px 2px rgba(245,150,60,.8)}
 .news b{font:800 9px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;background:var(--danger);color:#fff;border-radius:999px;padding:3px 6px}.news b:empty{display:none}
 /* la filastrocca delle cocchie nella finestra dei livelli */
 .ring{grid-column:1/-1;margin:8px 0 -2px;padding:6px 10px;border-radius:10px;background:#ddd0b1;font:italic 700 12px/1.3 var(--body);color:#3d4b25}.ring:first-child{margin-top:0}.ring.dark{background:#1c2410;color:var(--yolk)}
@@ -203,11 +211,12 @@ button.primary{background:var(--yolk);color:#1c2410}
     <div>
       <a class="brand" id="toHub" href="viaggio.html">L'unione fa la cocchia</a>
       <div id="score" aria-live="polite">0</div>
-      <div class="stg" id="stg"></div><a class="news" id="news" href="viaggio.html"><span id="newsT"></span><b id="newsB"></b> ›</a><div class="best"><span data-t="best">Record</span> <b id="best">0</b><button id="langBtn" type="button" class="langb"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langCode">IT</span></button></div>
+      <div class="stg" id="stg"></div><div class="best"><span data-t="best">Record</span> <b id="best">0</b><button id="langBtn" type="button" class="langb"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langCode">IT</span></button></div>
     </div>
     <div class="side" id="side"><a href="#helpDlg" id="helpOpen" class="helpb"><canvas id="helpNut" width="80" height="80" aria-hidden="true"></canvas><span id="helpTxt"></span></a>
     <div class="next"><div><span data-t="next">Poi tocca a</span><em id="nextName"></em></div><canvas id="nextc" width="88" height="88"></canvas></div></div>
   </header>
+  <nav class="pills" id="pills"><a class="news" id="news" href="viaggio.html"><span id="newsT"></span><b id="newsB"></b></a><a class="news sp" id="newsS" href="proxima.html"><i aria-hidden="true"></i><span id="newsST"></span></a><a class="news gn" id="newsG" href="buconero.html"><i aria-hidden="true"></i><span id="newsGT"></span></a></nav>
 
   <div id="stage">
     <div id="jar"><canvas id="game" aria-label="Cocchiodromo" data-ta="aria-label:jar"></canvas></div>
@@ -2243,11 +2252,15 @@ function ckProgress(live){
     if(n===3&&!over){canDrop=false;setTimeout(function(){if(!over){ckEnding=true;endGame(false);}},1800);}}
   ckStars=n;
 }
-/* "Il viaggio delle cocchie", con l'etichetta Novita' finche' non ci sei mai entrato */
+/* "Il viaggio delle cocchie", con l'etichetta Novita' finche' non ci sei mai entrato, e accanto i due giochi della relativita' */
 function ckTexts(){if(!CK)return;var t=CK.text();$("newsT").textContent=t.back;$("news").setAttribute("aria-label",t.news);$("newsB").textContent=CK.profile.seenNew.welcome?"":t.newsTag;
-  $("news").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");
+  $("newsST").textContent=t.relS;$("newsGT").textContent=t.relG;$("newsS").setAttribute("aria-label",t.relS+": "+CK.tr(CK.GAMES.proxima.name));$("newsG").setAttribute("aria-label",t.relG+": "+CK.tr(CK.GAMES.buconero.name));
+  $("pills").classList.toggle("on",CK.mode==="libero"&&CK.game==="unione");fitPills();
   $("overHub").textContent=CK.mode==="libero"?t.news+" ›":"‹ "+t.journey;
   helpLabel(t.help);$("helpTitle").textContent=t.helpT;$("helpText").textContent=t.helpP;}
+/* le pillole devono stare su una riga sola, per non rubare spazio al cocchiodromo: si stringono finche' ci stanno */
+function fitPills(){var p=$("pills");if(!p)return;p.classList.remove("t1","t2");if(p.offsetHeight>36){p.classList.add("t1");if(p.offsetHeight>36)p.classList.add("t2");}}
+window.addEventListener("resize",fitPills);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitPills);
 /* il testo della pillola va su due righe, spezzato allo spazio piu' vicino alla meta' */
 function helpLabel(s){
   var w=s.split(" "),k=1,i,d,b=1e9,el=$("helpTxt");

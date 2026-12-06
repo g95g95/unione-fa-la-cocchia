@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Il tuffo nel buco nero · Open Cocchia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Open Cocchia">
+<meta name="apple-mobile-web-app-title" content="Open Cocchia">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b3619">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="suite/suite.css">
+<style>
+/* Il tuffo nel buco nero: la relativita' generale. Il buco sta al centro, la cocchia si tira dal basso come una fionda.
+   Colonna unica da telefono: le cocchie del tuffo, i punti e i due orologi in alto, lo spazio sotto, tutto per il dito.
+   Su schermi bassi e larghi (telefono in orizzontale) il tabellone va di lato. */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  padding:6px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#hud{display:flex;flex-direction:column;gap:5px}
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+.shots{flex:1;min-width:0;display:flex;align-items:center;gap:5px}
+.sh{position:relative;flex:none;width:30px;height:30px;opacity:.45;transition:opacity .2s,transform .2s}
+.sh canvas{width:30px;height:30px;display:block}
+.sh.cur{opacity:1;transform:scale(1.18)}
+.sh.cur::before{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--yolk)}
+.sh.ok,.sh.ko{opacity:1}
+.sh.ko canvas{filter:grayscale(1) brightness(.5)}
+.sh.ok::after,.sh.ko::after{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;font:800 10px/15px var(--display);text-align:center;color:#fff}
+.sh.ok::after{content:"✓";background:#5d8a2c}
+.sh.ko::after{content:"✕";background:var(--danger)}
+.pts{flex:none;text-align:right;line-height:1}
+.pts b{font:800 30px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:inline-block}
+.pts b.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.4);color:var(--yolk)}100%{transform:scale(1)}}
+.pts span{font-size:12px;color:var(--trav-dim);font-weight:700;margin-left:4px}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.clk{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 9px;border-radius:14px;background:var(--olive-soft);position:relative}
+.clk.asc{background:#46562b}
+.dial{flex:none;position:relative;width:30px;height:30px;border-radius:50%;background:var(--trav);box-shadow:inset 0 0 0 2px #1c2410}
+.dial::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#1c2410}
+.dial i{position:absolute;left:50%;top:50%;width:2.5px;height:12px;margin:-12px 0 0 -1.25px;border-radius:2px;background:#1c2410;transform-origin:50% 100%}
+.clk.asc .dial i{background:var(--danger)}
+.ct{min-width:0;display:flex;flex-direction:column;line-height:1.05}
+.ct span{font-size:11px;font-weight:700;color:var(--trav-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct b{font:800 20px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.ct b small{font:700 11px/1 var(--body);color:var(--trav-dim);margin:0 3px 0 2px;letter-spacing:0}
+#row2{display:flex;align-items:center;gap:8px;min-height:24px}
+#fut{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--trav-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#fut b{color:var(--yolk)}
+.goals{flex:none;display:flex;gap:4px}
+.gp{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;background:var(--olive-soft);font-size:12px;font-weight:700;color:var(--trav-dim);font-variant-numeric:tabular-nums;transition:background .25s,color .25s}
+.gp.on{background:var(--yolk);color:#2a1d05}
+#stage{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;touch-action:none;background:#05060d;cursor:crosshair;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#cv{position:absolute;left:0;top:0;display:block}
+.tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
+.tools button{width:38px;min-height:38px;height:38px;padding:0;border-radius:50%;background:rgba(25,32,15,.6);display:inline-flex;align-items:center;justify-content:center;font:800 15px/1 var(--display)}
+.tools svg{width:18px;height:18px;fill:none;stroke:var(--trav);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bLv[hidden]{display:none}
+#msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;padding:6px 12px;border-radius:14px;z-index:2;
+  background:rgba(25,32,15,.82);color:var(--trav);text-align:center;font-size:12.5px;line-height:1.25;font-weight:700;pointer-events:none;transition:opacity .2s;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);text-wrap:balance}
+#msg:empty{opacity:0}
+#msg b{color:var(--yolk)}
+.ovl{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,6,13,.68)}
+.ovl.on{display:flex}
+.card{background:var(--trav);color:#1c2410;border-radius:18px;padding:18px 18px 16px;width:min(372px,100%);max-height:100%;overflow:auto;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);animation:ck-pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.card .kick{font:800 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#6b5a33}
+.card h2{font:800 27px/1.05 var(--display);margin:4px 0 6px;text-wrap:balance}
+.card p{font-size:14px;line-height:1.35;margin:4px 0}
+.card .info{font-weight:700;color:#3d4b25}
+.card ul{list-style:none;padding:0;margin:6px 0}
+.card .gl li{padding:2px 0;font-size:14px;color:#5b5034}
+.card .gl li.ok{color:#1c2410;font-weight:700}
+.card .row{display:flex;gap:8px;margin-top:12px}
+.card .row button{flex:1}
+.card button{background:#d7cbb0;color:#1c2410}
+.card button.primary{background:#1c2410;color:var(--trav)}
+.lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
+.card .lvg button{position:relative;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 16px/1 var(--display)}
+.card .lvg button small{font:700 10px/1 var(--body);opacity:.75}
+.card .lvg button[aria-pressed="true"]{background:#1c2410;color:var(--trav)}
+.card .lvg button.done::after{content:"★";position:absolute;right:5px;top:3px;font-size:11px;color:#c98510}
+.card .lvg button:disabled{opacity:.4}
+.lineup{display:flex;gap:6px;align-items:center;margin:8px 0 2px}
+.lineup canvas{width:34px;height:34px}
+.help li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.3;padding:4px 0}
+.help li b{flex:none;width:22px;height:22px;border-radius:50%;background:#1c2410;color:var(--trav);display:inline-flex;align-items:center;justify-content:center;font:800 12px/1 var(--display)}
+.boss{display:flex;gap:12px;align-items:center;margin:8px 0;padding:10px;border-radius:12px;background:#12101f;color:var(--trav)}
+.boss canvas{width:64px;height:64px;flex:none}
+.boss p{font-size:13px;margin:0}
+.boss b{display:block;font:800 18px/1.1 var(--display);color:var(--yolk);margin-bottom:3px}
+@media (max-height:640px){.ct b{font-size:17px}.dial{width:26px;height:26px}.dial i{height:10px;margin-top:-10px}.pts b{font-size:25px}#app{gap:4px}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  #app{max-width:none;flex-direction:row;gap:10px}
+  #hud{flex:none;width:clamp(200px,34vw,250px);justify-content:center}.clocks{grid-template-columns:1fr}
+  .top{flex-wrap:wrap}#row2{flex-wrap:wrap}
+  #msg{left:8px;top:8px;bottom:auto;transform:none;max-width:calc(100% - 150px);text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.card,.pts b.pop{animation:none}}
+</style>
+</head>
+<body data-game="buconero">
+<div id="app">
+  <div id="hud">
+    <div class="top"><div class="shots" id="shots"></div><div class="pts"><b id="score">0</b><span id="ptsL"></span></div></div>
+    <div class="clocks">
+      <div class="clk"><span class="dial"><i id="hS"></i></span><div class="ct"><span id="lbS"></span><b id="tS"></b></div></div>
+      <div class="clk asc"><span class="dial"><i id="hA"></i></span><div class="ct"><span id="lbA"></span><b id="tA"></b></div></div>
+    </div>
+    <div id="row2"><div id="fut"></div><div class="goals" id="goals"></div></div>
+  </div>
+  <div id="stage" role="application">
+    <canvas id="cv"></canvas>
+    <div class="tools">
+      <button type="button" id="bLv" hidden></button>
+      <button type="button" id="bSound"></button>
+      <button type="button" id="bHelp"><svg viewBox="0 0 24 24"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg></button>
+    </div>
+    <div id="msg" aria-live="polite"></div>
+  </div>
+</div>
+<div class="ovl" id="ovl" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<script src="suite/art.js"></script><script src="suite/core.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.Cocchia,A=window.CocchiaArt,TAU=Math.PI*2,PI=Math.PI;
+function $(id){return document.getElementById(id);}
+
+/* ======================= testi ======================= */
+var TX={
+ it:{tag:"Tira la cocchia attorno al buco nero e falla tornare. Più passa vicino, più il suo orologio resta indietro: quando torna è saltata nel futuro.",go:"Via!",howto:"Come si gioca",ok:"Ho capito",
+  h:["Trascina all'indietro e lascia, come una fionda: la cocchia parte dalla parte opposta, e più tiri più va forte. Da tastiera: ← → per la mira, ↑ ↓ per la forza, spazio per lanciare.",
+     "Il buco nero piega la strada. Se miri troppo vicino la cocchia ci cade dentro: mira largo e falla girare attorno. Quando esce dal cerchio è tornata a casa.",
+     "Vicino al buco il tempo rallenta: l'orologio della cocchia resta indietro rispetto a quello di Ascoli. Il numero accanto alla cocchia dice quante volte.",
+     "Punti: i minuti di salto nel futuro, moltiplicati per il valore della cocchia (le grosse valgono di più). Se cade nel buco, niente punti.",
+     "Le cocchie grosse hanno un limite di marea, l'anello rosso tratteggiato: se lo passano il buco le spezza e scendono di rango.",
+     "Da Ascoli non la vedrai mai entrare nel buco: la vedi rallentare sul bordo, arrossire e svanire. Le distanze si contano in raggi del buco nero."],
+  ship:"Sulla cocchia",home:"Ad Ascoli",pts:"punti",hU:"h",mU:"min",
+  aim:"Trascina all'indietro e lascia",aimKb:"← → mira · ↑ ↓ forza · spazio lancia",
+  back:"Tornata!",backN:function(j,m,p){return"<b>+"+j+" min</b> nel futuro × "+m+" = <b>"+p+" punti</b>";},
+  sunk:"Catturata!",sunkN:"Da Ascoli la vedono fermarsi sul bordo, arrossire e svanire.",
+  crack:"Crac! La marea",tide:"marea",field:"casa",lap:function(n){return n+(n===1?" giro!":" giri!");},close:function(r){return"a "+r+" raggi";},
+  fut:function(t){return"Salto nel futuro: <b>+"+t+"</b>";},
+  lv:"Buco",lvInfo:function(l,sp,td){return"Buco nero "+l+(sp?" · gira su sé stesso":"")+(td?" · marea forte":"");},best:function(n){return"Il tuo meglio: "+n+" punti";},lock:function(n){return"Fai almeno "+n+" punti per aprire il prossimo buco nero.";},
+  spinN:"Questo buco gira e trascina lo spazio con sé: nel verso giusto si passa più vicino, contro si cade prima.",
+  bossIntro:"è il buco nero più grande che c'è: gira su sé stesso e ha la marea forte. Riporta a casa le cocchie grosse.",
+  endTitle:function(a,n){return a===1?"Tornata 1 cocchia su "+n:"Tornate "+a+" cocchie su "+n;},
+  endNote:function(a,b,d){return"Sulle cocchie tornate sono passate in tutto "+a+". Ad Ascoli "+b+": sono saltate "+d+" nel futuro.";},endNone:"Nessuna cocchia è tornata: il buco nero se le è tenute tutte.",
+  sound:"Audio",help:"Aiuto",levels:"Buchi neri",again:"Rigioca",line:"Le cocchie del tuffo"},
+ en:{tag:"Sling the cocchia around the black hole and get it back. The closer it passes, the more its clock falls behind: when it returns, it has jumped into the future.",go:"Go!",howto:"How to play",ok:"Got it",
+  h:["Drag backwards and let go, like a slingshot: the cocchia flies the opposite way, and the further you pull the faster it goes. On a keyboard: ← → to aim, ↑ ↓ for power, space to launch.",
+     "The black hole bends the path. Aim too close and the cocchia falls in: aim wide and let it swing around. Once it leaves the circle, it is back home.",
+     "Near the hole time slows down: the cocchia's clock falls behind the one in Ascoli. The number next to the cocchia says how many times.",
+     "Points: the minutes jumped into the future, times the value of the cocchia (big ones are worth more). If it falls in, no points.",
+     "Big cocchie have a tidal limit, the dashed red ring: cross it and the hole breaks them, dropping them a rank.",
+     "From Ascoli you never see it go in: you see it slow down at the edge, turn red and fade. Distances are counted in black-hole radii."],
+  ship:"On the cocchia",home:"In Ascoli",pts:"points",hU:"h",mU:"min",
+  aim:"Drag backwards and let go",aimKb:"← → aim · ↑ ↓ power · space launches",
+  back:"Back home!",backN:function(j,m,p){return"<b>+"+j+" min</b> into the future × "+m+" = <b>"+p+" points</b>";},
+  sunk:"Captured!",sunkN:"From Ascoli they see it stop at the edge, turn red and fade.",
+  crack:"Crack! The tide",tide:"tide",field:"home",lap:function(n){return n+(n===1?" lap!":" laps!");},close:function(r){return r+" radii away";},
+  fut:function(t){return"Jump into the future: <b>+"+t+"</b>";},
+  lv:"Hole",lvInfo:function(l,sp,td){return"Black hole "+l+(sp?" · spinning":"")+(td?" · strong tide":"");},best:function(n){return"Your best: "+n+" points";},lock:function(n){return"Score at least "+n+" points to open the next black hole.";},
+  spinN:"This hole spins and drags space along: go with it and you can pass closer, go against it and you fall sooner.",
+  bossIntro:"is the biggest black hole there is: it spins and its tide is strong. Bring the big cocchie home.",
+  endTitle:function(a,n){return a+" of "+n+" cocchie came back";},
+  endNote:function(a,b,d){return"In all, "+a+" went by on the cocchie that came back. In Ascoli, "+b+": they jumped "+d+" into the future.";},endNone:"No cocchia came back: the black hole kept them all.",
+  sound:"Sound",help:"Help",levels:"Black holes",again:"Play again",line:"The cocchie for this dive"},
+ fr:{tag:"Lance la cocchia autour du trou noir et fais-la revenir. Plus elle passe près, plus son horloge prend du retard : à son retour, elle a sauté dans le futur.",go:"Partez !",howto:"Comment jouer",ok:"Compris",
+  h:["Tire en arrière et lâche, comme un lance-pierre : la cocchia part du côté opposé, et plus tu tires, plus elle va vite. Au clavier : ← → pour viser, ↑ ↓ pour la force, espace pour lancer.",
+     "Le trou noir courbe la route. Si tu vises trop près, la cocchia tombe dedans : vise large et fais-la tourner autour. Quand elle sort du cercle, elle est rentrée à la maison.",
+     "Près du trou, le temps ralentit : l'horloge de la cocchia prend du retard sur celle d'Ascoli. Le nombre à côté de la cocchia dit de combien de fois.",
+     "Points : les minutes de saut dans le futur, multipliées par la valeur de la cocchia (les grosses valent plus). Si elle tombe dans le trou, pas de points.",
+     "Les grosses cocchie ont une limite de marée, l'anneau rouge en pointillés : si elles la franchissent, le trou les brise et elles perdent un rang.",
+     "Depuis Ascoli, tu ne la verras jamais entrer : tu la vois ralentir au bord, rougir et s'effacer. Les distances se comptent en rayons du trou noir."],
+  ship:"Sur la cocchia",home:"À Ascoli",pts:"points",hU:"h",mU:"min",
+  aim:"Tire en arrière et lâche",aimKb:"← → visée · ↑ ↓ force · espace lance",
+  back:"Rentrée !",backN:function(j,m,p){return"<b>+"+j+" min</b> dans le futur × "+m+" = <b>"+p+" points</b>";},
+  sunk:"Capturée !",sunkN:"Depuis Ascoli, on la voit s'arrêter au bord, rougir et s'effacer.",
+  crack:"Crac ! La marée",tide:"marée",field:"maison",lap:function(n){return n+(n===1?" tour !":" tours !");},close:function(r){return"à "+r+" rayons";},
+  fut:function(t){return"Saut dans le futur : <b>+"+t+"</b>";},
+  lv:"Trou",lvInfo:function(l,sp,td){return"Trou noir "+l+(sp?" · en rotation":"")+(td?" · forte marée":"");},best:function(n){return"Ton meilleur : "+n+" points";},lock:function(n){return"Marque au moins "+n+" points pour ouvrir le trou noir suivant.";},
+  spinN:"Ce trou tourne et entraîne l'espace avec lui : dans son sens on passe plus près, à contresens on tombe plus tôt.",
+  bossIntro:"est le plus grand trou noir qui soit : il tourne sur lui-même et sa marée est forte. Ramène les grosses cocchie à la maison.",
+  endTitle:function(a,n){return a+" cocchie rentrées sur "+n;},
+  endNote:function(a,b,d){return"En tout, "+a+" ont passé sur les cocchie rentrées. À Ascoli, "+b+" : elles ont sauté "+d+" dans le futur.";},endNone:"Aucune cocchia n'est rentrée : le trou noir les a toutes gardées.",
+  sound:"Son",help:"Aide",levels:"Trous noirs",again:"Rejouer",line:"Les cocchie du plongeon"},
+ de:{tag:"Schleudere die Cocchia um das Schwarze Loch und hol sie zurück. Je näher sie vorbeifliegt, desto mehr bleibt ihre Uhr zurück: Bei der Rückkehr ist sie in die Zukunft gesprungen.",go:"Los!",howto:"So wird gespielt",ok:"Verstanden",
+  h:["Zieh nach hinten und lass los, wie bei einer Schleuder: Die Cocchia fliegt in die Gegenrichtung, und je weiter du ziehst, desto schneller. Auf der Tastatur: ← → zielen, ↑ ↓ Kraft, Leertaste startet.",
+     "Das Schwarze Loch krümmt die Bahn. Zielst du zu nah, fällt die Cocchia hinein: Ziel weit daneben und lass sie herumschwingen. Verlässt sie den Kreis, ist sie wieder zu Hause.",
+     "Nahe am Loch vergeht die Zeit langsamer: Die Uhr der Cocchia bleibt hinter der in Ascoli zurück. Die Zahl neben der Cocchia zeigt, um das Wievielfache.",
+     "Punkte: die Minuten des Zukunftssprungs, mal dem Wert der Cocchia (große sind mehr wert). Fällt sie ins Loch, gibt es keine Punkte.",
+     "Große Cocchie haben eine Gezeitengrenze, den rot gestrichelten Ring: Überschreiten sie ihn, zerbricht das Loch sie und sie fallen einen Rang.",
+     "Von Ascoli aus siehst du sie nie hineinfallen: Du siehst sie am Rand langsamer werden, rot werden und verblassen. Entfernungen zählen in Radien des Schwarzen Lochs."],
+  ship:"Auf der Cocchia",home:"In Ascoli",pts:"Punkte",hU:"h",mU:"min",
+  aim:"Nach hinten ziehen und loslassen",aimKb:"← → zielen · ↑ ↓ Kraft · Leertaste startet",
+  back:"Zurück!",backN:function(j,m,p){return"<b>+"+j+" min</b> in die Zukunft × "+m+" = <b>"+p+" Punkte</b>";},
+  sunk:"Eingefangen!",sunkN:"Von Ascoli aus sieht man sie am Rand stehen bleiben, rot werden und verblassen.",
+  crack:"Knacks! Die Gezeiten",tide:"Gezeiten",field:"Zuhause",lap:function(n){return n+(n===1?" Runde!":" Runden!");},close:function(r){return r+" Radien nah";},
+  fut:function(t){return"Sprung in die Zukunft: <b>+"+t+"</b>";},
+  lv:"Loch",lvInfo:function(l,sp,td){return"Schwarzes Loch "+l+(sp?" · rotiert":"")+(td?" · starke Gezeiten":"");},best:function(n){return"Dein Bestes: "+n+" Punkte";},lock:function(n){return"Hol mindestens "+n+" Punkte, um das nächste Schwarze Loch freizuschalten.";},
+  spinN:"Dieses Loch dreht sich und reißt den Raum mit: In Drehrichtung kommst du näher heran, dagegen fällst du früher hinein.",
+  bossIntro:"ist das größte Schwarze Loch überhaupt: Es dreht sich und hat starke Gezeiten. Bring die großen Cocchie heim.",
+  endTitle:function(a,n){return a+" von "+n+" Cocchie zurück";},
+  endNote:function(a,b,d){return"Auf den zurückgekehrten Cocchie sind insgesamt "+a+" vergangen. In Ascoli "+b+": Sie sind "+d+" in die Zukunft gesprungen.";},endNone:"Keine Cocchia kam zurück: Das Schwarze Loch hat alle behalten.",
+  sound:"Ton",help:"Hilfe",levels:"Schwarze Löcher",again:"Nochmal",line:"Die Cocchie dieses Sprungs"},
+ es:{tag:"Lanza la cocchia alrededor del agujero negro y haz que vuelva. Cuanto más cerca pasa, más se atrasa su reloj: al volver, ha saltado al futuro.",go:"¡Ya!",howto:"Cómo se juega",ok:"Entendido",
+  h:["Arrastra hacia atrás y suelta, como un tirachinas: la cocchia sale hacia el lado contrario, y cuanto más tiras, más rápido va. Con teclado: ← → para apuntar, ↑ ↓ para la fuerza, espacio para lanzar.",
+     "El agujero negro curva el camino. Si apuntas demasiado cerca, la cocchia cae dentro: apunta lejos y haz que gire alrededor. Cuando sale del círculo, ha vuelto a casa.",
+     "Cerca del agujero el tiempo va más lento: el reloj de la cocchia se atrasa respecto al de Ascoli. El número junto a la cocchia dice cuántas veces.",
+     "Puntos: los minutos de salto al futuro, multiplicados por el valor de la cocchia (las grandes valen más). Si cae en el agujero, no hay puntos.",
+     "Las cocchie grandes tienen un límite de marea, el anillo rojo de rayas: si lo cruzan, el agujero las rompe y bajan de rango.",
+     "Desde Ascoli nunca la verás entrar: la ves frenarse en el borde, ponerse roja y desvanecerse. Las distancias se cuentan en radios del agujero negro."],
+  ship:"En la cocchia",home:"En Ascoli",pts:"puntos",hU:"h",mU:"min",
+  aim:"Arrastra hacia atrás y suelta",aimKb:"← → apuntar · ↑ ↓ fuerza · espacio lanza",
+  back:"¡Ha vuelto!",backN:function(j,m,p){return"<b>+"+j+" min</b> al futuro × "+m+" = <b>"+p+" puntos</b>";},
+  sunk:"¡Capturada!",sunkN:"Desde Ascoli la ven pararse en el borde, ponerse roja y desvanecerse.",
+  crack:"¡Crac! La marea",tide:"marea",field:"casa",lap:function(n){return n+(n===1?" vuelta!":" vueltas!");},close:function(r){return"a "+r+" radios";},
+  fut:function(t){return"Salto al futuro: <b>+"+t+"</b>";},
+  lv:"Agujero",lvInfo:function(l,sp,td){return"Agujero negro "+l+(sp?" · gira sobre sí mismo":"")+(td?" · marea fuerte":"");},best:function(n){return"Tu mejor marca: "+n+" puntos";},lock:function(n){return"Consigue al menos "+n+" puntos para abrir el siguiente agujero negro.";},
+  spinN:"Este agujero gira y arrastra el espacio consigo: a favor se pasa más cerca, en contra se cae antes.",
+  bossIntro:"es el agujero negro más grande que hay: gira sobre sí mismo y tiene la marea fuerte. Trae a casa las cocchie grandes.",
+  endTitle:function(a,n){return"Han vuelto "+a+" cocchie de "+n;},
+  endNote:function(a,b,d){return"En total, en las cocchie que han vuelto han pasado "+a+". En Ascoli, "+b+": han saltado "+d+" al futuro.";},endNone:"Ninguna cocchia ha vuelto: el agujero negro se las ha quedado todas.",
+  sound:"Sonido",help:"Ayuda",levels:"Agujeros negros",again:"Volver a jugar",line:"Las cocchie del salto"},
+ ru:{tag:"Запусти коккью вокруг чёрной дыры и верни её. Чем ближе она пролетит, тем сильнее отстанут её часы: вернувшись, она окажется в будущем.",go:"Вперёд!",howto:"Как играть",ok:"Понятно",
+  h:["Потяни назад и отпусти, как рогатку: коккья полетит в обратную сторону, и чем сильнее тянешь, тем быстрее. С клавиатуры: ← → прицел, ↑ ↓ сила, пробел — запуск.",
+     "Чёрная дыра искривляет путь. Прицелишься слишком близко — коккья упадёт внутрь: целься в сторону, пусть она обогнёт дыру. Вылетела за круг — значит, вернулась домой.",
+     "Рядом с дырой время идёт медленнее: часы коккьи отстают от часов в Асколи. Число рядом с коккьей показывает, во сколько раз.",
+     "Очки: минуты прыжка в будущее, умноженные на ценность коккьи (большие стоят дороже). Упала в дыру — очков нет.",
+     "У больших коккий есть приливный предел — красное пунктирное кольцо: зайдут за него — дыра их расколет, и они потеряют ранг.",
+     "Из Асколи ты никогда не увидишь, как она входит внутрь: она замедляется у края, краснеет и гаснет. Расстояния считаются в радиусах чёрной дыры."],
+  ship:"На коккье",home:"В Асколи",pts:"очков",hU:"ч",mU:"мин",
+  aim:"Потяни назад и отпусти",aimKb:"← → прицел · ↑ ↓ сила · пробел — запуск",
+  back:"Вернулась!",backN:function(j,m,p){return"<b>+"+j+" мин</b> в будущее × "+m+" = <b>очков: "+p+"</b>";},
+  sunk:"Поймана!",sunkN:"Из Асколи видно, как она замирает у края, краснеет и гаснет.",
+  crack:"Хрясь! Прилив",tide:"прилив",field:"дом",lap:function(n){return"кругов: "+n+"!";},close:function(r){return"радиусов до дыры: "+r;},
+  fut:function(t){return"Прыжок в будущее: <b>+"+t+"</b>";},
+  lv:"Дыра",lvInfo:function(l,sp,td){return"Чёрная дыра "+l+(sp?" · вращается":"")+(td?" · сильный прилив":"");},best:function(n){return"Твой лучший: очков — "+n;},lock:function(n){return"Чтобы открыть следующую чёрную дыру, набери очков: "+n+".";},
+  spinN:"Эта дыра вращается и увлекает пространство за собой: по ходу вращения можно пройти ближе, против — упадёшь раньше.",
+  bossIntro:"— самая большая чёрная дыра на свете: она вращается, и прилив у неё сильный. Верни домой большие коккьи.",
+  endTitle:function(a,n){return"Вернулось коккий: "+a+" из "+n;},
+  endNote:function(a,b,d){return"По часам вернувшихся коккий прошло всего "+a+". В Асколи — "+b+": они прыгнули в будущее на "+d+".";},endNone:"Ни одна коккья не вернулась: чёрная дыра забрала всех.",
+  sound:"Звук",help:"Помощь",levels:"Чёрные дыры",again:"Сыграть снова",line:"Коккьи этого прыжка"}
+};
+var TT=C.tr(TX);
+function tx(k){return TT[k]!=null?TT[k]:TX.en[k];}
+var NAMES=C.names("a"),GNAME=C.tr(C.GAMES.buconero.name);
+var SEP=C.lang==="en"?".":",";
+function fmt(v,d){return v.toFixed(d).replace(".",SEP);}
+function fmtT(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?h+" "+tx("hU")+" "+(r<10?"0":"")+r+" "+tx("mU"):r+" "+tx("mU");}
+function clockHtml(m){m=Math.max(0,Math.floor(m));var h=Math.floor(m/60),r=m%60;return h+"<small>"+tx("hU")+"</small>"+(r<10?"0":"")+r+"<small>"+tx("mU")+"</small>";}
+document.documentElement.lang=C.lang;
+document.title=GNAME+" · Open Cocchia";
+$("stage").setAttribute("aria-label",GNAME+": "+tx("h")[0]);
+
+/* ======================= costanti: la fisica e' quella vera =======================
+   Buco nero di Schwarzschild, con G = c = 1 e la massa M = 1: l'orizzonte ha raggio 2.
+   La cocchia segue la geodetica: nel tempo proprio, l'accelerazione e' -(1/r^2)(1 + 3 L^2/r^2) verso il centro, con L il momento angolare
+   (il secondo pezzo e' quello di Einstein: fa precedere le orbite e, sotto un certo L, non lascia scampo).
+   Il gioco scorre nel tempo di chi guarda da fuori: d(tau)/dt = (1 - 2/r)/E. Per questo, vista da Ascoli, la cocchia
+   che cade rallenta sul bordo e non entra mai. L'unita' di tempo e' un minuto: un buco da 12 milioni di Soli.
+   L'orologio "Ad Ascoli" e' quello della sorella rimasta ferma alla base di lancio: il salto nel futuro e' la differenza
+   fra i due orologi quando la cocchia torna. Chi gira largo e piano non guadagna quasi niente: conta scendere nel pozzo.
+   Nei buchi che girano si aggiunge il trascinamento dello spazio in campo debole (Lense-Thirring): k (v x z)/r^3. */
+var RS=2,R0=17,ROUT=21;       /* orizzonte, partenza, bordo del campo */
+var SC=8.2;                   /* unita' di schermo per M */
+var RATE=24;                  /* minuti di Ascoli per secondo di gioco */
+var V0=Math.sqrt(2/R0);       /* velocita' di fuga alla partenza */
+var KS=2.2;                   /* forza del trascinamento per unita' di rotazione */
+var KB=Math.sqrt(1-RS/R0);    /* l'orologio di Ascoli e' quello di chi resta fermo alla base: va un po' piu' piano di uno lontanissimo */
+/* i buchi neri: le cocchie del tuffo (ranghi), la marea, la rotazione, fin dove arriva la mira (in M dal centro), i punti che aprono il buco dopo */
+var LVS=[
+ {shots:[1,1,2,3,4],tide:1,spin:0,prev:6.5,need:50},
+ {shots:[1,2,3,5,6],tide:1,spin:0,prev:8,need:65},
+ {shots:[2,4,5,7,8],tide:1,spin:0,prev:9.5,need:85},
+ {shots:[3,5,7,8,9],tide:1.12,spin:0,prev:10.5,need:100},
+ {shots:[2,4,6,8,10],tide:1,spin:.6,prev:10.5,need:105},
+ {shots:[5,6,8,10,11],tide:1.25,spin:-.7,prev:11.5,need:115},
+ {shots:[6,8,9,11,12],tide:1.12,spin:.9,prev:12.5,need:130},
+ {shots:[7,9,11,13,15],tide:1.35,spin:-.9,prev:13.5,need:140}
+];
+var MODE=C.mode,ST=C.stage;
+if(ST&&ST.game&&ST.game!=="buconero"){location.replace(MODE==="tappa"?C.stageUrl(ST):C.gameUrl(ST.game)+(C.gameUrl(ST.game).indexOf("?")<0?"?":"&")+"sfida="+C.daily);return;}
+var SAVE=C.load("buconero");if(!SAVE||typeof SAVE!=="object")SAVE={};
+SAVE.un=Math.max(1,Math.min(LVS.length,SAVE.un|0||1));if(!SAVE.best||typeof SAVE.best!=="object")SAVE.best={};
+if(SAVE.sel==null||SAVE.sel>SAVE.un||SAVE.sel<1)SAVE.sel=SAVE.un;
+var LV=1,L=LVS[0],BOSS=null;
+function setupParams(){
+  if(ST){LV=Math.max(1,Math.min(LVS.length,ST.p.lv||1));BOSS=ST.boss||null;}else{LV=SAVE.sel;BOSS=null;}
+  L=LVS[LV-1];
+}
+setupParams();
+function tideR(rank){return rank<=1?0:RS*(1.4+.22*(rank-1))*L.tide;}   /* sotto questo raggio la marea spezza la cocchia */
+function mult(rank){return 1+.3*(rank-1);}                              /* quanto vale la cocchia */
+function PRb(rank){return 8.5+(A.RAD[rank-1]-13)*.13;}                    /* raggio disegnato */
+
+/* ======================= canvas e misure ======================= */
+var stage=$("stage"),cv=$("cv"),ctx=cv.getContext("2d");
+var cssW=360,cssH=440,dpr=1,s=1,sd=1,VW=360,VH=440,CY=190;
+function resize(){
+  cssW=Math.max(160,stage.clientWidth);cssH=Math.max(160,stage.clientHeight);
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  s=Math.min(cssW/360,cssH/408);VW=cssW/s;VH=cssH/s;sd=s*dpr;
+  CY=Math.max(ROUT*SC+10,Math.min(VH-(R0*SC+62),VH*.46));
+  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.width=cssW+"px";cv.style.height=cssH+"px";
+}
+function X(x){return x*SC;}
+function Y(y){return CY+y*SC;}
+
+/* ======================= stato ======================= */
+var G=null,F=null,state="menu",T=0,resT=0,P=[],FT=[],SKY=[],shake=0;
+var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+var kb={on:false,ang:.95,f:.5},pointer=null,lastAim=null;
+function newGame(){
+  setupParams();
+  G={i:0,score:0,res:[],tau:0,tA:0,tauR:0,tAR:0,fut:0,prof:99,giri:0,ritorni:0,cadute:0,integre:0,trails:[],rank:L.shots[0],shiny:false};
+  F=null;P=[];FT=[];T=0;lastAim=null;kb.on=false;pointer=null;
+  if(!SKY.length)genSky();
+  hudInit();
+}
+function startGame(){
+  newGame();hideOvl();
+  C.track&&C.track("buconero-via");
+  nextShot(true);
+}
+function nextShot(first){
+  if(!first)G.i++;
+  if(G.i>=L.shots.length){endGame();return;}
+  G.rank=L.shots[G.i];G.shiny=C.rollShiny();C.seen(G.rank-1,"a",G.shiny);
+  F=null;state="aim";say(kb.on?tx("aimKb"):tx("aim"));hudShots();
+}
+function genSky(){var r=A.rng(20260612),i;SKY=[];for(i=0;i<130;i++)SKY.push({x:r()*2-1,y:r()*2-1,m:.3+r()*r()*.8,c:["#ffffff","#cfe0ff","#ffe9c4","#ffd0a8"][Math.floor(r()*4)],tw:r()*TAU});}
+function say(html){$("msg").innerHTML=html||"";}
+
+/* ======================= la fisica ======================= */
+function accel(x,y,vx,vy,o){
+  var r2=x*x+y*y,r=Math.sqrt(r2),Lz=x*vy-y*vx,k=-(1/(r2*r))*(1+3*Lz*Lz/r2);
+  o.ax=k*x;o.ay=k*y;
+  if(L.spin){var q=L.spin*KS/(r2*r);o.ax+=q*vy;o.ay-=q*vx;}
+}
+var _a={ax:0,ay:0};
+function rk4(b,h){
+  var x=b.x,y=b.y,vx=b.vx,vy=b.vy;
+  accel(x,y,vx,vy,_a);var k1x=vx,k1y=vy,k1u=_a.ax,k1v=_a.ay;
+  accel(x+k1x*h/2,y+k1y*h/2,vx+k1u*h/2,vy+k1v*h/2,_a);var k2x=vx+k1u*h/2,k2y=vy+k1v*h/2,k2u=_a.ax,k2v=_a.ay;
+  accel(x+k2x*h/2,y+k2y*h/2,vx+k2u*h/2,vy+k2v*h/2,_a);var k3x=vx+k2u*h/2,k3y=vy+k2v*h/2,k3u=_a.ax,k3v=_a.ay;
+  accel(x+k3x*h,y+k3y*h,vx+k3u*h,vy+k3v*h,_a);var k4x=vx+k3u*h,k4y=vy+k3v*h,k4u=_a.ax,k4v=_a.ay;
+  b.x=x+h*(k1x+2*k2x+2*k3x+k4x)/6;b.y=y+h*(k1y+2*k2y+2*k3y+k4y)/6;
+  b.vx=vx+h*(k1u+2*k2u+2*k3u+k4u)/6;b.vy=vy+h*(k1v+2*k2v+2*k3v+k4v)/6;
+}
+function energy(b){var r=Math.hypot(b.x,b.y),vr=(b.x*b.vx+b.y*b.vy)/r,Lz=b.x*b.vy-b.y*b.vx;return Math.sqrt(Math.max(1e-9,vr*vr+(1-RS/r)*(1+Lz*Lz/(r*r))));}
+/* quanto corre l'orologio di Ascoli rispetto a quello della cocchia */
+function rateOf(b){var r=Math.hypot(b.x,b.y);return energy(b)/Math.max(1e-4,1-RS/r);}
+function launchVel(ang,f){var v=V0*(.8+.9*f);return{vx:Math.sin(ang)*v,vy:-Math.cos(ang)*v};}
+/* la mira: l'inizio della strada, finche' la cocchia non scende sotto L.prev */
+function preview(ang,f){
+  var v=launchVel(ang,f),b={x:0,y:R0,vx:v.vx,vy:v.vy},pts=[],t=0,next=3,i;
+  for(i=0;i<1600;i++){var r=Math.hypot(b.x,b.y);if(r<L.prev||r>ROUT||r<RS*1.1||t>170)break;
+    var h=.25*(1-RS/r)/energy(b);rk4(b,h);t+=.25;if(t>=next){next+=3.2;pts.push(b.x,b.y);}}
+  return pts;
+}
+function launch(ang,f){
+  if(state!=="aim")return;
+  var v=launchVel(ang,f);
+  F={x:0,y:R0,vx:v.vx,vy:v.vy,tau:0,tA:0,rmin:R0,ang:0,pa:Math.atan2(R0,0),prevR:R0,passed:false,rank0:G.rank,cracks:0,crackT:0,trail:[0,R0],
+     sunk:false,sinkT:0,alpha:1,red:0,done:false,rate:1,lapSaid:0};
+  lastAim={ang:ang,f:f};state="fly";say("");kb.on=false;
+  C.blip(200,.25,"sine",.1);C.blip(300+f*300,.18,"triangle",.09,.05);C.buzz(15);
+}
+function stepFlight(dt){
+  var dtA=dt*RATE,n=Math.max(1,Math.ceil(dtA/.25)),hA=dtA/n,i;
+  F.crackT=Math.max(0,F.crackT-dt);
+  for(i=0;i<n&&!F.done;i++){
+    var r=Math.hypot(F.x,F.y),e=energy(F),h=hA*(1-RS/r)/e;
+    rk4(F,h);
+    var r1=Math.hypot(F.x,F.y);
+    if(!F.sunk){F.tau+=h;F.tA+=hA*KB;if(r1<F.rmin)F.rmin=r1;
+      var na=Math.atan2(F.y,F.x),da=na-F.pa;if(da>PI)da-=TAU;if(da<-PI)da+=TAU;F.ang+=da;F.pa=na;}
+    else F.tA+=hA*KB;
+    if(!F.sunk&&r1<RS*1.06){F.sunk=true;F.sinkT=0;sink();}
+    else if(!F.sunk&&r1>ROUT){finishShot(true);}
+    else if(!F.sunk){if(r1>F.prevR+1e-7&&F.rmin<F.prevR-.3)F.passed=true;if(F.passed&&r1<F.prevR&&r1>6){finishShot(true);}F.prevR=r1;}
+    /* la marea: sotto il suo limite la cocchia si spezza, un rango alla volta */
+    if(!F.sunk&&!F.done&&G.rank>1&&F.crackT<=0&&r1<tideR(G.rank))crack();
+  }
+  if(F.done)return;
+  var rr=Math.hypot(F.x,F.y),k=Math.max(0,1-RS/rr)/energy(F);
+  F.rate=KB/Math.max(.02,k);
+  F.red=Math.max(0,Math.min(1,1-k*1.25));
+  var lt=F.trail,ln=lt.length;if(Math.hypot(F.x-lt[ln-2],F.y-lt[ln-1])>.3)lt.push(F.x,F.y);
+  var laps=Math.floor(Math.abs(F.ang)/TAU);if(laps>F.lapSaid&&!F.sunk){F.lapSaid=laps;ft(tx("lap")(laps),{x:X(F.x),y:Y(F.y)-22,size:18});C.blip(880,.1,"triangle",.1);C.blip(1175,.14,"triangle",.09,.08);}
+  if(F.sunk){F.sinkT+=dt;F.alpha=Math.max(0,1-F.sinkT/1.7);if(F.sinkT>1.8)finishShot(false);}
+}
+function crack(){
+  var c=A.SHELL_A[G.rank-1].c,i;
+  G.rank--;F.cracks++;F.crackT=.22;G.shiny=false;C.seen(G.rank-1,"a",false);
+  for(i=0;i<12;i++)pt(X(F.x),Y(F.y),{k:"shard",vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:.8,s:2.5+Math.random()*3,c:i%2?c[0]:c[1],vr:(Math.random()-.5)*14,drag:1.5,pull:1});
+  if(F.cracks===1||F.cracks%3===0)ft(tx("crack"),{x:X(F.x),y:Y(F.y)-20,size:15,c:"#ff9a80"});
+  shake=5;C.blip(500,.05,"square",.06);C.blip(240,.12,"sawtooth",.07,.03);C.buzz(30);hudShots();
+}
+function sink(){say("<b>"+tx("sunk")+"</b> "+tx("sunkN"));C.blip(160,.9,"sine",.12);C.blip(110,1.2,"sine",.1,.2);C.buzz([40,60,120]);}
+function finishShot(back){
+  if(F.done)return;F.done=true;
+  G.tau+=F.tau;G.tA+=F.tA;
+  var rec={back:back,rank:G.rank,rank0:F.rank0};
+  G.trails.push({p:F.trail,back:back});if(G.trails.length>8)G.trails.shift();
+  if(back){
+    var jump=Math.max(0,F.tA-F.tau),m=mult(G.rank),pts=Math.round(jump*m),giri=Math.abs(F.ang)/TAU,prof=F.rmin/RS;
+    G.score+=pts;G.fut+=jump;G.tauR+=F.tau;G.tAR+=F.tA;G.ritorni++;if(!F.cracks)G.integre++;
+    G.prof=Math.min(G.prof,Math.round(prof*100)/100);G.giri=Math.max(G.giri,Math.floor(giri*100)/100);
+    rec.pts=pts;rec.jump=jump;rec.prof=prof;rec.giri=giri;
+    say("<b>"+tx("back")+"</b> "+tx("backN")(Math.round(jump),fmt(m,1),pts)+"<br>"+tx("close")(fmt(prof,1)));
+    for(var i=0;i<16;i++){var a=i/16*TAU;pt(X(F.x),Y(F.y),{vx:Math.cos(a)*110,vy:Math.sin(a)*110,life:.6,s:3,c:i%2?"#f5b93b":"#eadfc6",drag:2.5});}
+    ft("+"+pts,{x:Math.max(-VW/2+30,Math.min(VW/2-30,X(F.x))),y:Math.max(30,Math.min(VH-30,Y(F.y))),size:26});
+    [523,659,784].forEach(function(f,j){C.blip(f,.14,"triangle",.11,j*.07);});C.buzz(25);
+    var sb=$("score");sb.classList.remove("pop");void sb.offsetWidth;sb.classList.add("pop");
+  }else{G.cadute++;}
+  G.res.push(rec);state="res";resT=back?1.7:1.5;hudShots();
+}
+function endGame(){
+  state="done";say("");
+  var n=L.shots.length,won=G.score>=L.need;
+  var stats={won:won,score:G.score,prof:G.ritorni?G.prof:99,giri:G.giri,futuro:Math.round(G.fut),ritorni:G.ritorni,cadute:G.cadute,integre:G.integre};
+  var earn=Math.max(2,Math.min(30,Math.round(G.score/12)));
+  if(MODE==="libero"){var b=SAVE.best[LV]||{score:0,done:0};b.score=Math.max(b.score,G.score);if(won){b.done=1;SAVE.un=Math.max(SAVE.un,Math.min(LVS.length,LV+1));}SAVE.best[LV]=b;C.save("buconero",SAVE);}
+  /* la frase finale conta solo le cocchie tornate: quelle catturate, per Ascoli, non arrivano mai */
+  var note=G.ritorni?tx("endNote")(fmtT(G.tauR),fmtT(G.tAR),fmtT(G.tAR-G.tauR)):tx("endNone");
+  C.finish({score:G.score,won:won,stats:stats,earn:earn},{again:again,againLabel:tx("again"),title:tx("endTitle")(G.ritorni,n),note:note});
+}
+function again(){if(MODE==="libero"){newGame();showMenu();}else startGame();}
+
+/* ======================= particelle e scritte ======================= */
+function pt(x,y,o){var q={x:x,y:y,vx:0,vy:0,life:.6,t:0,s:4,c:"#fff",k:"dot",rot:0,vr:0,drag:0,pull:0};for(var k in o)q[k]=o[k];if(P.length<260)P.push(q);}
+function ft(text,o){var q={s:text,x:0,y:VH*.5,t:0,life:1.3,c:"#f5b93b",size:22,vy:-26};for(var k in o)q[k]=o[k];FT.push(q);}
+function update(dt){
+  T+=dt;
+  if(state==="fly")stepFlight(dt);
+  else if(state==="res"){resT-=dt;if(resT<=0)nextShot(false);}
+  var i,q;
+  for(i=P.length-1;i>=0;i--){q=P[i];q.t+=dt;if(q.t>=q.life){P.splice(i,1);continue;}
+    if(q.drag){var f=Math.max(0,1-q.drag*dt);q.vx*=f;q.vy*=f;}
+    if(q.pull){var dx=-q.x,dy=CY-q.y,d=Math.hypot(dx,dy)||1;q.vx+=dx/d*140*dt;q.vy+=dy/d*140*dt;}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;}
+  for(i=FT.length-1;i>=0;i--){q=FT[i];q.t+=dt;q.y+=q.vy*dt;if(q.t>=q.life)FT.splice(i,1);}
+  shake=Math.max(0,shake-dt*24);
+}
+
+/* ======================= disegno ======================= */
+function circ(g,x,y,r){g.beginPath();g.arc(x,y,r,0,TAU);}
+function aimNow(){
+  if(state!=="aim")return null;
+  if(pointer&&pointer.f>.06)return{ang:pointer.ang,f:pointer.f,pull:true};
+  if(kb.on)return{ang:kb.ang,f:kb.f,pull:false};
+  return null;
+}
+function drawHole(g,cx,cy,k,spin,t){
+  /* il disco: gas caldo che gira, piu' chiaro dalla parte che ci viene incontro */
+  var i,gr=g.createRadialGradient(cx,cy,2.4*k,cx,cy,9.5*k);
+  gr.addColorStop(0,"rgba(255,225,150,.75)");gr.addColorStop(.25,"rgba(245,150,60,.42)");gr.addColorStop(.6,"rgba(190,70,40,.16)");gr.addColorStop(1,"rgba(120,40,60,0)");
+  g.fillStyle=gr;circ(g,cx,cy,9.5*k);g.fill();
+  var dir=spin<0?-1:1,r=A.rng(99);g.lineCap="round";
+  for(i=0;i<16;i++){var rad=(3.1+r()*5.6),a0=r()*TAU+dir*t*2.4/Math.pow(rad,1.5),len=.5+r()*.9;
+    g.strokeStyle="rgba(255,"+Math.round(190+r()*50)+",130,"+(.1+.25*(1-(rad-3)/6))+")";g.lineWidth=(.5+r()*.9)*k*.35;
+    g.beginPath();g.arc(cx,cy,rad*k,a0,a0+len);g.stroke();}
+  /* l'anello di luce a 1,5 raggi, poi l'orizzonte */
+  g.strokeStyle="rgba(255,236,190,.28)";g.lineWidth=k*.9;circ(g,cx,cy,3*k);g.stroke();
+  g.strokeStyle="rgba(255,244,214,.95)";g.lineWidth=Math.max(1,k*.2);circ(g,cx,cy,3*k);g.stroke();
+  g.fillStyle="#000";circ(g,cx,cy,RS*k*1.02);g.fill();
+  g.strokeStyle="rgba(255,200,120,.35)";g.lineWidth=1;circ(g,cx,cy,RS*k*1.02);g.stroke();
+}
+function render(){
+  var W=cv.width,H=cv.height,i,o;
+  var shx=shake&&!REDUCE?(Math.random()-.5)*shake:0,shy=shake&&!REDUCE?(Math.random()-.5)*shake:0;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle="#05060d";ctx.fillRect(0,0,W,H);
+  ctx.setTransform(sd,0,0,sd,W/2+shx*sd,shy*sd);
+  /* --- le stelle di fondo, piegate dalla lente del buco: scivolano e si ammucchiano attorno all'anello --- */
+  var hw=VW/2+40,hh=VH/2+40,tE=4.3*SC,drift=REDUCE?0:T*3;
+  for(i=0;i<SKY.length;i++){o=SKY[i];
+    var bx=((o.x*hw+drift+hw)%(2*hw))-hw,by=o.y*hh+VH/2-CY,d=Math.hypot(bx,by)||.01,q=Math.sqrt(d*d+4*tE*tE);
+    var r1=(d+q)/2,mu=Math.min(4,1/Math.max(.05,1-Math.pow(tE/r1,4))),a=o.m*(.75+.25*Math.sin(T*2+o.tw));
+    ctx.globalAlpha=Math.min(1,a*Math.sqrt(mu));ctx.fillStyle=o.c;circ(ctx,bx/d*r1,CY+by/d*r1,.6+o.m*.9*Math.min(1.8,Math.sqrt(mu)));ctx.fill();
+    var r2=(q-d)/2;if(r2>3.4*SC&&d<3.5*tE){ctx.globalAlpha=Math.min(.7,a*.6);circ(ctx,-bx/d*r2,CY-by/d*r2,.7);ctx.fill();}}
+  ctx.globalAlpha=1;
+  /* --- il bordo del campo: fuori di li' e' casa --- */
+  ctx.strokeStyle="rgba(234,223,198,.2)";ctx.lineWidth=1.2;ctx.setLineDash([2,8]);circ(ctx,0,CY,ROUT*SC);ctx.stroke();ctx.setLineDash([]);
+  ctx.font="700 9px Figtree,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(234,223,198,.38)";
+  ctx.fillText(tx("field"),-ROUT*SC*.74,CY-ROUT*SC*.74);
+  drawHole(ctx,0,CY,SC,L.spin,T);
+  /* il verso in cui gira, se gira */
+  if(L.spin){var dr=L.spin<0?-1:1,ra=2.5*SC;ctx.strokeStyle="rgba(143,208,255,.8)";ctx.lineWidth=1.4;ctx.lineCap="round";
+    for(i=0;i<2;i++){var a0=T*dr*1.4+i*PI;ctx.beginPath();ctx.arc(0,CY,ra,a0,a0+dr*1.3,dr<0);ctx.stroke();
+      var ae=a0+dr*1.3,ex=Math.cos(ae)*ra,ey=CY+Math.sin(ae)*ra,tgx=-Math.sin(ae)*dr,tgy=Math.cos(ae)*dr;
+      ctx.beginPath();ctx.moveTo(ex-tgx*4-tgy*3,ey-tgy*4+tgx*3);ctx.lineTo(ex,ey);ctx.lineTo(ex-tgx*4+tgy*3,ey-tgy*4-tgx*3);ctx.stroke();}}
+  /* --- il limite di marea della cocchia di turno --- */
+  if(G&&(state==="aim"||state==="fly")){var tr=tideR(G.rank);if(tr>RS*1.85){
+    ctx.strokeStyle="rgba(226,85,58,.75)";ctx.lineWidth=1.3;ctx.setLineDash([5,5]);ctx.lineDashOffset=-T*6;circ(ctx,0,CY,tr*SC);ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+    ctx.font="700 9px Figtree,system-ui,sans-serif";ctx.fillStyle="rgba(255,154,128,.9)";ctx.fillText(tx("tide"),0,CY-tr*SC-7);}}
+  /* --- le strade dei tuffi di prima --- */
+  if(G)for(i=0;i<G.trails.length;i++){var tl=G.trails[i];ctx.strokeStyle=tl.back?"rgba(245,185,59,.2)":"rgba(226,85,58,.2)";ctx.lineWidth=1.3;ctx.beginPath();
+    for(var j=0;j<tl.p.length;j+=2)ctx.lineTo(X(tl.p[j]),Y(tl.p[j+1]));ctx.stroke();}
+  /* --- la base --- */
+  var bx0=0,by0=Y(R0);
+  ctx.fillStyle="rgba(234,223,198,.14)";circ(ctx,bx0,by0,15);ctx.fill();ctx.strokeStyle="rgba(234,223,198,.45)";ctx.lineWidth=1.2;circ(ctx,bx0,by0,15);ctx.stroke();
+  /* --- la mira --- */
+  var am=aimNow();
+  if(lastAim&&state==="aim"){var lv2=28+lastAim.f*44;ctx.strokeStyle="rgba(234,223,198,.22)";ctx.lineWidth=2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(bx0+Math.sin(lastAim.ang)*lv2,by0-Math.cos(lastAim.ang)*lv2);ctx.stroke();ctx.setLineDash([]);}
+  if(am){
+    var pv=preview(am.ang,am.f),dxA=Math.sin(am.ang),dyA=-Math.cos(am.ang),al=28+am.f*44;
+    ctx.fillStyle="#eadfc6";for(i=0;i<pv.length;i+=2){ctx.globalAlpha=Math.max(.25,.9-i/pv.length*.6);circ(ctx,X(pv[i]),Y(pv[i+1]),1.9);ctx.fill();}ctx.globalAlpha=1;
+    if(am.pull){ctx.strokeStyle="rgba(245,185,59,.85)";ctx.lineWidth=2.5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(bx0-9,by0);ctx.lineTo(bx0-dxA*am.f*46,by0-dyA*am.f*46);ctx.lineTo(bx0+9,by0);ctx.stroke();}
+    ctx.strokeStyle="#f5b93b";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(bx0+dxA*14,by0+dyA*14);ctx.lineTo(bx0+dxA*al,by0+dyA*al);ctx.stroke();
+    ctx.fillStyle="#f5b93b";ctx.beginPath();ctx.moveTo(bx0+dxA*(al+8),by0+dyA*(al+8));ctx.lineTo(bx0+dxA*al-dyA*5,by0+dyA*al+dxA*5);ctx.lineTo(bx0+dxA*al+dyA*5,by0+dyA*al-dxA*5);ctx.closePath();ctx.fill();
+    /* la forza */
+    ctx.fillStyle="rgba(7,9,18,.7)";A.rr(ctx,-34,by0+24,68,7,3.5);ctx.fill();ctx.fillStyle="#f5b93b";A.rr(ctx,-34,by0+24,Math.max(7,68*am.f),7,3.5);ctx.fill();
+  }
+  /* --- la strada di questo tuffo e la cocchia --- */
+  if(F&&state!=="aim"){
+    var tp=F.trail;ctx.lineWidth=2;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=F.sunk?"rgba(226,85,58,.75)":"rgba(245,185,59,.8)";ctx.beginPath();
+    for(i=0;i<tp.length;i+=2)ctx.lineTo(X(tp[i]),Y(tp[i+1]));if(!F.done)ctx.lineTo(X(F.x),Y(F.y));ctx.stroke();
+    if(!F.done)drawCocchia(X(F.x),Y(F.y),G.rank,F);
+  }else if(G&&state==="aim"){
+    var pull=am&&am.pull?am.f*10:0;drawCocchia(bx0-(am?Math.sin(am.ang)*pull:0),by0+(am?Math.cos(am.ang)*pull:0),G.rank,null);
+  }
+  /* --- particelle e scritte --- */
+  for(i=0;i<P.length;i++){var q2=P[i],al2=1-q2.t/q2.life;ctx.globalAlpha=Math.max(0,Math.min(1,al2*1.4));ctx.fillStyle=q2.c;
+    if(q2.k==="shard"){ctx.save();ctx.translate(q2.x,q2.y);ctx.rotate(q2.rot);ctx.fillRect(-q2.s/2,-q2.s/2,q2.s,q2.s/1.2);ctx.restore();}
+    else{circ(ctx,q2.x,q2.y,q2.s*(.5+al2*.5));ctx.fill();}}
+  ctx.globalAlpha=1;ctx.textAlign="center";ctx.textBaseline="middle";
+  for(i=0;i<FT.length;i++){var t=FT[i],k=t.t/t.life,a2=k<.12?k/.12:k>.7?(1-k)/.3:1,size=Math.round(t.size*(k<.15?.7+k*2:1));
+    ctx.font="800 "+size+"px 'Bricolage Grotesque','Arial Black',sans-serif";var mw=ctx.measureText(t.s).width,tx2=Math.max(-VW/2+mw/2+6,Math.min(VW/2-mw/2-6,t.x));
+    ctx.globalAlpha=Math.max(0,a2);ctx.lineWidth=Math.max(3,size*.2);ctx.lineJoin="round";ctx.strokeStyle="rgba(5,6,13,.85)";ctx.strokeText(t.s,tx2,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,tx2,t.y);}
+  ctx.globalAlpha=1;
+}
+/* la cocchia: vicino al buco la marea la stira verso il centro; da Ascoli la si vede arrossire e spegnersi */
+var tintC=null;
+function drawCocchia(px,py,rank,fl){
+  var pr=PRb(rank),st=0,ang=0,alpha=1,red=0;
+  if(fl){var r=Math.hypot(fl.x,fl.y);st=Math.min(.9,Math.pow(4.2/r,3)*.5);ang=Math.atan2(fl.y,fl.x);alpha=fl.alpha;red=fl.red;}
+  var sp=A.sprite(rank-1,Math.round(pr*sd*1.5),{shiny:G.shiny}),src=sp;
+  if(red>.02){if(!tintC)tintC=document.createElement("canvas");if(tintC.width!==sp.width){tintC.width=tintC.height=sp.width;}
+    var tg=tintC.getContext("2d");tg.globalCompositeOperation="source-over";tg.clearRect(0,0,sp.width,sp.width);tg.drawImage(sp,0,0);
+    tg.globalCompositeOperation="source-atop";tg.fillStyle="rgba(170,20,10,"+Math.min(.9,red)+")";tg.fillRect(0,0,sp.width,sp.width);src=tintC;}
+  ctx.save();ctx.translate(px,py);ctx.globalAlpha=alpha;
+  if(st>.01){ctx.rotate(ang);ctx.scale(1+st,1/Math.sqrt(1+st));ctx.rotate(-ang);}
+  ctx.drawImage(src,-pr-1,-pr-1,pr*2+2,pr*2+2);
+  ctx.restore();ctx.globalAlpha=1;
+  /* quante volte corre l'orologio di Ascoli rispetto al suo */
+  if(fl&&!fl.done&&fl.rate>1.12){var rt=Math.min(99,fl.rate),hot=Math.min(1,(rt-1)/2);
+    ctx.font="800 "+Math.round(11+hot*5)+"px 'Bricolage Grotesque','Arial Black',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    var ud=Math.hypot(fl.x,fl.y)||1,lx=Math.max(-VW/2+22,Math.min(VW/2-22,px+fl.x/ud*(pr+20))),ly=Math.max(14,py+fl.y/ud*(pr+16)),txt="×"+fmt(rt,rt<9.95?1:0);
+    ctx.lineWidth=3.5;ctx.lineJoin="round";ctx.strokeStyle="rgba(5,6,13,.9)";ctx.strokeText(txt,lx,ly);
+    ctx.fillStyle="rgb(255,"+Math.round(223-hot*120)+","+Math.round(150-hot*110)+")";ctx.fillText(txt,lx,ly);}
+}
+
+/* ======================= HUD ======================= */
+var HC={},shEls=[];
+function setHtml(el,k,v){if(HC[k]===v)return;HC[k]=v;el.innerHTML=v;}
+function hudInit(){
+  HC={};$("lbS").textContent=tx("ship");$("lbA").textContent=tx("home");$("ptsL").textContent=tx("pts");
+  var w=$("shots");w.innerHTML="";shEls=[];
+  L.shots.forEach(function(rk){var d=document.createElement("div");d.className="sh";var c=document.createElement("canvas");c.width=c.height=60;A.paintInto(c,rk-1);d.appendChild(c);d.title=NAMES[rk-1]+" ×"+fmt(mult(rk),1);w.appendChild(d);shEls.push({d:d,c:c,rk:rk});});
+  var gw=$("goals");gw.innerHTML="";HC.gp=[];
+  if(ST){var gl=ST.goal;for(var i=0;i<3;i++){var sp=document.createElement("span");sp.className="gp";sp.title=C.goalText(gl,i);sp.textContent="★ "+(gl.s[i]%1?fmt(gl.s[i],1):gl.s[i]);gw.appendChild(sp);HC.gp.push(sp);}}
+  $("bLv").hidden=MODE!=="libero";
+  hudShots();
+}
+function hudShots(){
+  if(!G)return;
+  shEls.forEach(function(e,i){var r=G.res[i],cls="sh"+(r?(r.back?" ok":" ko"):i===G.i&&state!=="done"?" cur":"");if(e.d.className!==cls)e.d.className=cls;
+    var rk=r?r.rank:i===G.i?G.rank:L.shots[i];if(e.rk!==rk){e.rk=rk;A.paintInto(e.c,rk-1);}});
+}
+function hudUpdate(){
+  if(!G)return;
+  var tau=G.tau+(F&&!F.done?F.tau:0),tA=G.tA+(F&&!F.done?F.tA:0);
+  setHtml($("tS"),"ts",clockHtml(tau));setHtml($("tA"),"ta",clockHtml(tA));
+  var aS=(tau%60*6).toFixed(1),aA=(tA%60*6).toFixed(1);
+  if(HC.aS!==aS){HC.aS=aS;$("hS").style.transform="rotate("+aS+"deg)";}
+  if(HC.aA!==aA){HC.aA=aA;$("hA").style.transform="rotate("+aA+"deg)";}
+  setHtml($("score"),"sc",String(G.score));
+  setHtml($("fut"),"fu",tx("fut")(fmtT(G.fut+(F&&!F.done&&!F.sunk?Math.max(0,F.tA-F.tau):0))));
+  if(ST)for(var i=0;i<3;i++){var k=ST.goal.key,v=ST.goal.s[i],on=k==="prof"?G.ritorni>0&&G.prof<=v:k==="giri"?G.giri>=v:k==="futuro"?G.fut>=v:G.score>=v,key="g"+i;if(HC[key]!==on){HC[key]=on;HC.gp[i].classList.toggle("on",on);}}
+}
+
+/* ======================= finestre ======================= */
+var ovl=$("ovl"),card=$("card");
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function btn(txt,cls,fn){var b=el("button",cls||"",txt);b.type="button";b.onclick=fn;return b;}
+function openCard(){card.innerHTML="";ovl.classList.add("on");card.style.animation="none";void card.offsetWidth;card.style.animation="";return card;}
+function hideOvl(){ovl.classList.remove("on");var a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur();}
+function ovlOpen(){return ovl.classList.contains("on");}
+function lineup(){var d=el("div","lineup");L.shots.forEach(function(rk){var c=document.createElement("canvas");c.width=c.height=68;A.paintInto(c,rk-1);c.title=NAMES[rk-1];d.appendChild(c);});return d;}
+function holeIcon(px){var c=document.createElement("canvas"),k=Math.min(2,window.devicePixelRatio||1);c.width=c.height=px*k;var g=c.getContext("2d");g.scale(k,k);drawHole(g,px/2,px/2,px/20,L.spin,0);return c;}
+function showMenu(){
+  state="menu";say("");var c=openCard(),i;
+  if(MODE==="libero"){
+    c.appendChild(el("div","kick",C.text().free));c.appendChild(el("h2",null,GNAME));c.appendChild(el("p",null,tx("tag")));
+    var gr=el("div","lvg"),info=el("p","info"),lu=el("div");
+    function refresh(){
+      [].forEach.call(gr.children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.lv===SAVE.sel));});
+      var q=LVS[SAVE.sel-1],bst=SAVE.best[SAVE.sel];info.textContent=tx("lvInfo")(SAVE.sel,!!q.spin,q.tide>1.05);
+      if(bst&&bst.score)info.appendChild(el("div",null,tx("best")(bst.score)+(bst.done?" ★":"")));
+      if(q.spin)info.appendChild(el("div",null,tx("spinN")));
+      if(SAVE.sel===SAVE.un&&SAVE.un<LVS.length)info.appendChild(el("div",null,tx("lock")(q.need)));
+      lu.innerHTML="";lu.appendChild(el("div","kick",tx("line")));lu.appendChild(lineup());
+    }
+    for(i=1;i<=LVS.length;i++)(function(l){var b=btn("",SAVE.best[l]&&SAVE.best[l].done?"done":"",function(){SAVE.sel=l;C.save("buconero",SAVE);newGame();refresh();});
+      b.dataset.lv=l;b.appendChild(document.createTextNode(String(l)));b.appendChild(el("small",null,LVS[l-1].spin?(LVS[l-1].spin>0?"↻":"↺"):"●"));b.disabled=l>SAVE.un;b.title=tx("lvInfo")(l,!!LVS[l-1].spin,LVS[l-1].tide>1.05);gr.appendChild(b);})(i);
+    c.appendChild(gr);c.appendChild(info);c.appendChild(lu);refresh();
+  }else{
+    var kick=MODE==="tappa"?C.text().stage+" "+(ST.chapter+1)+"·"+(ST.index+1)+" · "+C.tr(C.CHAPTERS[ST.chapter].place):C.text().daily+" · "+C.daily;
+    c.appendChild(el("div","kick",kick));c.appendChild(el("h2",null,GNAME));
+    if(BOSS){var bx=el("div","boss");bx.appendChild(holeIcon(64));var bt=el("div");bt.appendChild(el("b",null,BOSS));bt.appendChild(el("p",null,BOSS+" "+tx("bossIntro")));bx.appendChild(bt);c.appendChild(bx);}
+    else{c.appendChild(el("p","info",tx("lvInfo")(LV,!!L.spin,L.tide>1.05)));if(L.spin)c.appendChild(el("p",null,tx("spinN")));}
+    c.appendChild(el("div","kick",tx("line")));c.appendChild(lineup());
+    var have=MODE==="tappa"?(C.profile.stars[ST.id]||0):(C.profile.daily.done[C.daily]||0),ul=el("ul","gl");
+    for(i=0;i<3;i++)ul.appendChild(el("li",i<have?"ok":"",(i<have?"★ ":"☆ ")+C.goalText(ST.goal,i)));
+    c.appendChild(ul);
+  }
+  var row=el("div","row");row.appendChild(btn(tx("howto"),"",function(){showHelp(showMenu);}));var go=btn(tx("go"),"primary",startGame);row.appendChild(go);c.appendChild(row);
+  setTimeout(function(){try{go.focus({preventScroll:true});}catch(e){}},30);
+}
+function showHelp(back){
+  var c=openCard();c.appendChild(el("div","kick",GNAME));c.appendChild(el("h2",null,tx("howto")));
+  var ul=el("ul","help");tx("h").forEach(function(h,i){var li=el("li");li.appendChild(el("b",null,String(i+1)));li.appendChild(el("span",null,h));ul.appendChild(li);});c.appendChild(ul);
+  var r=el("div","row"),ok=btn(tx("ok"),"primary",function(){SAVE.help=1;C.save("buconero",SAVE);if(back)back();else hideOvl();});r.appendChild(ok);c.appendChild(r);
+  setTimeout(function(){try{ok.focus({preventScroll:true});}catch(e){}},30);
+}
+
+/* ======================= comandi =======================
+   Fionda: si preme in un punto qualunque, si trascina all'indietro e si lascia. La forza piena si raggiunge anche con poco spazio sotto il dito.
+   Tastiera: frecce per mira e forza, spazio o Invio per lanciare. */
+function canAim(){return state==="aim"&&!ovlOpen()&&!document.querySelector(".ck-ovl.on");}
+function dragMax(cy){var full=Math.max(90,Math.min(170,cssH*.34)),room=(window.innerHeight||cssH)-cy-14;return Math.max(64,Math.min(full,room));}
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".tools"))return;
+  e.preventDefault();C.audioOn&&C.audioOn();
+  if(!canAim())return;
+  pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,ang:0,f:0,max:dragMax(e.clientY)};kb.on=false;
+  try{stage.setPointerCapture(e.pointerId);}catch(_){}
+});
+stage.addEventListener("pointermove",function(e){
+  if(!pointer||e.pointerId!==pointer.id)return;
+  var dx=e.clientX-pointer.sx,dy=e.clientY-pointer.sy,len=Math.hypot(dx,dy);
+  if(len<10){pointer.f=0;return;}
+  pointer.ang=Math.atan2(-dx,dy);var nf=Math.max(.06,Math.min(1,len/pointer.max));
+  if(Math.floor(nf*10)!==Math.floor(pointer.f*10))C.blip(300+nf*500,.03,"sine",.03);pointer.f=nf;
+});
+function endPtr(e,cancel){if(!pointer||e.pointerId!==pointer.id)return;var p=pointer;pointer=null;if(!cancel&&p.f>.06&&canAim())launch(p.ang,p.f);}
+stage.addEventListener("pointerup",function(e){endPtr(e,false);});
+stage.addEventListener("pointercancel",function(e){endPtr(e,true);});
+stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+window.addEventListener("blur",function(){pointer=null;});
+window.addEventListener("keydown",function(e){
+  if(document.querySelector(".ck-ovl.on"))return;
+  var k=e.key;
+  if(ovlOpen()){if(e.target&&e.target.tagName==="BUTTON"&&(k===" "||k==="Enter"))return;if(k==="Enter"||k===" "||k==="Escape"){var p=card.querySelector(".primary");if(p){p.click();e.preventDefault();}}return;}
+  if(!canAim())return;
+  var fine=e.shiftKey?.2:1;
+  if(k===" "||k==="Enter"){e.preventDefault();if(e.repeat)return;if(kb.on)launch(kb.ang,kb.f);else{kb.on=true;say(tx("aimKb"));}return;}
+  if(k==="ArrowLeft"||k==="a"||k==="A"){kb.on=true;kb.ang-=.012*fine;e.preventDefault();}
+  else if(k==="ArrowRight"||k==="d"||k==="D"){kb.on=true;kb.ang+=.012*fine;e.preventDefault();}
+  else if(k==="ArrowUp"||k==="w"||k==="W"){kb.on=true;kb.f=Math.min(1,kb.f+.02*fine);e.preventDefault();}
+  else if(k==="ArrowDown"||k==="s"||k==="S"){kb.on=true;kb.f=Math.max(.06,kb.f-.02*fine);e.preventDefault();}
+  else if(k==="Escape"){pointer=null;kb.on=false;say(tx("aim"));}
+  else return;
+  if(kb.on){if(kb.ang>PI)kb.ang-=TAU;if(kb.ang<-PI)kb.ang+=TAU;say(tx("aimKb"));}
+});
+$("bHelp").onclick=function(){if(state==="menu")showHelp(showMenu);else showHelp(null);};
+$("bLv").onclick=function(){if(state!=="done"&&MODE==="libero"){newGame();showMenu();}};
+var SVG_ON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+    SVG_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function soundBtn(){var b=$("bSound"),m=!!C.profile.muted;b.innerHTML=m?SVG_OFF:SVG_ON;b.setAttribute("aria-label",tx("sound"));b.setAttribute("aria-pressed",String(!m));b.title=tx("sound");}
+$("bSound").onclick=function(){C.setMuted(!C.profile.muted);soundBtn();if(!C.profile.muted)C.blip(660,.08,"triangle",.08);this.blur();};
+[].forEach.call(document.querySelectorAll(".tools button"),function(b){b.addEventListener("pointerup",function(){setTimeout(function(){if(document.activeElement===b&&!ovlOpen())b.blur();},0);});});
+$("bHelp").setAttribute("aria-label",tx("help"));$("bHelp").title=tx("help");
+$("bLv").innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/></svg>';$("bLv").setAttribute("aria-label",tx("levels"));$("bLv").title=tx("levels");
+soundBtn();
+
+/* ======================= avvio ======================= */
+var last=0,manual=false;
+function frame(ts){
+  var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+  if(!manual)update(dt);
+  render();hudUpdate();
+  requestAnimationFrame(frame);
+}
+C.banner();
+resize();
+function onResize(){var w=stage.clientWidth,h=stage.clientHeight;if(Math.abs(w-cssW)>1||Math.abs(h-cssH)>1||Math.min(2,window.devicePixelRatio||1)!==dpr)resize();}
+window.addEventListener("resize",onResize);window.addEventListener("orientationchange",function(){setTimeout(onResize,200);});
+if(window.ResizeObserver)new ResizeObserver(onResize).observe(stage);
+newGame();
+if(!SAVE.help)showHelp(showMenu);else showMenu();
+requestAnimationFrame(frame);
+
+/* aggancio per le prove automatiche (?debug) */
+if(/[?&]debug\b/.test(location.search))window.BucoDebug={
+  get G(){return G;},get F(){return F;},get state(){return state;},get L(){return L;},get LV(){return LV;},
+  RS:RS,R0:R0,ROUT:ROUT,tideR:tideR,mult:mult,update:update,render:render,start:startGame,launch:launch,preview:preview,setManual:function(m){manual=!!m;},kb:kb,
+  setLv:function(l){SAVE.un=LVS.length;SAVE.sel=l;newGame();},
+  sim:function(ang,f,rank){G.i=0;G.res=[];G.rank=rank;F=null;state="aim";launch(ang,f);var n=0;while(state==="fly"&&n++<20000)update(1/30);var r=G.res[G.res.length-1];P.length=0;FT.length=0;G.trails.length=0;return r;}
+};
+})();
+</script>
+</body>
+</html>

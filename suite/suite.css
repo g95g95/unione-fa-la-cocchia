@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes ck-pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .ck-kicker{font:800 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#6b5a33}
 .ck-title{font:800 26px/1.05 var(--display);margin:4px 0 6px}
+.ck-say{font-size:14px;line-height:1.35;margin:0 0 8px;color:#3d4b25;font-weight:700;text-wrap:pretty}
 .ck-big{font:800 44px/1 var(--display);font-variant-numeric:tabular-nums}
 .ck-rec{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:999px;background:var(--yolk);font-weight:700;font-size:12px}
 .ck-stars{display:flex;gap:6px;margin:8px 0 2px}
