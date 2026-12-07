@@ -21,7 +21,9 @@
    Colonna unica da telefono: le cocchie del tuffo, i punti e i due orologi in alto, lo spazio sotto, tutto per il dito.
    Su schermi bassi e larghi (telefono in orizzontale) il tabellone va di lato. */
 html,body{overflow:hidden}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+/* l'altezza e' il 100% di suite.css, come negli altri giochi: nell'app installata su Android 100vh e 100dvh contano anche
+   le barre di sistema, e i comandi in fondo finivano sotto la barra dei tasti. In piu' fitH() controlla la misura vera. */
+body{display:flex;flex-direction:column}
 #app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
   padding:6px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #hud{display:flex;flex-direction:column;gap:5px}
@@ -698,6 +700,11 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 C.banner();
+/* la pagina non deve mai essere piu' alta della finestra che si vede davvero: se lo e', la si accorcia a mano */
+function fitH(){var b=document.body,vv=window.visualViewport,h=Math.min(window.innerHeight||1e9,vv&&vv.height||1e9,document.documentElement.clientHeight||1e9);
+  b.style.height="";if(h<1e9&&b.getBoundingClientRect().height>h+1)b.style.height=Math.floor(h)+"px";}
+fitH();window.addEventListener("resize",fitH);window.addEventListener("orientationchange",function(){setTimeout(fitH,250);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",fitH);
 resize();
 function onResize(){var w=stage.clientWidth,h=stage.clientHeight;if(Math.abs(w-cssW)>1||Math.abs(h-cssH)>1||Math.min(2,window.devicePixelRatio||1)!==dpr)resize();}
 window.addEventListener("resize",onResize);window.addEventListener("orientationchange",function(){setTimeout(onResize,200);});
