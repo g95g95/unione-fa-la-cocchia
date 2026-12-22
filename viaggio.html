@@ -546,9 +546,10 @@ function buildBoard(){
   c1.appendChild(seg);
   var arr,set=boardSet==="i"?"i":"a",nm;
   if(boardSet==="s"){arr=[];for(var i=0;i<15;i++)arr[i]=P.coll.as[i]||P.coll.is[i];nm=C.names("a");}else{arr=P.coll[set];nm=C.names(set);}
-  var n=0;for(var j=0;j<15;j++)if(arr[j])n++;c1.appendChild(el("div","cnt",hh.found(n,15)));
+  var n=0;/* la sedicesima e' il formaggio, che cade solo nei cocchiodromi dal 21 in poi; di lucenti non ce n'e' */
+  var tot=boardSet==="s"?15:16;for(var j=0;j<tot;j++)if(arr[j])n++;c1.appendChild(el("div","cnt",hh.found(n,tot)));
   var grid=el("div","coll");
-  for(var k=0;k<15;k++){var got=!!arr[k],d=el("div","cc"+(got?"":" no")),c=cv(116);
+  for(var k=0;k<tot;k++){var got=!!arr[k],d=el("div","cc"+(got?"":" no")),c=cv(116);
     var sh=boardSet==="s",sset=sh?(P.coll.as[k]?"a":"i"):set;A.paintInto(c,k,{set:sset,shiny:sh&&got});d.appendChild(c);
     d.appendChild(el("span",null,got?(sh?C.names(sset)[k]:nm[k]):"?"));grid.appendChild(d);}
   c1.appendChild(grid);t.appendChild(c1);

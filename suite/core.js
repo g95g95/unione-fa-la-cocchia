@@ -11,7 +11,7 @@
       I parametri di ogni gioco sono in GAMES[id].params qui sotto.
    2. per tutto cio' che e' casuale nella preparazione (disposizione, ostacoli, seme) usa Cocchia.rand():
       in tappa e sfida e' un generatore con seme fisso, cosi' la sfida del giorno e' uguale per tutti.
-   3. quando una cocchia compare o nasce chiama Cocchia.seen(rango, set, lucente) (rango 0..14, set "a"|"i").
+   3. quando una cocchia compare o nasce chiama Cocchia.seen(rango, set, lucente) (rango 0..14, 15 per il formaggio; set "a"|"i").
       Cocchia.rollShiny() dice se una cocchia nuova deve essere lucente (1 su 150).
    4. a fine partita chiama Cocchia.finish({score, won, stats:{...}, earn}, {again:fn, againLabel:"testo", title:"testo", note:"una riga sotto il titolo"}).
       stats contiene le chiavi del gioco (GAMES[id].stats); earn sono i gusci guadagnati giocando (0..40).
@@ -19,7 +19,7 @@
    5. negozio: Cocchia.equip(slot) da' il valore dell'oggetto scelto (colori ecc.), Cocchia.boost(id) consuma
       un potenziamento se il giocatore ne ha e lo ha armato (true/false).
    6. testi: Cocchia.lang ("it","en","fr","de","es","ru"); Cocchia.tr({it:...,en:...}) sceglie la lingua.
-      Cocchia.names("a"|"i") da' i 15 nomi delle cocchie nella lingua giusta.
+      Cocchia.names("a"|"i") da' i nomi delle cocchie nella lingua giusta (15, piu' il formaggio al posto 15).
    7. audio: Cocchia.blip(freq,durata,tipo,volume,ritardo), Cocchia.buzz([ms...]); rispettano il muto comune.
    8. Cocchia.backUrl() e' l'indirizzo per tornare al viaggio (per il pulsante "‹" in alto).
    ================================================================== */
@@ -44,23 +44,23 @@ function tr(t){if(t==null)return"";if(typeof t!=="object")return t;return t[lang
 function setLang(l){if(LANGS.indexOf(l)<0)return;try{localStorage.setItem(LKEY,l);}catch(e){}lang=l;C.lang=l;}
 
 var NAMES={
- a:{it:["pistacchio","arachide","nocciola","mandorla","castagna","noce","uovo","vongola","cozza","lumaca","riccio di mare","granchio","cocco","tartaruga","Cocchia d'oro"],
-    en:["pistachio","peanut","hazelnut","almond","chestnut","walnut","egg","clam","mussel","snail","sea urchin","crab","coconut","turtle","Golden Cocchia"],
-    fr:["pistache","cacahuète","noisette","amande","châtaigne","noix","œuf","palourde","moule","escargot","oursin","crabe","noix de coco","tortue","Cocchia d'or"],
-    de:["Pistazie","Erdnuss","Haselnuss","Mandel","Kastanie","Walnuss","Ei","Venusmuschel","Miesmuschel","Schnecke","Seeigel","Krabbe","Kokosnuss","Schildkröte","Goldene Cocchia"],
-    es:["pistacho","cacahuete","avellana","almendra","castaña","nuez","huevo","almeja","mejillón","caracol","erizo de mar","cangrejo","coco","tortuga","Cocchia de oro"],
-    ru:["фисташка","арахис","фундук","миндаль","каштан","грецкий орех","яйцо","венерка","мидия","улитка","морской ёж","краб","кокос","черепаха","Золотая коккья"]},
- i:{it:["sassolino","biglia","bottone","tappo","metacrilato","sasso","ginocchio","boccia","pietra","vetro","oblò","palla da bowling","macina","travertino","Cocchia d'oro"],
-    en:["pebble","marble","button","bottle cap","acrylic block","river stone","knee","bocce ball","granite","glass shard","porthole","bowling ball","millstone","travertine","Golden Cocchia"],
-    fr:["caillou","bille","bouton","capsule","plexiglas","galet","genou","boule","granit","verre","hublot","boule de bowling","meule","travertin","Cocchia d'or"],
-    de:["Kiesel","Murmel","Knopf","Kronkorken","Acrylwürfel","Flussstein","Knie","Bocciakugel","Granit","Glasscherbe","Bullauge","Bowlingkugel","Mühlstein","Travertin","Goldene Cocchia"],
-    es:["piedrita","canica","botón","chapa","metacrilato","guijarro","rodilla","bocha","granito","vidrio","ojo de buey","bola de bolos","muela","travertino","Cocchia de oro"],
-    ru:["камешек","шарик","пуговица","пробка","оргстекло","камень","коленка","стальной шар","гранит","стекло","иллюминатор","шар для боулинга","жёрнов","травертин","Золотая коккья"]}
+ a:{it:["pistacchio","arachide","nocciola","mandorla","castagna","noce","uovo","vongola","cozza","lumaca","riccio di mare","granchio","cocco","tartaruga","Cocchia d'oro","formaggio"],
+    en:["pistachio","peanut","hazelnut","almond","chestnut","walnut","egg","clam","mussel","snail","sea urchin","crab","coconut","turtle","Golden Cocchia","cheese"],
+    fr:["pistache","cacahuète","noisette","amande","châtaigne","noix","œuf","palourde","moule","escargot","oursin","crabe","noix de coco","tortue","Cocchia d'or","fromage"],
+    de:["Pistazie","Erdnuss","Haselnuss","Mandel","Kastanie","Walnuss","Ei","Venusmuschel","Miesmuschel","Schnecke","Seeigel","Krabbe","Kokosnuss","Schildkröte","Goldene Cocchia","Käse"],
+    es:["pistacho","cacahuete","avellana","almendra","castaña","nuez","huevo","almeja","mejillón","caracol","erizo de mar","cangrejo","coco","tortuga","Cocchia de oro","queso"],
+    ru:["фисташка","арахис","фундук","миндаль","каштан","грецкий орех","яйцо","венерка","мидия","улитка","морской ёж","краб","кокос","черепаха","Золотая коккья","сыр"]},
+ i:{it:["sassolino","biglia","bottone","tappo","metacrilato","sasso","ginocchio","boccia","pietra","vetro","oblò","palla da bowling","macina","travertino","Cocchia d'oro","forma di formaggio"],
+    en:["pebble","marble","button","bottle cap","acrylic block","river stone","knee","bocce ball","granite","glass shard","porthole","bowling ball","millstone","travertine","Golden Cocchia","cheese wheel"],
+    fr:["caillou","bille","bouton","capsule","plexiglas","galet","genou","boule","granit","verre","hublot","boule de bowling","meule","travertin","Cocchia d'or","meule de fromage"],
+    de:["Kiesel","Murmel","Knopf","Kronkorken","Acrylwürfel","Flussstein","Knie","Bocciakugel","Granit","Glasscherbe","Bullauge","Bowlingkugel","Mühlstein","Travertin","Goldene Cocchia","Käselaib"],
+    es:["piedrita","canica","botón","chapa","metacrilato","guijarro","rodilla","bocha","granito","vidrio","ojo de buey","bola de bolos","muela","travertino","Cocchia de oro","rueda de queso"],
+    ru:["камешек","шарик","пуговица","пробка","оргстекло","камень","коленка","стальной шар","гранит","стекло","иллюминатор","шар для боулинга","жёрнов","травертин","Золотая коккья","головка сыра"]}
 };
 function names(set){return tr(NAMES[set==="i"?"i":"a"]);}
 /* in italiano, con l'articolo: serve per "arriva al pistacchio", "all'uovo", "alla nocciola" */
-var ART_IT={a:["il pistacchio","l'arachide","la nocciola","la mandorla","la castagna","la noce","l'uovo","la vongola","la cozza","la lumaca","il riccio di mare","il granchio","il cocco","la tartaruga","la Cocchia d'oro"],
- i:["il sassolino","la biglia","il bottone","il tappo","il metacrilato","il sasso","il ginocchio","la boccia","la pietra","il vetro","l'oblò","la palla da bowling","la macina","il travertino","la Cocchia d'oro"]};
+var ART_IT={a:["il pistacchio","l'arachide","la nocciola","la mandorla","la castagna","la noce","l'uovo","la vongola","la cozza","la lumaca","il riccio di mare","il granchio","il cocco","la tartaruga","la Cocchia d'oro","il formaggio"],
+ i:["il sassolino","la biglia","il bottone","il tappo","il metacrilato","il sasso","il ginocchio","la boccia","la pietra","il vetro","l'oblò","la palla da bowling","la macina","il travertino","la Cocchia d'oro","la forma di formaggio"]};
 function alIt(set,t){return ART_IT[set==="i"?"i":"a"][t].replace(/^il /,"al ").replace(/^la /,"alla ").replace(/^l'/,"all'");}
 
 /* ---------- testi del nucleo ---------- */
@@ -126,7 +126,7 @@ function payLinks(box){DONATE.forEach(function(d){var a=document.createElement("
 var GAMES={
  unione:{url:"index.html",icon:14,name:{it:"L'unione fa la cocchia",en:"L'unione fa la cocchia",fr:"L'unione fa la cocchia",de:"L'unione fa la cocchia",es:"L'unione fa la cocchia",ru:"L'unione fa la cocchia"},
    short:{it:"Cocchiodromo",en:"Cocchiodromo",fr:"Cocchiodromo",de:"Cocchiodromo",es:"Cocchiodromo",ru:"Коккьодром"},
-   params:"lv: livello 1..20", stats:"tier: rango massimo raggiunto 1..15; score"},
+   params:"lv: livello 1..60 (dal 21 il secondo giro, con catene da 16 a 32 cocchie)", stats:"tier: rango massimo raggiunto 1..15; score"},
  ascoli:{url:"index.html?ascoli",icon:13,name:{it:"Ascoli",en:"Ascoli",fr:"Ascoli",de:"Ascoli",es:"Ascoli",ru:"Асколи"},
    short:{it:"Scacchi",en:"Chess",fr:"Échecs",de:"Schach",es:"Ajedrez",ru:"Шахматы"},
    params:"lv: livello del computer 1..10", stats:"won; moves: mosse tue; lv"},
@@ -374,7 +374,7 @@ function goalText(goal,i,gameId){var g=GOALT[lang]||GOALT.en,f=g[goal.key];if(!f
   var old=stage;if(gameId)stage={game:gameId};var s=f(goal.s[i]);stage=old;return s;}
 
 /* ---------- collezione ---------- */
-function seen(t,set,shiny){t=t|0;if(t<0||t>14)return;var k=(set==="i"?"i":"a")+(shiny?"s":"");
+function seen(t,set,shiny){t=t|0;if(t<0||t>15)return;var k=(set==="i"?"i":"a")+(shiny?"s":"");
   if(!P.coll[k][t]){P.coll[k][t]=1;save();if(shiny)toast(S().shiny,t,set);}}
 function rollShiny(){return Math.random()<1/150;}
 

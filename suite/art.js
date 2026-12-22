@@ -49,6 +49,19 @@ var XTRA={
 };
 SHELL=[SHELL[0],XTRA.ara,SHELL[1],SHELL[2],SHELL[3],SHELL[4],SHELL[5],SHELL[6],XTRA.coz,SHELL[7],SHELL[8],XTRA.gra,SHELL[9],SHELL[10],XTRA.oro];
 
+/* il formaggio: rango 15 (dopo la Cocchia d'oro solo nell'elenco), le cocchie nuove del secondo giro del cocchiodromo */
+XTRA.for={c:["#ffe88f","#e0a01c"],p:function(g){var h=[[-.62,-.3,.17,.14],[.1,-.62,.2,.15],[.66,-.24,.15,.17],[-.38,.72,.17,.12],[.5,.66,.2,.15],[-.8,.28,.1,.12],[.02,.86,.1,.07],[-.24,-.32,.08,.07],[.84,.26,.08,.1]];
+  for(var i=0;i<h.length;i++){g.fillStyle="#c2820f";ell(g,h[i][0],h[i][1],h[i][2],h[i][3]);g.fill();g.fillStyle="#d99a1f";ell(g,h[i][0]+.02,h[i][1]+.035,h[i][2]*.82,h[i][3]*.78);g.fill();}
+  g.fillStyle="rgba(240,130,60,.3)";ell(g,-.52,.36,.13,.08);g.fill();ell(g,.52,.36,.13,.08);g.fill();}};
+XTRA.forI={c:["#e9a93f","#8a4a12"],p:function(g){var i,a;g.lineWidth=.03;g.strokeStyle="rgba(90,45,8,.35)";for(i=0;i<26;i++){a=i/26*TAU;g.beginPath();g.moveTo(Math.cos(a)*.84,Math.sin(a)*.84);g.lineTo(Math.cos(a),Math.sin(a));g.stroke();}
+  g.fillStyle="#f6d778";g.beginPath();g.arc(0,0,.82,0,TAU);g.fill();g.lineWidth=.05;g.strokeStyle="rgba(150,90,20,.55)";g.stroke();
+  dots(g,88,26,["rgba(190,125,25,.4)","rgba(255,245,200,.5)"],.02,.05);
+  g.strokeStyle="rgba(165,100,25,.5)";g.lineWidth=.04;g.beginPath();g.arc(0,0,.5,0,TAU);g.stroke();
+  g.beginPath();g.moveTo(.04,.02);g.arc(0,0,1.02,-.16,.72);g.closePath();g.fillStyle="#5a3410";g.fill();
+  g.beginPath();g.moveTo(.04,.02);g.lineTo(Math.cos(.72)*.86,Math.sin(.72)*.86);g.lineTo(Math.cos(.72)*.86+.02,Math.sin(.72)*.86-.17);g.lineTo(.08,-.09);g.closePath();g.fillStyle="#fff0b4";g.fill();
+  g.fillStyle="#d9a63a";ell(g,.3,.13,.055,.04,.7);g.fill();ell(g,.48,.32,.045,.035,.7);g.fill();}};
+SHELL.push(XTRA.for);
+
 /* ---------- espansione: le cocchie inanimate ----------
    Stesse misure e stesse regole, ma sono cose: vetro, sassi, metacrilato, ginocchia. Essendo inanimate non hanno la faccina (nf). */
 function dots(g,seed,n,cols,s0,s1){var r=rng(seed);for(var i=0;i<n;i++){var a=r()*TAU,d=Math.sqrt(r())*.95,s=s0+r()*(s1-s0);g.fillStyle=cols[i%cols.length];ell(g,Math.cos(a)*d,Math.sin(a)*d,s,s*(.6+r()*.6),r()*PI);g.fill();}}
@@ -118,12 +131,13 @@ var SHELL_I=[
  /* la Cocchia d'oro resta lei, ma senza faccina */
  {c:XTRA.oro.c,p:XTRA.oro.p}
 ];
+SHELL_I.push(XTRA.forI);
 for(var si=0;si<SHELL_I.length;si++)SHELL_I[si].nf=true;
 var SHELL_A=SHELL;
 var RAD=[13,15,17,19,22,25,28,32,37,41,46,51,57,64,72];
-/* t: rango 0..14; o: {set:"a"|"i", face:false per toglierla, shiny:true per la variante lucente} */
+/* t: rango 0..14, e 15 per il formaggio; o: {set:"a"|"i", face:false per toglierla, shiny:true per la variante lucente} */
 function paintShell(g,t,o){
-  o=o||{};var set=o.set==="i"?SHELL_I:SHELL_A,S=set[Math.max(0,Math.min(14,t|0))];
+  o=o||{};var set=o.set==="i"?SHELL_I:SHELL_A,S=set[Math.max(0,Math.min(15,t|0))];
   g.save();g.beginPath();g.arc(0,0,1,0,TAU);g.clip();
   var gr=g.createRadialGradient(-.35,-.42,.08,0,0,1.2);gr.addColorStop(0,S.c[0]);gr.addColorStop(1,S.c[1]);
   g.fillStyle=gr;g.fillRect(-1,-1,2,2);

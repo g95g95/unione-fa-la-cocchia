@@ -126,6 +126,8 @@ a.brand{text-decoration:none;display:inline-block}
 .ladder{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:0 2px}
 .ladder canvas{width:clamp(14px,4.7vw,22px);height:clamp(14px,4.7vw,22px);opacity:.28;transition:opacity .3s}
 .ladder canvas.seen{opacity:1}
+.ladder.two{display:grid;grid-template-columns:repeat(16,1fr);gap:3px 2px}.ladder.two i{display:none}.ladder.two canvas{width:100%;max-width:22px;height:auto;justify-self:center}
+#rot{position:absolute;right:4px;top:4px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(28,36,16,.72);color:var(--yolk);display:flex;align-items:center;justify-content:center}#rot[hidden]{display:none}
 .ladder i{flex:1;height:2px;background:var(--olive-soft);border-radius:2px;min-width:2px}
 
 .inst{display:none;gap:5px}
@@ -219,7 +221,7 @@ button.primary{background:var(--yolk);color:#1c2410}
   <nav class="pills" id="pills"><a class="news" id="news" href="viaggio.html"><span id="newsT"></span><b id="newsB"></b></a><a class="news sp" id="newsS" href="proxima.html"><i aria-hidden="true"></i><span id="newsST"></span></a><a class="news gn" id="newsG" href="buconero.html"><i aria-hidden="true"></i><span id="newsGT"></span></a></nav>
 
   <div id="stage">
-    <div id="jar"><canvas id="game" aria-label="Cocchiodromo" data-ta="aria-label:jar"></canvas></div>
+    <div id="jar"><canvas id="game" aria-label="Cocchiodromo" data-ta="aria-label:jar"></canvas><button id="rot" type="button" hidden aria-label="Gira il cocchiodromo" data-ta="aria-label:turn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12c0 2.8-3.6 5-8 5s-8-2.2-8-5 3.6-5 8-5c2 0 3.9.45 5.3 1.2M17.8 4v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div id="over" class="ovl" role="dialog" aria-modal="true" aria-labelledby="overTitle">
       <div class="card">
         <h2 id="overTitle">Cocchiodromo pieno</h2>
@@ -237,7 +239,7 @@ button.primary{background:var(--yolk);color:#1c2410}
     <div id="legend" class="ovl" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
       <div class="card">
         <h2 id="legendTitle">Le cocchie</h2>
-        <div class="seg" role="group" aria-label="Quali cocchie" data-ta="aria-label:skAria">
+        <div class="seg" id="skSeg" role="group" aria-label="Quali cocchie" data-ta="aria-label:skAria">
           <button id="skA" type="button" aria-pressed="true" data-t="skA">Animate</button><button id="skI" type="button" aria-pressed="false" data-t="skI">Inanimate</button>
         </div>
         <p id="legendText"></p>
@@ -800,7 +802,7 @@ function pickLang(){
 }
 var lang=pickLang(),S=I18N[lang];
 
-/* ---------- livelli: 20 cocchiodromi ----------
+/* ---------- livelli: i primi 20 cocchiodromi (dal 21 al 60: il secondo giro, piu' sotto) ----------
    Ogni forma e' il contorno interno, dalla parete sinistra al fondo alla parete destra; la bocca resta sempre larga uguale.
    Dall'1 al 16 il livello n toglie l'n% di spazio sotto la linea. Il 17, il 18 e il 19 sono a tre dimensioni (vasca, cilindro, imbuto), il 20 a quattro (tesseratto): li' il fondo e' alzato di quanto toglie l'1% del volume sotto la linea.
    Ordine e misure vengono da un giocatore automatico: tante partite per forma, con la stessa strategia, e i punti medi che scendono da un livello all'altro. */
@@ -835,8 +837,108 @@ var LV=[
  {n:"Vasca",k:"box",dz:200,fy:357.5},{n:"Cilindro",k:"rev",R:130,fy:456.5},{n:"Imbuto",k:"rev",R:200,rb:25,y0:140,fy:517.3},{n:"Tesseratto",k:"box",x0:100,x1:300,dz:200,du:200,fy:517.9}
 ];
 function shapeOf(L){return SH[L.s||L.n](L.p,L.q);}
+/* ---------- il secondo giro: i livelli dal 21 al 60, tutti in 3D ----------
+   La catena non e' piu' di 15 cocchie: parte da 16 (le animate piu' il formaggio) e ogni due livelli entra una cocchia inanimata, fino a 32.
+   Tre famiglie di cocchiodromi, tutte fatte con lo stesso profilo di segmenti dei livelli piatti:
+     rev  solido di rotazione: pr e' il profilo (distanza dall'asse, altezza) dal centro del fondo alla bocca
+     ext  una forma piatta tirata in profondita': pr e' il contorno (x, altezza) da sinistra a destra, dz la profondita'
+     pri  pareti dritte su una pianta qualunque: pl e' la pianta (x, z), fy il fondo
+   In piu', se servono: ob ostacoli fissi [x, z, raggio, y dall'alto, y in basso] (se le due y sono uguali e' una palla, se no una colonna),
+   g gravita', tx/tz pendenza, os e op spinta che va e viene (forza, periodo), sw giostra, re rimbalzo, mu attrito.
+   m e' la misura delle cocchie del livello: l'ha scelta il Monte Carlo (strumenti/montecarlo) perche' giocando a caso si vinca
+   una volta su o: da 1 su 3 al livello 21 a 1 su 100.000 al livello 60. */
+function circ(cx,cz,R,n,a0){var o=[];for(var i=0;i<n;i++){var a=(a0||0)-TAU*i/n;o.push([cx+Math.cos(a)*R,cz+Math.sin(a)*R]);}return o;}
+function rect(w,d){return[[200-w/2,0],[200-w/2,d],[200+w/2,d],[200+w/2,0]];}
+function star(cx,cz,R,r,n){var o=[];for(var i=0;i<2*n;i++){var a=PI/2-PI*i/n,q=i%2?r:R;o.push([cx+Math.cos(a)*q,cz+Math.sin(a)*q]);}return o;}
+/* la pianta della Cocchia madre: un ventaglio a sei costole */
+function fan(){var o=[[165,20],[235,20]],p=[],i,a;for(i=0;i<=18;i++){a=-.42+(PI+.84)*i/18;var q=172+16*Math.abs(Math.sin(i/18*PI*6));p.push([200+Math.cos(a)*q,150+Math.sin(a)*q]);}
+  return[o[0]].concat(p.reverse(),[o[1]]);}
+var G2_FROM=21,LV2=[
+ /* nelle botteghe */
+ {n:"Boccale",k:"rev",pr:[[0,470],[150,470]]},
+ {n:"Latta",k:"pri",pl:rect(270,270),fy:440},
+ {n:"Ciotola",k:"rev",pr:arcP(0,270,185,205,PI/2,0,12)},
+ {n:"Cesto",k:"rev",pr:[[0,460],[105,460],[175,150]]},
+ {n:"Cassetta",k:"pri",pl:rect(400,170),fy:450},
+ {n:"Pentola",k:"rev",pr:[[0,440]].concat(arcP(125,395,45,45,PI/2,0,6))},
+ {n:"Colino",k:"rev",pr:[[0,520],[30,520],[190,170]]},
+ {n:"Teglia",k:"pri",pl:rect(380,270),fy:350},
+ {n:"Barattolo",k:"pri",pl:circ(200,165,165,6,0),fy:450},
+ {n:"Damigiana",k:"rev",pr:[[0,480],[130,480],[178,425],[178,310],[120,190]]},
+ /* le cento torri */
+ {n:"Torre",k:"pri",pl:rect(230,230),fy:515},
+ {n:"Cisterna",k:"rev",pr:[[0,518],[128,518]]},
+ {n:"Cantone",k:"pri",pl:[[10,0],[200,335],[390,0]],fy:480},
+ {n:"Ponte",k:"ext",pr:[[0,505]].concat(arcP(200,505,120,130,PI,TAU,14),[[W,505]]),dz:200},
+ {n:"Gradinata",k:"ext",pr:[[0,510],[100,510],[100,450],[200,450],[200,390],[300,390],[300,330],[W,330]],dz:220},
+ {n:"Torre storta",k:"pri",pl:rect(235,235),fy:500,tx:330},
+ {n:"Campana",k:"rev",pr:[[0,480],[188,480],[152,390],[126,250],[120,170]]},
+ {n:"Rua",k:"pri",pl:[[0,0],[0,310],[170,310],[170,170],[W,170],[W,0]],fy:480},
+ {n:"Due torri",k:"ext",pr:[[0,510],[168,510],[180,290],[220,290],[232,510],[W,510]],dz:200},
+ {n:"Chiostro",k:"pri",pl:rect(360,260),fy:440,ob:[[110,80,16,230,440],[290,80,16,230,440],[110,180,16,230,440],[290,180,16,230,440]]},
+ /* i Sibillini */
+ {n:"Dolina",k:"rev",pr:[[0,490],[66,490],[70,436],[110,428],[114,374],[152,366]]},
+ {n:"Cresta",k:"ext",pr:[[0,430],[100,515],[200,400],[300,515],[W,430]],dz:210},
+ {n:"Grotta",k:"rev",pr:[[0,450],[52,450],[108,410],[128,340],[114,274],[94,232]]},
+ {n:"Vulcano",k:"rev",pr:[[0,300],[28,300],[95,490],[190,490]]},
+ {n:"Nevaio",k:"ext",pr:[[0,360],[W,500]],dz:220,mu:0},
+ {n:"Lago di Pilato",k:"ext",pr:arcP(100,400,100,110,PI,PI*.12,10).concat(arcP(300,400,100,110,PI*.88,0,10)),dz:210},
+ {n:"Stalagmiti",k:"pri",pl:rect(350,270),fy:470,ob:[[90,70,14,350,470],[210,60,18,280,470],[310,110,14,370,470],[140,180,20,310,470],[260,205,15,340,470]]},
+ {n:"Crepaccio",k:"ext",pr:[[0,250],[165,520],[235,520],[W,250]],dz:230},
+ {n:"Gola",k:"ext",pr:[[0,250],[55,345],[0,440],[0,510],[W,510],[W,440],[345,345],[W,250]],dz:210},
+ {n:"Vento del Vettore",k:"rev",pr:[[0,490],[158,490]],os:420,op:5},
+ /* la terra di Cocchior */
+ {n:"Luna",k:"pri",pl:circ(200,175,175,8,PI/8),fy:470,g:620,ob:[[120,130,42,478,478],[270,210,50,482,482],[230,70,30,474,474]]},
+ {n:"Giostra",k:"rev",pr:[[0,480],[165,480]],sw:520},
+ {n:"Molla",k:"pri",pl:rect(290,270),fy:480,re:.8},
+ {n:"Croce",k:"pri",pl:[[130,0],[130,105],[20,105],[20,235],[130,235],[130,340],[270,340],[270,235],[380,235],[380,105],[270,105],[270,0]],fy:490},
+ {n:"Anello",k:"rev",pr:[[0,185],[36,190],[48,500],[182,500]]},
+ {n:"Flipper",k:"pri",pl:rect(360,270),fy:500,ob:[[90,80,17,260,260],[200,190,19,240,240],[310,80,17,260,260],[140,190,15,360,360],[260,190,15,360,360],[200,70,18,350,350]]},
+ {n:"Stella",k:"pri",pl:star(200,190,215,130,5),fy:495},
+ {n:"Marea",k:"ext",pr:arcP(200,300,200,215,PI,0,16),dz:230,os:380,op:9},
+ {n:"Clessidra di Cocchior",k:"rev",pr:[[0,515],[178,515],[178,440],[104,335],[178,225]]},
+ {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7}
+];
+/* la catena: per ogni livello quali delle 32 cocchie ci sono, dalla piu' piccola alla piu' grossa.
+   In ogni coppia l'inanimata viene prima dell'animata; le inanimate entrano nell'ordine di G2_IN. Il rango 15 e' il formaggio, il 14 la Cocchia d'oro. */
+var G2_PAIR=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,14],G2_IN=[14,5,6,12,1,9,11,3,8,2,10,4,7,13,0,15];
+function g2Kinds(n){return Math.min(32,16+Math.floor((n-G2_FROM)/2));}
+function g2Chain(n){var k=g2Kinds(n)-16,o=[];for(var p=0;p<16;p++){if(G2_IN.indexOf(p)<k)o.push({s:"i",t:G2_PAIR[p]});o.push({s:"a",t:G2_PAIR[p]});}return o;}
+function g2Rad(L,top){var o=[];for(var i=0;i<=top;i++)o.push(Math.round((L.m||1)*24*Math.pow(76/24,i/top)*100)/100);return o;}
+LV=LV.concat(LV2);
+/* ---------- i testi del secondo giro ----------
+   lv: i nomi dei livelli dal 21 al 60; ch: formaggio, forma di formaggio e Cocchia d'oro grezza (singolare, plurale e, in italiano, con l'articolo) */
+var TXT2={
+it:{lv:["Boccale","Latta","Ciotola","Cesto","Cassetta","Pentola","Colino","Teglia","Barattolo","Damigiana","Torre","Cisterna","Cantone","Ponte","Gradinata","Torre storta","Campana","Rua","Due torri","Chiostro","Dolina","Cresta","Grotta","Vulcano","Nevaio","Lago di Pilato","Stalagmiti","Crepaccio","Gola","Vento del Vettore","Luna","Giostra","Molla","Croce","Anello","Flipper","Stella","Marea","Clessidra di Cocchior","Cocchia madre"],
+ ch:[["formaggio","formaggi","il formaggio"],["forma di formaggio","forme di formaggio","la forma di formaggio"],["Cocchia d'oro grezza","Cocchie d'oro grezze","la Cocchia d'oro grezza"]],
+ turn:"Gira il cocchiodromo",hintR:"Il pulsante in alto a destra gira il cocchiodromo",kinds:function(n){return n+" cocchie diverse.";},odds:function(o){return"Giocando a caso si vince 1 volta su "+o+".";},
+ legend:function(n){return"In questo livello le cocchie sono "+n+", animate e inanimate insieme. Unisci due uguali e fai la più grossa, fino alla Cocchia d'oro. Ogni sette cadute, se una piccola è rimasta sola, arriva la sua gemella.";}},
+en:{lv:["Mug","Tin","Bowl","Basket","Crate","Pot","Strainer","Baking tray","Jar","Demijohn","Tower","Cistern","Corner","Bridge","Bleachers","Leaning tower","Bell","Alley","Two towers","Cloister","Sinkhole","Ridge","Cave","Volcano","Snowfield","Lake Pilato","Stalagmites","Crevasse","Gorge","Vettore wind","Moon","Carousel","Trampoline","Cross","Ring","Pinball","Star","Tide","Hourglass of Cocchior","Mother Cocchia"],
+ ch:[["cheese","cheeses"],["cheese wheel","cheese wheels"],["Raw Golden Cocchia","Raw Golden Cocchie"]],
+ turn:"Turn the cocchiodrome",hintR:"The button at the top right turns the cocchiodrome",kinds:function(n){return n+" different cocchie.";},odds:function(o){return"Playing at random wins 1 time in "+o+".";},
+ legend:function(n){return"This level has "+n+" cocchie, animate and inanimate together. Merge two of a kind to make the next one, all the way to the Golden Cocchia. Every seventh drop, if a small one has been left alone, its twin arrives.";}},
+fr:{lv:["Chope","Boîte","Bol","Panier","Caisse","Marmite","Passoire","Plaque de four","Bocal","Dame-jeanne","Tour","Citerne","Encoignure","Pont","Gradins","Tour penchée","Cloche","Ruelle","Deux tours","Cloître","Doline","Crête","Grotte","Volcan","Névé","Lac de Pilate","Stalagmites","Crevasse","Gorge","Vent du Vettore","Lune","Manège","Trampoline","Croix","Anneau","Flipper","Étoile","Marée","Sablier de Cocchior","Cocchia mère"],
+ ch:[["fromage","fromages"],["meule de fromage","meules de fromage"],["Cocchia d'or brute","Cocchie d'or brutes"]],
+ turn:"Tourner le cocchiodrome",hintR:"Le bouton en haut à droite fait tourner le cocchiodrome",kinds:function(n){return n+" cocchie différentes.";},odds:function(o){return"En jouant au hasard, on gagne 1 fois sur "+o+".";},
+ legend:function(n){return"Ce niveau compte "+n+" cocchie, animées et inanimées ensemble. Fusionne deux cocchie identiques pour obtenir la suivante, jusqu'à la Cocchia d'or. Toutes les sept chutes, si une petite est restée seule, sa jumelle arrive.";}},
+de:{lv:["Krug","Dose","Schale","Korb","Kiste","Kochtopf","Sieb","Backblech","Einmachglas","Korbflasche","Turm","Zisterne","Winkel","Brücke","Tribüne","Schiefer Turm","Glocke","Gasse","Zwei Türme","Kreuzgang","Doline","Grat","Höhle","Vulkan","Schneefeld","Pilatussee","Stalagmiten","Gletscherspalte","Schlucht","Vettore-Wind","Mond","Karussell","Trampolin","Kreuz","Ring","Flipper","Stern","Gezeiten","Sanduhr von Cocchior","Muttercocchia"],
+ ch:[["Käse","Käse"],["Käselaib","Käselaibe"],["Rohe Goldene Cocchia","Rohe Goldene Cocchie"]],
+ turn:"Cocchiodrom drehen",hintR:"Der Knopf oben rechts dreht das Cocchiodrom",kinds:function(n){return n+" verschiedene Cocchie.";},odds:function(o){return"Wer zufällig spielt, gewinnt 1-mal in "+o+" Partien.";},
+ legend:function(n){return"In diesem Level gibt es "+n+" Cocchie, belebte und unbelebte zusammen. Verschmelze zwei gleiche zur nächsten, bis zur Goldenen Cocchia. Bei jedem siebten Fall kommt, falls eine kleine allein geblieben ist, ihr Zwilling.";}},
+es:{lv:["Jarra","Lata","Cuenco","Cesta","Caja","Olla","Colador","Bandeja de horno","Tarro","Damajuana","Torre","Cisterna","Rincón","Puente","Gradas","Torre inclinada","Campana","Callejón","Dos torres","Claustro","Dolina","Cresta","Cueva","Volcán","Nevero","Lago de Pilato","Estalagmitas","Grieta","Garganta","Viento del Vettore","Luna","Tiovivo","Trampolín","Cruz","Anillo","Pinball","Estrella","Marea","Reloj de arena de Cocchior","Cocchia madre"],
+ ch:[["queso","quesos"],["rueda de queso","ruedas de queso"],["Cocchia de oro en bruto","Cocchie de oro en bruto"]],
+ turn:"Girar el cocchiódromo",hintR:"El botón de arriba a la derecha gira el cocchiódromo",kinds:function(n){return n+" cocchie distintas.";},odds:function(o){return"Jugando al azar se gana 1 de cada "+o+" veces.";},
+ legend:function(n){return"En este nivel hay "+n+" cocchie, animadas e inanimadas juntas. Une dos iguales para hacer la siguiente, hasta la Cocchia de oro. Cada siete caídas, si una pequeña se ha quedado sola, llega su gemela.";}},
+ru:{lv:["Кружка","Жестянка","Миска","Корзина","Ящик","Кастрюля","Ситечко","Противень","Банка","Бутыль","Башня","Цистерна","Угол","Мост","Трибуна","Кривая башня","Колокол","Переулок","Две башни","Клуатр","Карстовая воронка","Гребень","Пещера","Вулкан","Снежник","Озеро Пилата","Сталагмиты","Расселина","Ущелье","Ветер Ветторе","Луна","Карусель","Батут","Крест","Кольцо","Пинбол","Звезда","Прилив","Песочные часы Коккьора","Мать-коккья"],
+ ch:[["сыр","сыры"],["головка сыра","головки сыра"],["Необработанная золотая коккья","Необработанные золотые коккьи"]],
+ turn:"Повернуть коккиодром",hintR:"Кнопка справа вверху поворачивает коккиодром",kinds:function(n){return"Разных коккий: "+n+".";},odds:function(o){return"Играя наугад, выигрывают 1 раз из "+o+".";},
+ legend:function(n){return"Коккий на этом уровне: "+n+", живые и неживые вместе. Сливай две одинаковые в следующую, и так до Золотой коккьи. Каждый седьмой раз, если маленькая осталась одна, падает её близнец.";}}
+};
+(function(){for(var i=0;i<LANGS.length;i++){var s=I18N[LANGS[i]],t=TXT2[LANGS[i]],c=t.ch;s.lv=s.lv.concat(t.lv);
+  s.namesA.push(c[0][0]);s.plurA.push(c[0][1]);if(s.artA)s.artA.push(c[0][2]);s.namesI.push(c[1][0]);s.plurI.push(c[1][1]);if(s.artI)s.artI.push(c[1][2]);
+  s.raw=c[2];s.turn=t.turn;s.hintR=t.hintR;s.kinds=t.kinds;s.odds=t.odds;s.legend2=t.legend;}})();
 var TROPHY=[["#fdf6f0","#cdb4cf"],["#ff9a7d","#c23f2e"],["#dba066","#7a4a1f"],["#f1f4f7","#8b96a1"],["#ffe27d","#c68a10"],["#7a52cf","#0a0614"]];
-function rewName(n){return S.rew(n<=14?NAMES_A[n-1]:S.prize[n-15]);}
+function rewName(n){return S.rew(n<=14?NAMES_A[n-1]:n<=20?S.prize[n-15]:S.lv[n-1]);} /* dal 21 in poi la cocchia in palio porta il nome del suo cocchiodromo */
 function lvName(n){return S.lv[n-1];} /* i premi dei livelli restano le cocchie animate, qualunque set si usi */
 
 /* ---------- disegno delle cocchie ---------- */
@@ -883,6 +985,19 @@ var XTRA={
    g.fillStyle="#fffbe0";g.beginPath();for(var k=0;k<8;k++){var b=k/8*TAU-Math.PI/2,d=k%2?.07:.26;g.lineTo(Math.cos(b)*d,-.55+Math.sin(b)*d);}g.fill();}}
 };
 SHELL=[SHELL[0],XTRA.ara,SHELL[1],SHELL[2],SHELL[3],SHELL[4],SHELL[5],SHELL[6],XTRA.coz,SHELL[7],SHELL[8],XTRA.gra,SHELL[9],SHELL[10],XTRA.oro];
+
+/* il formaggio: rango 15, solo nel secondo giro (e nella Cocchiopedia). Animato e' una fetta coi buchi e la faccina, inanimato una forma con la crosta e uno spicchio gia' tagliato */
+XTRA.for={c:["#ffe88f","#e0a01c"],p:function(g){var h=[[-.62,-.3,.17,.14],[.1,-.62,.2,.15],[.66,-.24,.15,.17],[-.38,.72,.17,.12],[.5,.66,.2,.15],[-.8,.28,.1,.12],[.02,.86,.1,.07],[-.24,-.32,.08,.07],[.84,.26,.08,.1]];
+  for(var i=0;i<h.length;i++){g.fillStyle="#c2820f";ell(g,h[i][0],h[i][1],h[i][2],h[i][3]);g.fill();g.fillStyle="#d99a1f";ell(g,h[i][0]+.02,h[i][1]+.035,h[i][2]*.82,h[i][3]*.78);g.fill();}
+  g.fillStyle="rgba(240,130,60,.3)";ell(g,-.52,.36,.13,.08);g.fill();ell(g,.52,.36,.13,.08);g.fill();}};
+XTRA.forI={c:["#e9a93f","#8a4a12"],p:function(g){var i,a;g.lineWidth=.03;g.strokeStyle="rgba(90,45,8,.35)";for(i=0;i<26;i++){a=i/26*TAU;g.beginPath();g.moveTo(Math.cos(a)*.84,Math.sin(a)*.84);g.lineTo(Math.cos(a),Math.sin(a));g.stroke();}
+  g.fillStyle="#f6d778";g.beginPath();g.arc(0,0,.82,0,TAU);g.fill();g.lineWidth=.05;g.strokeStyle="rgba(150,90,20,.55)";g.stroke();
+  dots(g,88,26,["rgba(190,125,25,.4)","rgba(255,245,200,.5)"],.02,.05);
+  g.strokeStyle="rgba(165,100,25,.5)";g.lineWidth=.04;g.beginPath();g.arc(0,0,.5,0,TAU);g.stroke();
+  g.beginPath();g.moveTo(.04,.02);g.arc(0,0,1.02,-.16,.72);g.closePath();g.fillStyle="#5a3410";g.fill();
+  g.beginPath();g.moveTo(.04,.02);g.lineTo(Math.cos(.72)*.86,Math.sin(.72)*.86);g.lineTo(Math.cos(.72)*.86+.02,Math.sin(.72)*.86-.17);g.lineTo(.08,-.09);g.closePath();g.fillStyle="#fff0b4";g.fill();
+  g.fillStyle="#d9a63a";ell(g,.3,.13,.055,.04,.7);g.fill();ell(g,.48,.32,.045,.035,.7);g.fill();}};
+SHELL.push(XTRA.for);
 
 /* ---------- espansione: le cocchie inanimate ----------
    Stesse misure e stesse regole, ma sono cose: vetro, sassi, metacrilato, ginocchia. Essendo inanimate non hanno la faccina (nf). */
@@ -953,27 +1068,39 @@ var SHELL_I=[
  /* la Cocchia d'oro resta lei, ma senza faccina */
  {c:XTRA.oro.c,p:XTRA.oro.p}
 ];
+SHELL_I.push(XTRA.forI);
 for(var si=0;si<SHELL_I.length;si++)SHELL_I[si].nf=true;
 /* i nomi (singolare, plurale e, solo in italiano, con l'articolo) vengono dalla lingua scelta */
 var SHELL_A=SHELL,NAMES_A,PLUR_A,ART_A,NAMES_I,PLUR_I,ART_I,NAMES,PLUR,ART;
 var skin=0; /* 0 cocchie animate, 1 inanimate */
 function useSkin(k){skin=k?1:0;NAMES_A=S.namesA;PLUR_A=S.plurA;ART_A=S.artA||S.namesA;NAMES_I=S.namesI;PLUR_I=S.plurI;ART_I=S.artI||S.namesI;
-  SHELL=skin?SHELL_I:SHELL_A;NAMES=skin?NAMES_I:NAMES_A;PLUR=skin?PLUR_I:PLUR_A;ART=skin?ART_I:ART_A;}
+  SHELL=skin?SHELL_I:SHELL_A;NAMES=skin?NAMES_I:NAMES_A;PLUR=skin?PLUR_I:PLUR_A;ART=skin?ART_I:ART_A;if(CH)useChain();}
+/* nel secondo giro la catena e' quella del livello: animate e inanimate insieme, con le loro misure */
+var CH=null,RAD1=RAD,TOP1=TOP;
+function useChain(){
+  function pk(a,b,raw){return CH.map(function(c){return c.s==="i"?(c.t===14?S.raw[raw]||S.raw[0]:b[c.t]):a[c.t];});}
+  SHELL=CH.map(function(c){return(c.s==="i"?SHELL_I:SHELL_A)[c.t];});NAMES=pk(NAMES_A,NAMES_I,0);PLUR=pk(PLUR_A,PLUR_I,1);ART=pk(ART_A,ART_I,2);
+}
+/* i biglietti e la Slop-Machine restano sulle 15 cocchie classiche: qui si gioca un momento con quelle */
+function classic(fn){
+  if(!CH)return fn();var a=[SHELL,NAMES,PLUR,ART,RAD,TOP],r;SHELL=skin?SHELL_I:SHELL_A;NAMES=skin?NAMES_I:NAMES_A;PLUR=skin?PLUR_I:PLUR_A;ART=skin?ART_I:ART_A;RAD=RAD1;TOP=TOP1;
+  try{r=fn();}finally{SHELL=a[0];NAMES=a[1];PLUR=a[2];ART=a[3];RAD=a[4];TOP=a[5];}return r;
+}
 useSkin(0);
 /* "la nocciola" -> "dalla nocciola", "il bottone" -> "dal bottone" */
 function da(art){return art.replace(/^il /,"dal ").replace(/^la /,"dalla ").replace(/^l'/,"dall'");}
 
-function paintShell(g,t,set){
+function paintShell(g,t,set,flat){
   var S=(set||SHELL)[t];
   g.save();g.beginPath();g.arc(0,0,1,0,TAU);g.clip();
   var gr=g.createRadialGradient(-.35,-.42,.08,0,0,1.2);gr.addColorStop(0,S.c[0]);gr.addColorStop(1,S.c[1]);
   g.fillStyle=gr;g.fillRect(-1,-1,2,2);
   S.p(g);
-  var sh=g.createRadialGradient(-.2,-.25,.5,0,0,1);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.28)");
-  g.fillStyle=sh;g.fillRect(-1,-1,2,2);
+  if(!flat){var sh=g.createRadialGradient(-.2,-.25,.5,0,0,1);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.28)");
+  g.fillStyle=sh;g.fillRect(-1,-1,2,2);}
   g.restore();
   g.lineWidth=.05;g.strokeStyle="rgba(15,20,8,.55)";g.beginPath();g.arc(0,0,.975,0,TAU);g.stroke();
-  g.fillStyle="rgba(255,255,255,.34)";ell(g,-.4,-.52,.26,.13,-.65);g.fill();
+  if(!flat){g.fillStyle="rgba(255,255,255,.34)";ell(g,-.4,-.52,.26,.13,-.65);g.fill();}
   if(S.nf)return;
   /* faccina */
   for(var s=-1;s<=1;s+=2){g.fillStyle="#fffaf0";ell(g,s*.3,.1,.13,.14);g.fill();g.fillStyle="#1a1408";ell(g,s*.3+.02,.12,.075,.085);g.fill();g.fillStyle="#fff";ell(g,s*.3-.01,.08,.028,.028);g.fill();}
@@ -981,7 +1108,7 @@ function paintShell(g,t,set){
 }
 function sprite(t,px){
   var c=document.createElement("canvas"),s=Math.max(8,Math.ceil(px*2)+4);c.width=c.height=s;
-  var g=c.getContext("2d");g.translate(s/2,s/2);g.scale(px,px);paintShell(g,t);return c;
+  var g=c.getContext("2d");g.translate(s/2,s/2);g.scale(px,px);paintShell(g,t,null,!!CH);return c;
 }
 function paintInto(cv,t){var g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.translate(cv.width/2,cv.height/2);g.scale(cv.width/2-2,cv.width/2-2);paintShell(g,t);}
 
@@ -993,7 +1120,7 @@ var aiming=false,paused=false,winAt=0,seen=[],tickets=[],tkCount=0,tkAt=0,tkOpen
 var shakeAt=-9,shakeK=4,shakeS=[1,1,1],graceAt=0;
 
 /* ---------- geometria del livello ---------- */
-var level=1,unlocked=1,done=[],segs=[],playPoly=[],bgDirty=true,hnx=0,hny=0;
+var ready=false,level=1,unlocked=1,done=[],segs=[],playPoly=[],bgDirty=true,hnx=0,hny=0;
 function addPoly(pts,closed){
   var n=pts.length,m=closed?n:n-1,i,list=[];
   for(i=0;i<m;i++){var a=pts[i],b=pts[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy);if(len<.01)continue;
@@ -1006,9 +1133,13 @@ function inPoly(p,x,y){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){va
 function inPlay(x,y){return inPoly(playPoly,x,y);}
 function setLevel(n){
   level=Math.max(1,Math.min(LV.length,n|0));var L=LV[level-1];segs=[];playPoly=[];
-  if(L.k){ND=L.du?4:3;GEO=geoOf(L);}
+  CH=level>=G2_FROM?g2Chain(level):null;RAD=CH?g2Rad(L,CH.length-1):RAD1;TOP=RAD.length-1;useSkin(skin);
+  GG=L.g||G;GR=L.re==null?REST:L.re;GM=L.mu==null?MUN:L.mu;yaw=yawTo=0;
+  if(CH){ND=3;GEO=geoOf2(L);frame2(GEO);}
+  else if(L.k){ND=L.du?4:3;GEO=geoOf(L);}
   else{ND=0;GEO=null;playPoly=[[0,-600]].concat(shapeOf(L),[[W,-600]]);addPoly(playPoly,false);}
-  bgDirty=true;jar.classList.toggle("nd",ND>0);$("uRow").classList.toggle("on",ND===4);
+  bgDirty=true;jar.classList.toggle("nd",ND>0);$("uRow").classList.toggle("on",ND===4);$("rot").hidden=!CH;$("ladder").classList.toggle("two",TOP>17);
+  if(ready){buildLadder();buildLegend();skinUI();resize();}
 }
 /* quanto il cerchio b (raggio R) entra nel segmento s; la normale del contatto resta in hnx,hny */
 function segHit(b,s,R){
@@ -1052,7 +1183,7 @@ function proj(x,y,z,u){
 }
 /* le pareti: per ognuna che la sfera b (raggio R) tocca chiama f(normale, quanto entra) */
 function wallN(b,R,f){
-  var g=GEO,d;if((d=R-(g.fy-b.y))>0)f(0,-1,0,0,d);
+  var g=GEO,d;if(g.v2){wall2(b,R,f);return;}if((d=R-(g.fy-b.y))>0)f(0,-1,0,0,d);
   if(g.k==="box"){
     if((d=R-(b.x-g.x0))>0)f(1,0,0,0,d);if((d=R-(g.x1-b.x))>0)f(-1,0,0,0,d);
     if((d=R-b.z)>0)f(0,0,1,0,d);if((d=R-(g.dz-b.z))>0)f(0,0,-1,0,d);
@@ -1065,6 +1196,62 @@ function wallN(b,R,f){
   TS.x=rho;TS.y=b.y;
   for(i=1;i<g.sg.length;i++){d=segHit(TS,g.sg[i],R);if(d>0){nl=Math.sqrt(hnx*hnx*(ex*ex+ez*ez)+hny*hny);if(nl>1e-3)f(hnx*ex/nl,hny/nl,hnx*ez/nl,0,d);}}
 }
+/* ---------- il secondo giro: geometria e pareti ---------- */
+var GG=G,GR=REST,GM=MUN; /* gravita', rimbalzo e attrito del livello in corso */
+function geoOf2(L){
+  var g={v2:1,k:L.k,x0:0,x1:W,z0:0,z1:L.dz||0,dz:L.dz||0,du:0,fy:L.fy||0,cx:200,cz:0,sg:null,poly:null,ob:L.ob||[],F:900,vx:W/2,vy:-330,kk:1,ox:0,oy:0,yaw:0,L:L},i,p,keep=segs;
+  segs=[];
+  if(g.k==="rev"){p=L.pr;g.R=p[p.length-1][0];g.poly=[[0,-600]].concat(p,[[g.R,-600]]);addPoly(p.concat([[g.R,-600]]),false);g.Rm=0;
+    for(i=0;i<p.length;i++){g.Rm=Math.max(g.Rm,p[i][0]);g.fy=Math.max(g.fy,p[i][1]);}
+    g.x0=200-g.Rm;g.x1=200+g.Rm;g.cz=g.Rm;g.z1=2*g.Rm;}
+  else if(g.k==="ext"){p=L.pr;g.x0=p[0][0];g.x1=p[p.length-1][0];g.poly=[[g.x0,-600]].concat(p,[[g.x1,-600]]);addPoly(g.poly,false);
+    for(i=0;i<p.length;i++)g.fy=Math.max(g.fy,p[i][1]);g.cx=(g.x0+g.x1)/2;g.cz=g.dz/2;}
+  else{p=g.poly=L.pl;addPoly(p,true);g.x0=g.z0=1e9;g.x1=g.z1=-1e9;
+    for(i=0;i<p.length;i++){g.x0=Math.min(g.x0,p[i][0]);g.x1=Math.max(g.x1,p[i][0]);g.z0=Math.min(g.z0,p[i][1]);g.z1=Math.max(g.z1,p[i][1]);}
+    g.cx=(g.x0+g.x1)/2;g.cz=(g.z0+g.z1)/2;}
+  g.dz=g.z1-g.z0;g.sg=segs;segs=keep;return g;
+}
+function wall2(b,R,f){
+  var g=GEO,i,d,ex,ez,rho,o,cy,dx,dy,dz;
+  if(g.k==="rev"){ex=b.x-g.cx;ez=b.z-g.cz;rho=Math.sqrt(ex*ex+ez*ez);if(rho>.5){ex/=rho;ez/=rho;}else{ex=1;ez=0;}
+    TS.x=rho;TS.y=b.y;for(i=0;i<g.sg.length;i++){d=segHit(TS,g.sg[i],R);if(d>0)f(hnx*ex,hny,hnx*ez,0,d);}}
+  else if(g.k==="ext"){TS.x=b.x;TS.y=b.y;for(i=0;i<g.sg.length;i++){d=segHit(TS,g.sg[i],R);if(d>0)f(hnx,hny,0,0,d);}
+    if((d=R-b.z)>0)f(0,0,1,0,d);if((d=R-(g.dz-b.z))>0)f(0,0,-1,0,d);}
+  else{if((d=R-(g.fy-b.y))>0)f(0,-1,0,0,d);
+    TS.x=b.x;TS.y=b.z;for(i=0;i<g.sg.length;i++){d=segHit(TS,g.sg[i],R);if(d>0)f(hnx,0,hny,0,d);}}
+  for(i=0;i<g.ob.length;i++){o=g.ob[i];cy=b.y<o[3]?o[3]:b.y>o[4]?o[4]:b.y;dx=b.x-o[0];dy=b.y-cy;dz=b.z-o[1];d=dx*dx+dy*dy+dz*dz;
+    if(d<(R+o[2])*(R+o[2])){d=Math.sqrt(d);if(d<.01)f(0,-1,0,0,R+o[2]);else f(dx/d,dy/d,dz/d,0,R+o[2]-d);}}
+}
+/* rete di sicurezza: se il centro finisce fuori, torna sul bordo piu' vicino */
+function back2(b){
+  var g=GEO,ex=0,ez=0,rho,px,py,i,s,t,d,qx,qy,bd=1e9,nx=0,ny=0;
+  if(g.k==="rev"){ex=b.x-g.cx;ez=b.z-g.cz;rho=Math.sqrt(ex*ex+ez*ez);if(rho>.5){ex/=rho;ez/=rho;}else{ex=1;ez=0;}px=rho;py=b.y;}
+  else if(g.k==="ext"){px=b.x;py=b.y;if(b.z<1)b.z=1;if(b.z>g.dz-1)b.z=g.dz-1;}
+  else{px=b.x;py=b.z;if(b.y>g.fy-1)b.y=g.fy-1;}
+  if(inPoly(g.poly,px,py))return;
+  for(i=0;i<g.sg.length;i++){s=g.sg[i];t=Math.max(0,Math.min(s.len,(px-s.ax)*s.ux+(py-s.ay)*s.uy));qx=s.ax+s.ux*t;qy=s.ay+s.uy*t;d=(px-qx)*(px-qx)+(py-qy)*(py-qy);
+    if(d<bd){bd=d;nx=qx+s.nx*2;ny=qy+s.ny*2;}}
+  if(g.k==="rev"){nx=Math.max(0,nx);b.x=g.cx+ex*nx;b.z=g.cz+ez*nx;b.y=ny;}else if(g.k==="ext"){b.x=nx;b.y=ny;}else{b.x=nx;b.z=ny;}
+  b.vx=b.vy=b.vz=0;
+}
+/* spinte del livello: pendenza, vento che va e viene (una parabola al posto del seno), giostra */
+function force2(b,dt){
+  var L=GEO.L,ax=L.tx||0,az=L.tz||0,p;
+  if(L.os){p=time/L.op;p-=Math.floor(p);ax+=L.os*(p<.5?16*p*(.5-p):-16*(p-.5)*(1-p));}
+  if(L.sw){var ex=b.x-GEO.cx,ez=b.z-GEO.cz;ax-=L.sw*ez/GEO.Rm;az+=L.sw*ex/GEO.Rm;}
+  b.vx+=ax*dt;b.vz+=az*dt;
+}
+/* la bocca: dove si puo' tenere una cocchia di raggio r (p ha x e z) */
+function mouth2(p,r){
+  var g=GEO,ex,ez,d,m,i,k;
+  if(g.k==="rev"){ex=p.x-g.cx;ez=p.z-g.cz;d=Math.sqrt(ex*ex+ez*ez);m=g.R-r-.5;if(d>m){p.x=g.cx+ex/d*m;p.z=g.cz+ez/d*m;}return;}
+  if(g.k==="ext"){p.x=Math.max(g.x0+r+.5,Math.min(g.x1-r-.5,p.x));p.z=Math.max(r+.5,Math.min(g.dz-r-.5,p.z));return;}
+  for(k=0;k<8;k++){
+    if(!inPoly(g.poly,p.x,p.z)){var bd=1e9,s,t,qx,qz,nx=0,nz=0;
+      for(i=0;i<g.sg.length;i++){s=g.sg[i];t=Math.max(0,Math.min(s.len,(p.x-s.ax)*s.ux+(p.z-s.ay)*s.uy));qx=s.ax+s.ux*t;qz=s.ay+s.uy*t;d=(p.x-qx)*(p.x-qx)+(p.z-qz)*(p.z-qz);if(d<bd){bd=d;nx=qx+s.nx*(r+.5);nz=qz+s.ny*(r+.5);}}
+      p.x=nx;p.z=nz;}
+    var ok=true;TS.x=p.x;TS.y=p.z;for(i=0;i<g.sg.length;i++){d=segHit(TS,g.sg[i],r+.5);if(d>.001){TS.x+=hnx*d;TS.y+=hny*d;ok=false;}}p.x=TS.x;p.z=TS.y;if(ok)return;}
+}
 function pushWall(nx,ny,nz,nu){csN.push({a:null,b:curB,nx:nx,ny:ny,nz:nz,nu:nu,jn:0,bias:0});}
 function fixWall(nx,ny,nz,nu,d){curB.x+=nx*d;curB.y+=ny*d;curB.z+=nz*d;curB.u+=nu*d;}
 function markHit(){hitF=true;}
@@ -1076,13 +1263,13 @@ function hitN(x,y,z,u,r){
 /* dove si ferma una sfera lasciata cadere dritta da li' */
 function landN(x,z,u,r){var y=HOLD_Y;while(y<GEO.fy&&!hitN(x,y+4,z,u,r))y+=4;return y;}
 function clampHoldN(){
-  var g=GEO,r=RAD[cur];
+  var g=GEO,r=RAD[cur];if(g.v2){var q={x:holdX,z:holdZ};mouth2(q,r);holdX=q.x;holdZ=q.z;holdU=0;return;}
   if(g.k==="box"){holdX=Math.max(g.x0+r,Math.min(g.x1-r,holdX));holdZ=Math.max(r,Math.min(g.dz-r,holdZ));holdU=g.du?Math.max(r,Math.min(g.du-r,holdU)):0;return;}
   var ex=holdX-W/2,ez=holdZ-g.R,d=Math.sqrt(ex*ex+ez*ez),m=g.R-r;if(d>m){holdX=W/2+ex/d*m;holdZ=g.R+ez/d*m;}holdU=0;
 }
 function stepN(dt){
   time+=dt;if(shakeK<4)shakeStep();var i,j,it,a,b,c,n=bodies.length,merge=null,ima,rx,ry,rz,ru,vn,dj,j0;
-  for(i=0;i<n;i++){b=bodies[i];b.vy+=G*dt;if(b.r<b.R)b.r=Math.min(b.R,b.r+b.R*dt*7);
+  for(i=0;i<n;i++){b=bodies[i];b.vy+=GG*dt;if(GEO.v2)force2(b,dt);if(b.r<b.R)b.r=Math.min(b.R,b.r+b.R*dt*7);
     var sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz+b.vu*b.vu);if(sp>1500){sp=1500/sp;b.vx*=sp;b.vy*=sp;b.vz*=sp;b.vu*=sp;}}
   csN.length=0;
   for(i=0;i<n;i++){a=bodies[i];curB=a;wallN(a,a.r+.6,pushWall);
@@ -1094,13 +1281,13 @@ function stepN(dt){
   for(it=-1;it<=ITER;it++){
     for(i=0;i<csN.length;i++){c=csN[i];a=c.a;b=c.b;ima=a?a.im:0;
       rx=b.vx-(a?a.vx:0);ry=b.vy-(a?a.vy:0);rz=b.vz-(a?a.vz:0);ru=b.vu-(a?a.vu:0);vn=rx*c.nx+ry*c.ny+rz*c.nz+ru*c.nu;
-      if(it<0){c.bias=vn<-140?-REST*vn:0;continue;}
+      if(it<0){c.bias=vn<-140?-GR*vn:0;continue;}
       if(it<ITER){dj=(c.bias-vn)/(ima+b.im);j0=c.jn;c.jn=Math.max(j0+dj,0);dj=c.jn-j0;
         b.vx+=dj*c.nx*b.im;b.vy+=dj*c.ny*b.im;b.vz+=dj*c.nz*b.im;b.vu+=dj*c.nu*b.im;
         if(a){a.vx-=dj*c.nx*ima;a.vy-=dj*c.ny*ima;a.vz-=dj*c.nz*ima;a.vu-=dj*c.nu*ima;}
         continue;}
       rx-=vn*c.nx;ry-=vn*c.ny;rz-=vn*c.nz;ru-=vn*c.nu;var tl=Math.sqrt(rx*rx+ry*ry+rz*rz+ru*ru);if(tl<1e-6)continue;
-      dj=Math.min(tl/(ima+b.im),MUN*c.jn)/tl;
+      dj=Math.min(tl/(ima+b.im),GM*c.jn)/tl;
       b.vx-=rx*dj*b.im;b.vy-=ry*dj*b.im;b.vz-=rz*dj*b.im;b.vu-=ru*dj*b.im;
       if(a){a.vx+=rx*dj*ima;a.vy+=ry*dj*ima;a.vz+=rz*dj*ima;a.vu+=ru*dj*ima;}
     }
@@ -1111,7 +1298,7 @@ function stepN(dt){
     for(i=0;i<csN.length;i++){c=csN[i];a=c.a;b=c.b;if(!a)continue;
       var ex=b.x-a.x,ey=b.y-a.y,ez=b.z-a.z,eu=b.u-a.u,ed=Math.sqrt(ex*ex+ey*ey+ez*ez+eu*eu)||1e-4,pen=a.r+b.r-ed;
       if(pen>.4){var k=(pen-.4)*.45/(a.im+b.im)/ed;a.x-=ex*k*a.im;a.y-=ey*k*a.im;a.z-=ez*k*a.im;a.u-=eu*k*a.im;b.x+=ex*k*b.im;b.y+=ey*k*b.im;b.z+=ez*k*b.im;b.u+=eu*k*b.im;}}
-    for(i=0;i<n;i++){curB=bodies[i];wallN(curB,curB.r,fixWall);if(ND<4){curB.u=0;curB.vu=0;}if(curB.y<curB.r&&time-curB.born>.2){curB.y=curB.r;if(curB.vy<0)curB.vy=0;}}
+    for(i=0;i<n;i++){curB=bodies[i];wallN(curB,curB.r,fixWall);if(GEO.v2)back2(curB);if(ND<4){curB.u=0;curB.vu=0;}if(curB.y<curB.r&&time-curB.born>.2){curB.y=curB.r;if(curB.vy<0)curB.vy=0;}}
   }
   if(merge)doMerge(merge[0],merge[1]);
   fullCheck(dt);
@@ -1119,20 +1306,24 @@ function stepN(dt){
 
 function mk(t,x,y){var R=RAD[t],m=R*R/1000;return{id:idc++,t:t,x:x,y:y,z:0,u:0,vx:0,vy:0,vz:0,vu:0,a:0,w:0,r:R,R:R,im:1/m,ii:1/(.5*m*R*R),born:time};}
 /* all'inizio cadono solo pistacchi; poi cade fino alla cocchia sotto la piu' grossa raggiunta, e dalla noce in su resta sempre piu' indietro (massimo la cozza) */
-function hiTier(){return maxTier<=5?Math.max(0,maxTier-1):Math.min(8,4+Math.floor((maxTier-5)/2));}
-function pick(){var h=hiTier(),l=Math.max(0,h-4);return l+Math.floor((CK&&CK.mode!=="libero"?CK.rand():Math.random())*(h-l+1));}
+function hiTier(){if(CH)return maxTier<=5?Math.max(0,maxTier-1):maxTier-1-Math.floor((maxTier-5)*(TOP<18?4:TOP<23?3:2)/(TOP-5));return maxTier<=5?Math.max(0,maxTier-1):Math.min(8,4+Math.floor((maxTier-5)/2));}
+/* nel secondo giro la catena e' lunga e le piccole smettono presto di cadere: ogni sette cadute, se ne e' rimasta una sola troppo piccola per
+   avere ancora compagne, cade la sua gemella. Cosi' una partita non e' mai chiusa: ogni cocchia si puo' sempre unire. */
+var picks=0;
+function twin(l){var n=[],i,t;for(i=0;i<bodies.length;i++){t=bodies[i].t;if(t<l)n[t]=(n[t]||0)+1;}for(t=0;t<l;t++)if(n[t]%2)return t;return -1;}
+function pick(){var h=hiTier(),l=Math.max(0,h-4);if(CH&&++picks%7===0){var w=twin(l);if(w>=0)return w;}return l+Math.floor((CK&&CK.mode!=="libero"?CK.rand():Math.random())*(h-l+1));}
 function fresh(){
-  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;shakeAt=-9;shakeK=4;graceAt=0;
-  if(ND){holdZ=GEO.dz/2;holdU=GEO.du/2;$("uAim").value=50;}
-  cur=pick();next=pick();
+  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;picks=0;shakeAt=-9;shakeK=4;graceAt=0;
+  if(ND){holdZ=GEO.v2?GEO.cz:GEO.dz/2;holdU=GEO.du/2;$("uAim").value=50;}
+  cur=pick();next=pick();if(CH)clampHoldN();
   var seed=[[0,70],[0,190],[0,300]];
   for(var i=0;i<seed.length;i++){var b=mk(seed[i][0],seed[i][1],0);
-    if(ND){b.x=GEO.x0+(GEO.x1-GEO.x0)*(.25+.25*i);b.z=GEO.dz*(.35+.15*i);b.u=GEO.du*(.3+.2*i);b.y=landN(b.x,b.z,b.u,b.r);}else b.y=settle(b.x,b.r);
+    if(ND){b.x=GEO.x0+(GEO.x1-GEO.x0)*(.25+.25*i);b.z=(GEO.v2?GEO.z0:0)+GEO.dz*(.35+.15*i);b.u=GEO.du*(.3+.2*i);if(CH)mouth2(b,b.r);b.y=landN(b.x,b.z,b.u,b.r);}else b.y=settle(b.x,b.r);
     b.born=-5;b.a=i*1.3;bodies.push(b);maxTier=Math.max(maxTier,b.t);}
   if(CK&&CK.game==="unione"&&CK.boost("scossa"))shakes++;
 }
 function serialize(){
-  return{v:SV,lv:level,score:score,cur:cur,next:next,shakes:shakes,maxTier:maxTier,over:over,seen:RAD.map(function(r,t){return seen[t]?1:0;}),tk:tickets.slice(0,12),tkc:tkCount,
+  return{v:SV,lv:level,score:score,cur:cur,next:next,shakes:shakes,maxTier:maxTier,over:over,seen:RAD.map(function(r,t){return seen[t]?1:0;}),tk:tickets.slice(0,12),tkc:tkCount,pk:picks,
     bodies:bodies.map(function(b){var q=[b.t,Math.round(b.x*10)/10,Math.round(b.y*10)/10,Math.round(b.a*100)/100];if(ND)q.push(Math.round(b.z*10)/10,Math.round(b.u*10)/10);return q;})};
 }
 function restore(s){
@@ -1140,7 +1331,7 @@ function restore(s){
   var lv=s.lv|0||1;if(lv>LV.length||(lv>unlocked&&!openAll))return false;
   setLevel(lv);fresh();bodies=[];
   for(var i=0;i<s.bodies.length;i++){var q=s.bodies[i];if(!(q[0]>=0&&q[0]<TOP))continue;var b=mk(q[0],+q[1]||W/2,+q[2]||H/2);b.a=+q[3]||0;if(ND){b.z=+q[4]||0;b.u=+q[5]||0;}b.born=-5;bodies.push(b);}
-  score=+s.score||0;cur=Math.min(8,Math.max(0,s.cur|0));next=Math.min(8,Math.max(0,s.next|0));shakes=Math.max(0,Math.min(99,s.shakes|0));maxTier=Math.min(TOP-1,Math.max(0,s.maxTier|0));
+  score=+s.score||0;var mt=CH?TOP-1:8;cur=Math.min(mt,Math.max(0,s.cur|0));next=Math.min(mt,Math.max(0,s.next|0));picks=s.pk|0;shakes=Math.max(0,Math.min(99,s.shakes|0));maxTier=Math.min(TOP-1,Math.max(0,s.maxTier|0));
   if(Array.isArray(s.seen))for(var k=0;k<=TOP;k++)seen[k]=!!s.seen[k];
   if(Array.isArray(s.tk))tickets=s.tk.filter(function(p){return p>0&&p<1;}).slice(0,12);tkCount=Math.max(0,Math.min(12,s.tkc|0));tkAt=.6;
   hint=false;return true;
@@ -1181,7 +1372,7 @@ function shake(){
 /* durante la scossa e la tregua il cocchiodromo e' chiuso: nessuna cocchia sale tanto da passare la linea
    (quelle gia' sopra non salgono piu'), cosi' la scossa non le butta fuori e non fa perdere la partita */
 function capRise(){if(time>=graceAt)return;
-  for(var i=0;i<bodies.length;i++){var b=bodies[i],room=b.y-b.r-LINE_Y-6,v=room>0?-Math.sqrt(2*G*room):0;if(b.vy<v)b.vy=v;}}
+  for(var i=0;i<bodies.length;i++){var b=bodies[i],room=b.y-b.r-LINE_Y-6,v=room>0?-Math.sqrt(2*GG*room):0;if(b.vy<v)b.vy=v;}}
 /* la tregua dura almeno SK_GRACE secondi e, se il mucchio si muove ancora, fino a 2 secondi in piu' */
 function restless(){for(var i=0;i<bodies.length;i++){var b=bodies[i];if(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz+b.vu*b.vu>150*150)return true;}return false;}
 
@@ -1241,24 +1432,25 @@ function doMerge(a,b){
   var ia=bodies.indexOf(a);bodies.splice(ia,1);bodies.splice(bodies.indexOf(b),1);
   var x=(a.x+b.x)/2,y=(a.y+b.y)/2,t=a.t,col=SHELL[t].c[0];
   combo=(time-lastMerge<.9)?combo+1:1;lastMerge=time;
+  var tv=Math.round((t+1)*14/TOP); /* il rango rapportato alle 15 cocchie, per suoni ed effetti */
   var nt=t+1,base=nt===TOP?1000:nt*(nt+1)/2,pts=Math.round(base*(1+.5*(combo-1))),fresh1=!seen[nt]&&nt>=2;
   score+=pts;
   {var nb=mk(nt,x,y);nb.r=RAD[t];nb.vx=(a.vx+b.vx)*.3;nb.vy=(a.vy+b.vy)*.3;nb.a=a.a;nb.w=(a.w+b.w)*.5;
     nb.z=(a.z+b.z)/2;nb.u=(a.u+b.u)/2;nb.vz=(a.vz+b.vz)*.3;nb.vu=(a.vu+b.vu)*.3;
-    nb.x=Math.max(nb.R,Math.min(W-nb.R,nb.x));bodies.push(nb);
-    var h0=hiTier();if(nt>maxTier){maxTier=nt;ckProgress(true);}if(CK)CK.seen(nt,skin?"i":"a");
-    if(!seen[nt]){seen[nt]=true;if(nt>=2&&nt<TOP){tickets.push(Math.min(.95,.33+.05*tkCount));tkCount++;tkAt=time+.9;}}
+    if(!CH)nb.x=Math.max(nb.R,Math.min(W-nb.R,nb.x));bodies.push(nb);
+    var h0=hiTier();if(nt>maxTier){maxTier=nt;ckProgress(true);}if(CK){if(CH)CK.seen(CH[nt].t,CH[nt].s);else CK.seen(nt,skin?"i":"a");}
+    if(!seen[nt]){seen[nt]=true;if(nt>=2&&nt<TOP&&nt%Math.max(1,Math.round((TOP-2)/10))===0){tickets.push(Math.min(.95,.33+.05*tkCount));tkCount++;tkAt=time+.9;}}
     markLadder();
     if(hiTier()>h0)pops.push({x:W/2,y:LINE_Y+46,s:S.nowFalls(hiTier()),life:2,big:true});
     if(nt===TOP){winAt=time+1.8;canDrop=false;dropAt=time+99;}}
   var nm=NAMES[nt].charAt(0).toUpperCase()+NAMES[nt].slice(1),ss=1;
-  if(ND){proj(x,y,nb.z,nb.u);x=pX;y=pY;ss=pS;} /* gli effetti si disegnano sulla tela */
+  if(ND){if(CH)proj2(GEO,x,y,nb.z);else proj(x,y,nb.z,nb.u);x=pX;y=pY;ss=pS;} /* gli effetti si disegnano sulla tela */
   pops.push({x:x,y:y-RAD[t]*ss,s:nm+" +"+pts+(combo>1?"  ×"+combo:""),life:fresh1?1.6:1,big:combo>1||fresh1});
   rings.push({x:x,y:y,r:RAD[t]*ss,R:RAD[Math.min(TOP,nt)]*1.5*ss,life:1,col:col});
-  if(!reduce){var np=nt===TOP?70:8+nt*2;for(var i=0;i<np;i++){var an=Math.random()*TAU,sp=120+Math.random()*260;parts.push({x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-80,life:1,col:i%3?col:"#fffaf0",s:2+Math.random()*3.5});}
-    if(nt>=7)shakeAmp=Math.min(10,shakeAmp+nt*.8);}
-  blip(680-nt*30,.2,"sine",.22);blip(1000-nt*40,.14,"triangle",.1,.05);
-  buzz(nt>=8?[12,30,18]:10);
+  if(!reduce){var np=nt===TOP?70:8+tv*2;for(var i=0;i<np;i++){var an=Math.random()*TAU,sp=120+Math.random()*260;parts.push({x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-80,life:1,col:i%3?col:"#fffaf0",s:2+Math.random()*3.5});}
+    if(tv>=7)shakeAmp=Math.min(10,shakeAmp+tv*.8);}
+  blip(680-tv*30,.2,"sine",.22);blip(1000-tv*40,.14,"triangle",.1,.05);
+  buzz(tv>=8?[12,30,18]:10);
   setScore();
 }
 function endGame(win){
@@ -1273,7 +1465,7 @@ function endGame(win){
   if(win)paintTrophy($("overIcon"),level);else paintInto($("overIcon"),maxTier);
   $("over").classList.add("on");$("best").textContent=best;
   save();setTimeout(function(){try{$("again").focus();}catch(e){}},50);
-  ckReport({score:score,won:won,stats:{tier:maxTier+1,score:score},earn:Math.min(30,Math.round(score/700))},"over","overEarn",newGame,ckEnding?CK.text().stageEnd:null);ckEnding=false;
+  ckReport({score:score,won:won,stats:{tier:CH?(won?15:Math.min(14,1+Math.floor(maxTier*14/TOP))):maxTier+1,score:score},earn:Math.min(30,Math.round(score/700))},"over","overEarn",newGame,ckEnding?CK.text().stageEnd:null);ckEnding=false;
 }
 /* il viaggio: in tappa e nella sfida del giorno la schermata finale e' quella comune; in partita libera solo una riga coi guadagni */
 function ckReport(res,ovl,line,again,title){
@@ -1303,7 +1495,7 @@ var K=1,scale=1,sprites=[];
 function clampHold(){if(ND){clampHoldN();return;}var r=RAD[cur];holdX=Math.max(r,Math.min(W-r,holdX));}
 /* nei livelli 3D il dito sceglie anche la profondita': in basso vicino, in alto lontano */
 function setX(e){
-  var rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width,fy=(e.clientY-rc.top)/rc.height;
+  var rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width,fy=(e.clientY-rc.top)/rc.height;if(CH){aim2(fx,fy);return;}
   if(!ND){holdX=fx*W;clampHold();return;}
   var g=GEO;holdZ=g.dz*(1-Math.max(0,Math.min(1,(fy-.25)/.65)));clampHold();
   var q=g.du?1/(1+g.ku*holdU/g.du):1,s=g.F/(g.F+g.dz/2+(holdZ-g.dz/2)*q);
@@ -1314,13 +1506,14 @@ function drop(){
   var b=mk(cur,holdX,HOLD_Y);b.vy=60;b.w=(Math.random()-.5)*2;if(ND){b.z=holdZ;b.u=holdU;dropsN++;}bodies.push(b);
   canDrop=false;dropAt=time;hint=false;blip(190,.07,"triangle",.14);buzz(6);save();
 }
-stage.addEventListener("pointerdown",function(e){if(over||paused||e.target.closest(".ovl"))return;audioOn();aiming=true;setX(e);try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+stage.addEventListener("pointerdown",function(e){if(over||paused||e.target.closest(".ovl,#rot"))return;audioOn();aiming=true;setX(e);try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
 stage.addEventListener("pointermove",function(e){if(over)return;if(aiming||e.pointerType==="mouse")setX(e);});
 stage.addEventListener("pointerup",function(e){if(!aiming)return;aiming=false;setX(e);drop();});
 stage.addEventListener("pointercancel",function(){aiming=false;});
 stage.addEventListener("contextmenu",function(e){e.preventDefault();});
 window.addEventListener("keydown",function(e){
   if(over||aOpen)return;var k=e.key;
+  if(CH){var mv={ArrowLeft:[-14,0],a:[-14,0],ArrowRight:[14,0],d:[14,0],ArrowUp:[0,14],w:[0,14],ArrowDown:[0,-14],s:[0,-14]}[k];if(mv){move2(mv[0],mv[1]);e.preventDefault();return;}if(k==="r"){turn2();return;}}
   if(k==="ArrowLeft"||k==="a"){holdX-=14;clampHold();e.preventDefault();}
   else if(k==="ArrowRight"||k==="d"){holdX+=14;clampHold();e.preventDefault();}
   else if(ND&&(k==="ArrowUp"||k==="w")){holdZ+=14;clampHold();e.preventDefault();}
@@ -1329,6 +1522,7 @@ window.addEventListener("keydown",function(e){
   else if((k===" "||k==="ArrowDown")&&e.target.tagName!=="BUTTON"){drop();e.preventDefault();}
 });
 $("shake").addEventListener("click",shake);
+$("rot").addEventListener("click",function(){audioOn();turn2();});
 $("uAim").addEventListener("input",function(){if(ND===4){holdU=GEO.du*this.value/100;clampHold();}});
 $("sound").addEventListener("click",function(){muted=!muted;if(!muted)audioOn();this.textContent=muted?S.soundOff:S.soundOn;blip(520,.08,"sine",.15);save();});
 var armT=0;
@@ -1343,8 +1537,9 @@ $("legendClose").addEventListener("click",function(){legend(false);});
 /* espansione: si passa dalle cocchie animate a quelle inanimate e ritorno, anche a partita in corso (cambia solo come sono fatte) */
 function skinUI(){
   $("skA").setAttribute("aria-pressed",skin?"false":"true");$("skI").setAttribute("aria-pressed",skin?"true":"false");
-  $("legendTitle").textContent=skin?S.legendI:S.legendA;
-  $("legendText").textContent=S.legendText();
+  $("skSeg").style.display=CH?"none":"";
+  $("legendTitle").textContent=!CH&&skin?S.legendI:S.legendA;
+  $("legendText").textContent=CH?S.legend2(CH.length):S.legendText();
 }
 function setSkin(k){if((k?1:0)===skin)return;useSkin(k);skinUI();buildLegend();buildLadder();markLadder();paintNext();resize();save();blip(skin?330:520,.08,"sine",.15);}
 $("skA").addEventListener("click",function(){setSkin(0);});
@@ -1356,7 +1551,7 @@ $("copy").addEventListener("click",function(){
 });
 /* ---------- livelli: scelta e premi ---------- */
 function paintTrophy(cv,n){
-  var g=cv.getContext("2d"),h=cv.width/2,c=n<=14?SHELL_A[n-1].c:TROPHY[n-15],cy=.5,R=1.12,a0=-PI+.5,a1=-.5,N=6,i,a,am;
+  var g=cv.getContext("2d"),h=cv.width/2,c=n<=14?SHELL_A[n-1].c:n<=20?TROPHY[n-15]:tro2(n),cy=.5,R=1.12,a0=-PI+.5,a1=-.5,N=6,i,a,am;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.translate(h,h);g.scale(h-2,h-2);g.lineJoin="round";
   g.beginPath();g.moveTo(-.2,cy+.32);g.lineTo(.2,cy+.32);g.lineTo(.3,cy+.04);g.lineTo(Math.cos(a1)*R,cy+Math.sin(a1)*R);
   for(i=N-1;i>=0;i--){a=a0+(a1-a0)*i/N;am=a+(a1-a0)/N/2;g.quadraticCurveTo(Math.cos(am)*R*1.2,cy+Math.sin(am)*R*1.2,Math.cos(a)*R,cy+Math.sin(a)*R);}
@@ -1368,8 +1563,11 @@ function paintTrophy(cv,n){
   g.fillStyle=n===20?"rgba(220,200,255,.9)":"rgba(255,255,255,.45)";
   if(n===20){var r=rng(20);for(i=0;i<9;i++){ell(g,-.6+r()*1.2,-.45+r()*.8,.035,.035);g.fill();}}else{ell(g,-.38,-.2,.2,.09,-.9);g.fill();}
 }
+/* i colori delle cocchie in palio nel secondo giro: una tinta diversa per ognuna */
+function tro2(n){var h=(n-G2_FROM)*137.5%360;return n===LV.length?["#fff6c8","#e0407a"]:["hsl("+h+",85%,80%)","hsl("+(h+24)+",62%,34%)"];}
 function thumb(cv,n){
   var g=cv.getContext("2d"),k=cv.width/W,L=LV[n-1],i;g.setTransform(k,0,0,k,0,0);
+  if(n>=G2_FROM){var o2=GEO,y2=yaw;yaw=.5;GEO=geoOf2(L);frame2(GEO);g.fillStyle=["#1d170d","#19200f","#101b1f","#160d24"][Math.min(3,Math.floor((n-G2_FROM)/10))];g.fillRect(0,0,W,H);paint2(g,g,6,n);GEO.ob.forEach(function(o){drawOb(g,o,n);});GEO=o2;yaw=y2;return;}
   if(L.k){var old=GEO;GEO=geoOf(L);g.fillStyle="#19200f";g.fillRect(0,0,W,H);paintBox(g,false,7);paintBox(g,true,7);GEO=old;return;}
   var p=[[0,0]].concat(shapeOf(L),[[W,0]]);g.fillStyle="#b9ad90";g.fillRect(0,0,W,H);g.fillStyle="#19200f";
   g.beginPath();for(i=0;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();
@@ -1379,33 +1577,33 @@ function isOpen(n){return openAll||n<=unlocked;}
 function buildLevels(){
   var G=$("lvGrid");
   for(var n=1;n<=LV.length;n++){
-    for(var r=0;r<RING_AT.length;r++)if(RING_AT[r]===n){var h=document.createElement("p");h.className="ring"+(n===20?" dark":"");h.dataset.r=r;G.appendChild(h);}
+    for(var r=0;r<RING_AT.length;r++)if(RING_AT[r]===n){var h=document.createElement("p");h.className="ring"+(n===20||n===51?" dark":"");h.dataset.r=r;G.appendChild(h);}
     var b=document.createElement("button"),c=document.createElement("canvas"),t=document.createElement("canvas"),s=document.createElement("span");
     b.type="button";b.className="lvc";b.dataset.n=n;c.width=100;c.height=Math.round(100*H/W);thumb(c,n);t.width=t.height=56;t.className="tro";paintTrophy(t,n);s.textContent=n;
     b.appendChild(c);b.appendChild(t);b.appendChild(s);G.appendChild(b);}
   G.addEventListener("click",function(e){var b=e.target.closest(".lvc");if(b){lvSel=+b.dataset.n;markLevels();}});
   ringTexts();
 }
-/* la filastrocca delle cocchie: 9 + 7 + 3 + 1 = i 20 cocchiodromi.
+/* la filastrocca delle cocchie: 9 + 7 + 3 + 1 = i primi 20 cocchiodromi, poi quattro decine per il secondo giro.
    I primi 9 sono le cocchie degli uomini, dal 10 al 16 quelle dei nani, i tre in 3D quelle degli elfi,
    e il tesseratto in 4D e' l'unica cocchia di Cocchion, quella della materia oscura. */
-var RING_AT=[1,10,17,20],RING={
- it:["9 cocchie agli uomini mortali, che la dura cocchia attende","7 cocchie ai signori dei nani, nelle loro sale scocchiate","3 cocchie ai re degli elfi, sotto il sole che ti scocchia","1 cocchia per l'Oscuro Signore Cocchion, nella terra di Cocchior, dove l'ombra scocchia"],
- en:["9, for mortal men doomed to cocckie","7 to the dwarven lords in their hall of cocchia","3 cocchie to the elven kings, under the cocsky","1 cocchia for dark Lord Cocchion, in the land of Cocchior, where the shadow lies"],
- fr:["9 pour les hommes mortels, que la dure cocchia attend","7 pour les seigneurs nains, dans leurs salles de cocchia","3 cocchie pour les rois elfes, sous le ciel qui cocchie","1 cocchia pour le sombre Seigneur Cocchion, au pays de Cocchior, où l'ombre se cocchie"],
- de:["9 den sterblichen Menschen, die die harte Cocchia erwartet","7 den Zwergenfürsten in ihren Hallen aus Cocchia","3 Cocchie den Elbenkönigen, unterm Cocchia-Himmel","1 Cocchia dem dunklen Herrscher Cocchion, im Lande Cocchior, wo die Schatten cocchieln"],
- es:["9 para los hombres mortales, a quienes aguarda la dura cocchia","7 para los señores enanos, en sus salas de cocchia","3 cocchie para los reyes elfos, bajo el cielo que cocchiea","1 cocchia para el Señor Oscuro Cocchion, en la tierra de Cocchior, donde la sombra se cocchia"],
- ru:["9 — смертным людям, которых ждёт суровая коккья","7 — владыкам гномов в их коккьёвых чертогах","3 коккьи — королям эльфов, под коккьёвым небом","1 коккья — Тёмному Властелину Коккьону, в краю Коккьор, где коккьится тень"]};
+var RING_AT=[1,10,17,20,21,31,41,51],RING={
+ it:["9 cocchie agli uomini mortali, che la dura cocchia attende","7 cocchie ai signori dei nani, nelle loro sale scocchiate","3 cocchie ai re degli elfi, sotto il sole che ti scocchia","1 cocchia per l'Oscuro Signore Cocchion, nella terra di Cocchior, dove l'ombra scocchia","10 cocchie alle botteghe di Ascoli, dove anche il formaggio si scocchia","10 cocchie alle cento torri, che di notte si scocchiano tra loro","10 cocchie alle vette dei Sibillini, dove il vento scocchia la neve","10 cocchie di nuovo a Cocchior: a caso ne torna una su centomila"],
+ en:["9, for mortal men doomed to cocckie","7 to the dwarven lords in their hall of cocchia","3 cocchie to the elven kings, under the cocsky","1 cocchia for dark Lord Cocchion, in the land of Cocchior, where the shadow lies","10 to the workshops of Ascoli, where even the cheese turns cocchia","10 to the hundred towers, that cocckle to each other by night","10 to the peaks of the Sibillini, where the wind uncocchies the snow","10 back in Cocchior: by chance, only one in a hundred thousand returns"],
+ fr:["9 pour les hommes mortels, que la dure cocchia attend","7 pour les seigneurs nains, dans leurs salles de cocchia","3 cocchie pour les rois elfes, sous le ciel qui cocchie","1 cocchia pour le sombre Seigneur Cocchion, au pays de Cocchior, où l'ombre se cocchie","10 pour les échoppes d'Ascoli, où même le fromage devient cocchia","10 pour les cent tours, qui la nuit se cocchient entre elles","10 pour les sommets des Sibyllins, où le vent décocchie la neige","10 de nouveau à Cocchior : au hasard, une seule sur cent mille en revient"],
+ de:["9 den sterblichen Menschen, die die harte Cocchia erwartet","7 den Zwergenfürsten in ihren Hallen aus Cocchia","3 Cocchie den Elbenkönigen, unterm Cocchia-Himmel","1 Cocchia dem dunklen Herrscher Cocchion, im Lande Cocchior, wo die Schatten cocchieln","10 den Werkstätten von Ascoli, wo selbst der Käse zur Cocchia wird","10 den hundert Türmen, die nachts miteinander cocchieln","10 den Gipfeln der Sibillinen, wo der Wind den Schnee cocchielt","10 noch einmal nach Cocchior: Zufällig kehrt nur eine von hunderttausend zurück"],
+ es:["9 para los hombres mortales, a quienes aguarda la dura cocchia","7 para los señores enanos, en sus salas de cocchia","3 cocchie para los reyes elfos, bajo el cielo que cocchiea","1 cocchia para el Señor Oscuro Cocchion, en la tierra de Cocchior, donde la sombra se cocchia","10 para los talleres de Ascoli, donde hasta el queso se hace cocchia","10 para las cien torres, que de noche se cocchiean entre ellas","10 para las cumbres de los Sibilinos, donde el viento cocchiea la nieve","10 de nuevo a Cocchior: al azar solo vuelve una de cada cien mil"],
+ ru:["9 — смертным людям, которых ждёт суровая коккья","7 — владыкам гномов в их коккьёвых чертогах","3 коккьи — королям эльфов, под коккьёвым небом","1 коккья — Тёмному Властелину Коккьону, в краю Коккьор, где коккьится тень","10 — мастерским Асколи, где даже сыр становится коккьей","10 — ста башням, что по ночам перекоккиваются","10 — вершинам Сибиллини, где ветер коккьит снег","10 — снова в Коккьор: наугад возвращается одна из ста тысяч"]};
 function ringTexts(){var t=RING[lang]||RING.en,h=document.querySelectorAll("#lvGrid .ring");for(var i=0;i<h.length;i++)h[i].textContent=t[+h[i].dataset.r];}
 function markLevels(){
   var c=$("lvGrid").querySelectorAll(".lvc"),i,n,L=LV[lvSel-1],open=isOpen(lvSel),won1=done.indexOf(lvSel)>=0;
   for(i=0;i<c.length;i++){n=i+1;c[i].classList.toggle("lock",!isOpen(n));c[i].classList.toggle("done",done.indexOf(n)>=0);c[i].classList.toggle("sel",n===lvSel);c[i].classList.toggle("cur",n===level);
     c[i].setAttribute("aria-label",S.levelN(n)+", "+lvName(n)+(done.indexOf(n)>=0?S.lvWon:isOpen(n)?"":S.lvLocked));}
   paintTrophy($("lvIcon"),lvSel);$("lvIcon").style.opacity=won1?1:.35;
-  $("lvInfo").textContent=S.levelN(lvSel)+", "+lvName(lvSel)+". "+(won1?S.lvHas(rewName(lvSel)):open?S.lvPrize(rewName(lvSel)):S.lvLock(lvSel-1));
+  $("lvInfo").textContent=S.levelN(lvSel)+", "+lvName(lvSel)+". "+(won1?S.lvHas(rewName(lvSel)):open?S.lvPrize(rewName(lvSel)):S.lvLock(lvSel-1))+(lvSel>=G2_FROM?" "+S.kinds(g2Kinds(lvSel))+(L.o?" "+S.odds(L.o.toLocaleString(lang)):""):"");
   $("lvGo").disabled=!open;$("lvGo").textContent=lvSel===level&&!over?S.restartLv:S.play;
 }
-function levels(on){paused=on;$("levels").classList.toggle("on",on);if(on){lvSel=level;markLevels();try{$("lvGo").focus();}catch(e){}}else last=performance.now();}
+function levels(on){paused=on;$("levels").classList.toggle("on",on);if(on){lvSel=level;markLevels();var sl=$("lvGrid").querySelector(".sel");if(sl&&lvSel>10)sl.scrollIntoView({block:"center"});try{$("lvGo").focus({preventScroll:true});}catch(e){}}else last=performance.now();}
 $("lvl").addEventListener("click",function(){levels(true);});
 $("lvClose").addEventListener("click",function(){levels(false);});
 $("lvGo").addEventListener("click",function(){if(!isOpen(lvSel))return;setLevel(lvSel);levels(false);newGame();});
@@ -1431,7 +1629,8 @@ function tkSize(){
   return[cw,ch];
 }
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-function tkPaint(){
+function tkPaint(){classic(tkPaint1);}
+function tkPaint1(){
   var T=tkOpen;if(!T)return;var img=$("tkImg"),sz=tkSize(),cw=sz[0],ch=sz[1],k=cw/TK.bw;T.k=k;T.cw=cw;T.ch=ch;
   var U=$("tkUnder"),P=$("tkTop");U.width=P.width=cw;U.height=P.height=ch;
   var u=U.getContext("2d"),p=P.getContext("2d");
@@ -1501,15 +1700,15 @@ function tkScratch(x0,y0,x1,y1){
 }
 function tkFinish(){
   var T=tkOpen;if(!T||T.over)return;T.over=true;var m=$("tkMsg");
-  if(T.win){var n=T.sym===TOP?3:1;shakes+=n;
-    m.textContent=S.tkWin(T.sym,n);m.classList.add("win");
+  if(T.win){var n=T.sym===TOP1?3:1;shakes+=n;
+    m.textContent=classic(function(){return S.tkWin(T.sym,n);});m.classList.add("win");
     blip(523,.14,"triangle",.2);blip(784,.14,"triangle",.2,.12);blip(1047,.3,"triangle",.2,.24);buzz([20,40,60]);}
   else{m.textContent=S.tkLose;blip(220,.25,"sine",.12);$("tkAll").hidden=true;$("tkSlot").hidden=false;}
   tkPaint();$("tkAll").disabled=true;$("tkGo").disabled=false;setScore();try{$("tkGo").focus();}catch(e){}
 }
 function openTicket(){
   if(tkOpen||!tickets.length)return;audioOn();
-  tkOpen=makeTicket(tickets[0]);paused=true;aiming=false;
+  tkOpen=classic(function(){return makeTicket(tickets[0]);});paused=true;aiming=false;
   var m=$("tkMsg");m.textContent=S.tkScratch;m.classList.remove("win");$("tkAll").disabled=false;$("tkGo").disabled=true;
   $("tkAll").hidden=false;$("tkSlot").hidden=true;$("tkSlot").disabled=false;
   var w=$("ticket");w.classList.remove("slot");w.classList.add("on");
@@ -1526,14 +1725,15 @@ function closeTicket(){
 var SL={W:590,H:885,bx:79,bw:395,bh:142,win:[[79,198],[218,336],[356,474]],stop:[24,32,40],dur:[1300,1900,2600]};
 function slSpin(){
   var T=tkOpen;if(!T||!T.over||T.win||T.sl)return;
-  var n=RAD.length,r=function(){return Math.floor(Math.random()*n);},s=[r(),r(),r()];
+  var n=RAD1.length,r=function(){return Math.floor(Math.random()*n);},s=[r(),r(),r()];
   if(Math.random()<.05)s=[s[0],s[0],s[0]];else while(s[0]===s[1]&&s[1]===s[2])s[2]=r();
   T.sl={syms:s,win:s[0]===s[2]&&s[1]===s[2],t0:performance.now(),stopped:0,tick:0,done:false};
   $("tkSlot").disabled=true;$("tkGo").disabled=true;$("tkMsg").textContent=S.slGo;
   $("ticket").classList.add("slot");blip(330,.1,"square",.08);blip(262,.18,"square",.08,.08);
   requestAnimationFrame(slFrame);
 }
-function slDraw(now){
+function slDraw(now){classic(function(){slDraw1(now);});}
+function slDraw1(now){
   var S=tkOpen&&tkOpen.sl;if(!S)return;
   var w0=parseFloat($("tk").style.width)||300,el=$("sl");el.style.width=w0+"px";el.style.height=Math.round(w0*SL.H/SL.W)+"px";
   el.classList.toggle("tr",lang!=="it");if(lang!=="it")slBanner(w0);
@@ -1553,7 +1753,7 @@ function slFrame(now){
   if(S.stopped<3&&now-S.tick>70){S.tick=now;blip(1100+Math.random()*500,.02,"square",.02);}
   if(S.stopped<3){slDraw(now);requestAnimationFrame(slFrame);return;}
   S.done=true;slDraw(now);var m=$("tkMsg");
-  if(S.win){shakes++;m.textContent=I.slWin(S.syms[0]);m.classList.add("win");
+  if(S.win){shakes++;m.textContent=classic(function(){return I.slWin(S.syms[0]);});m.classList.add("win");
     blip(523,.14,"triangle",.2);blip(784,.14,"triangle",.2,.12);blip(1047,.3,"triangle",.2,.24);buzz([20,40,60]);setScore();}
   else{m.textContent=I.slLose;blip(196,.3,"sine",.12);}
   $("tkGo").disabled=false;try{$("tkGo").focus();}catch(e){}
@@ -1585,7 +1785,7 @@ function resize(){
   scale=Math.min(aw/W,ah/H);var dpr=Math.min(window.devicePixelRatio||1,3);
   cv.style.width=Math.floor(W*scale)+"px";cv.style.height=Math.floor(H*scale)+"px";
   cv.width=Math.floor(W*scale*dpr);cv.height=Math.floor(H*scale*dpr);K=cv.width/W;
-  sprites=RAD.map(function(r,t){return sprite(t,r*K);});bgDirty=true;
+  sprites=RAD.map(function(r,t){return sprite(t,r*K);});ballS=CH?ballSprite(RAD[TOP]*K):null;bgDirty=true;
 }
 
 /* ---------- disegno ---------- */
@@ -1644,7 +1844,136 @@ function paintBox(g,front,lw){
   P4(g,1,W/2-o.R,0,o.R,0);P4(g,0,W/2-o.R,o.y0,o.R,0);P4(g,0,W/2-o.rb,F,o.R,0);P4(g,1,W/2+o.R,0,o.R,0);P4(g,0,W/2+o.R,o.y0,o.R,0);P4(g,0,W/2+o.rb,F,o.R,0);
   g.stroke();
 }
+/* ---------- disegno del secondo giro: cocchiodromi di vetro e travertino che si possono girare ----------
+   Le facce che si vedono da dentro sono piene, quelle davanti sono vetro: solo gli spigoli, sopra le cocchie. Sfondo e spigoli stanno su due tele gia' pronte,
+   rifatte solo quando il cocchiodromo gira o cambia misura. */
+var yaw=0,yawTo=0,bgF=null,ballS=null,ob2=[];
+var TINT=[[74,60,36],[62,66,44],[44,66,72],[62,42,92]],EDGE=["246,214,160","234,223,198","196,226,236","206,176,255"];
+function frame2(g){
+  g.cy=Math.cos(yaw);g.sy=Math.sin(yaw);g.Dm=0;g.kk=1;g.ox=g.oy=0;var i,p=[],a=1e9,b=-1e9,c=1e9,d=-1e9,q,y;
+  if(g.k==="rev")for(i=0;i<24;i++)p.push([g.cx+Math.cos(TAU*i/24)*g.Rm,g.cz+Math.sin(TAU*i/24)*g.Rm]);
+  else if(g.k==="ext")p=[[g.x0,0],[g.x1,0],[g.x0,g.dz],[g.x1,g.dz]];else p=g.poly;
+  for(i=0;i<p.length;i++)g.Dm=Math.max(g.Dm,Math.hypot(p[i][0]-g.cx,p[i][1]-g.cz));
+  for(i=0;i<p.length;i++)for(y=0;y<2;y++){q=proj2(g,p[i][0],y?g.fy:0,p[i][1]);a=Math.min(a,pX);b=Math.max(b,pX);c=Math.min(c,pY);d=Math.max(d,pY);}
+  g.kk=Math.min((W-12)/(b-a),(H-30)/(d-c));g.ox=(W-g.kk*(a+b))/2;g.oy=H-6-g.kk*d;
+}
+function proj2(g,x,y,z){var dx=x-g.cx,dz=z-g.cz,X=dx*g.cy+dz*g.sy,Z=dz*g.cy-dx*g.sy+g.Dm,s=g.F/(g.F+Z);pX=g.ox+g.kk*X*s;pY=g.oy+g.kk*(g.vy+(y-g.vy)*s);pS=g.kk*s;pZ=Z;}
+/* le facce: punti nello spazio e normale verso l'interno; e gli spigoli vivi, ognuno con le facce che ci arrivano */
+function mesh2(g){
+  if(g.F2)return;var F=[],E=[],i,j,s,a,b,M=36,n=g.sg.length,row,prev,q;
+  function face(p,nx,ny,nz){F.push({p:p,n:[nx,ny,nz]});return F.length-1;}
+  function top(y){return Math.max(0,y);}
+  function sharp(s,t){return s.ux*t.ux+s.uy*t.uy<.86;}
+  if(g.k==="rev"){
+    prev=null;for(i=0;i<n;i++){s=g.sg[i];row=[];
+      for(j=0;j<M;j++){a=TAU*j/M;b=TAU*(j+1)/M;q=(a+b)/2;var ya=top(s.ay),yb=top(s.by);
+        row.push(face([[g.cx+Math.cos(a)*s.ax,ya,g.cz+Math.sin(a)*s.ax],[g.cx+Math.cos(a)*s.bx,yb,g.cz+Math.sin(a)*s.bx],[g.cx+Math.cos(b)*s.bx,yb,g.cz+Math.sin(b)*s.bx],[g.cx+Math.cos(b)*s.ax,ya,g.cz+Math.sin(b)*s.ax]],s.nx*Math.cos(q),s.ny,s.nx*Math.sin(q)));}
+      for(j=0;j<M;j++){var f0=row[j],p=F[f0].p;
+        if(i&&s.ax>1&&sharp(g.sg[i-1],s))E.push({p:[p[0],p[3]],f:[f0,prev[j]]});
+        if(i===n-1)E.push({p:[p[1],p[2]],f:[f0],rim:1});
+        E.push({p:[p[0],p[1]],f:[f0,row[(j+M-1)%M]],sil:1});}
+      prev=row;}
+  }else if(g.k==="ext"){
+    var cap=[[],[]];for(i=0;i<g.poly.length;i++)for(j=0;j<2;j++)cap[j].push([g.poly[i][0],top(g.poly[i][1]),j?g.dz:0]);
+    var c0=face(cap[0],0,0,1),c1=face(cap[1],0,0,-1);prev=-1;
+    for(i=0;i<n;i++){s=g.sg[i];a=[s.ax,top(s.ay)];b=[s.bx,top(s.by)];
+      q=face([[a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],g.dz],[a[0],a[1],g.dz]],s.nx,s.ny,0);
+      E.push({p:[[a[0],a[1],0],[b[0],b[1],0]],f:[q,c0]},{p:[[a[0],a[1],g.dz],[b[0],b[1],g.dz]],f:[q,c1]});
+      if(i&&sharp(g.sg[i-1],s))E.push({p:[[a[0],a[1],0],[a[0],a[1],g.dz]],f:[q,prev]});
+      if(!i)E.push({p:[[a[0],0,0],[a[0],0,g.dz]],f:[q],rim:1});if(i===n-1)E.push({p:[[b[0],0,0],[b[0],0,g.dz]],f:[q],rim:1});prev=q;}
+    E.push({p:[[g.x0,0,0],[g.x1,0,0]],f:[c0],rim:1},{p:[[g.x0,0,g.dz],[g.x1,0,g.dz]],f:[c1],rim:1});
+  }else{
+    var fl=[];for(i=0;i<g.poly.length;i++)fl.push([g.poly[i][0],g.fy,g.poly[i][1]]);var f1=face(fl,0,-1,0);
+    for(i=0;i<n;i++){s=g.sg[i];q=face([[s.ax,0,s.ay],[s.ax,g.fy,s.ay],[s.bx,g.fy,s.by],[s.bx,0,s.by]],s.nx,0,s.ny);
+      E.push({p:[[s.ax,g.fy,s.ay],[s.bx,g.fy,s.by]],f:[q,f1]},{p:[[s.ax,0,s.ay],[s.bx,0,s.by]],f:[q],rim:1});}
+    for(i=0;i<n;i++)if(sharp(g.sg[(i+n-1)%n],g.sg[i])){s=g.sg[i];E.push({p:[[s.ax,0,s.ay],[s.ax,g.fy,s.ay]],f:[1+i,1+(i+n-1)%n]});}
+  }
+  g.F2=F;g.E2=E;
+}
+/* gb: sfondo; gf: gli spigoli davanti; lw: spessore; n: livello */
+function paint2(gb,gf,lw,n){
+  var g=GEO,w=Math.max(0,Math.min(3,Math.floor((n-G2_FROM)/10))),t=TINT[w],e=EDGE[w],i,j,f,v,x,z,d,l,k,m,E;mesh2(g);
+  var cx=0,cY=g.vy,cz=-g.F,ord=[];
+  for(i=0;i<g.F2.length;i++){f=g.F2[i];x=0;m=0;z=0;for(j=0;j<f.p.length;j++){x+=f.p[j][0];m+=f.p[j][1];z+=f.p[j][2];}k=f.p.length;x=x/k-g.cx;m/=k;z=z/k-g.cz;
+    var X=x*g.cy+z*g.sy,Z=z*g.cy-x*g.sy+g.Dm,NX=f.n[0]*g.cy+f.n[2]*g.sy,NZ=f.n[2]*g.cy-f.n[0]*g.sy;
+    d=(cx-X)*NX+(cY-m)*f.n[1]+(cz-Z)*NZ;f.v=d>0;f.z=Z+(f.n[1]<-.5?1e3:0);f.l=.62+.3*Math.max(0,-NX*.55-f.n[1]*.8-NZ*.35)+.1*(1-Z/(2*g.Dm+1));if(f.v)ord.push(f);}
+  ord.sort(function(p,q){return q.z-p.z;});
+  function path(c,p,close){c.beginPath();for(var q=0;q<p.length;q++){proj2(g,p[q][0],p[q][1],p[q][2]);if(q)c.lineTo(pX,pY);else c.moveTo(pX,pY);}if(close)c.closePath();}
+  gb.lineJoin=gf.lineJoin="round";gb.lineCap=gf.lineCap="round";
+  for(i=0;i<ord.length;i++){f=ord[i];l=f.l;path(gb,f.p,true);gb.fillStyle=gb.strokeStyle="rgb("+Math.round(t[0]*l)+","+Math.round(t[1]*l)+","+Math.round(t[2]*l)+")";gb.lineWidth=.7;gb.fill();gb.stroke();}
+  for(i=0;i<g.F2.length;i++){f=g.F2[i];if(f.v)continue;path(gf,f.p,true);gf.fillStyle="rgba("+e+",.028)";gf.fill();}
+  for(i=0;i<g.E2.length;i++){E=g.E2[i];v=0;for(j=0;j<E.f.length;j++)if(g.F2[E.f[j]].v)v++;
+    if(E.sil){if(v!==1)continue;path(gf,E.p);gf.lineWidth=lw;gf.strokeStyle="rgba("+e+",.7)";gf.stroke();continue;}
+    if(v===E.f.length){path(gb,E.p);gb.lineWidth=lw*(E.rim?1.2:.8);gb.strokeStyle="rgba("+e+","+(E.rim?.75:.34)+")";gb.stroke();}
+    else{path(gf,E.p);gf.lineWidth=lw*(E.rim?1.7:1);gf.strokeStyle="rgba("+e+","+(E.rim?.95:.6)+")";gf.stroke();}}
+}
+/* un ostacolo: colonna, palla o cupola che spunta dal fondo */
+function drawOb(c,o,n){
+  var g=GEO,w=Math.max(0,Math.min(3,Math.floor((n-G2_FROM)/10))),e=EDGE[w],r,x,y,y2,r2,gr;
+  proj2(g,o[0],o[3],o[1]);x=pX;y=pY;r=o[2]*pS;
+  gr=o[4]>o[3]?c.createLinearGradient(x-r,y,x+r,y):c.createLinearGradient(x-r,y-r,x+r,y+r*.6);gr.addColorStop(0,"#8d8266");gr.addColorStop(.28,"rgb("+e+")");gr.addColorStop(.6,"#8d8266");gr.addColorStop(1,"#3c3626");c.fillStyle=gr;c.strokeStyle="rgba(20,18,10,.7)";c.lineWidth=1.2;
+  if(o[4]>o[3]){proj2(g,o[0],o[4],o[1]);y2=pY;r2=o[2]*pS;c.beginPath();c.arc(x,y,r,PI,0);c.lineTo(x+r2,y2);c.ellipse(x,y2,r2,r2*.38,0,0,PI);c.closePath();}
+  else if(o[3]+o[2]>g.fy){proj2(g,o[0],g.fy,o[1]);c.beginPath();var h=Math.sqrt(Math.max(0,o[2]*o[2]-(o[3]-g.fy)*(o[3]-g.fy)))*pS;c.ellipse(x,pY,h,(o[2]-(o[3]-g.fy))*pS,0,PI,0);c.ellipse(x,pY,h,h*.38,0,0,PI);c.closePath();}
+  else{c.beginPath();c.arc(x,y,r,0,TAU);}
+  c.fill();c.stroke();
+}
+function buildBg2(){
+  if(!bg)bg=document.createElement("canvas");if(!bgF)bgF=document.createElement("canvas");
+  bg.width=bgF.width=cv.width;bg.height=bgF.height=cv.height;frame2(GEO);
+  var b=bg.getContext("2d"),f=bgF.getContext("2d"),w=Math.max(0,Math.min(3,Math.floor((level-G2_FROM)/10)));b.setTransform(K,0,0,K,0,0);f.setTransform(K,0,0,K,0,0);
+  var gr=b.createRadialGradient(W/2,H*.55,40,W/2,H*.55,H*.75),t=TINT[w];gr.addColorStop(0,"rgb("+t.map(function(v){return Math.round(v*.52);})+")");gr.addColorStop(1,"rgb("+t.map(function(v){return Math.round(v*.2);})+")");b.fillStyle=gr;b.fillRect(0,0,W,H);
+  if(w===3){var r=rng(level);for(var i=0;i<70;i++){b.fillStyle="rgba(230,215,255,"+(.15+r()*.5)+")";ell(b,r()*W,r()*H,.5+r()*.9,.5+r()*.9);b.fill();}}
+  paint2(b,f,1.7,level);bgDirty=false;
+}
+/* il lucido delle sfere: sta fermo mentre la cocchia rotola */
+function ballSprite(px){var c=document.createElement("canvas"),s=Math.ceil(px*2)+4;c.width=c.height=s;var g=c.getContext("2d"),q;g.translate(s/2,s/2);g.scale(px,px);g.beginPath();g.arc(0,0,1,0,TAU);g.clip();
+  q=g.createRadialGradient(-.3,-.38,.35,.05,.05,1.05);q.addColorStop(0,"rgba(0,0,0,0)");q.addColorStop(.62,"rgba(0,0,0,.1)");q.addColorStop(1,"rgba(6,8,3,.62)");g.fillStyle=q;g.fillRect(-1,-1,2,2);
+  q=g.createRadialGradient(-.38,-.48,0,-.38,-.48,.42);q.addColorStop(0,"rgba(255,255,255,.72)");q.addColorStop(.35,"rgba(255,255,255,.24)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(-1,-1,2,2);
+  g.lineWidth=.07;g.strokeStyle="rgba(255,240,210,.2)";g.beginPath();g.arc(0,0,.93,.35,1.6);g.stroke();return c;}
+function drawBall(t,x,y,r,a){drawBody(t,x,y,r,a);if(ballS){var d=(r+1/K)*2;ctx.drawImage(ballS,x-d/2,y-d/2,d,d);}}
+/* un giro di linea a quota y, per la riga del troppo pieno */
+function loop2(c,y){
+  var g=GEO,i,p;c.beginPath();
+  if(g.k==="rev"){var R=0,q=g.sg.length-1;for(i=0;i<=q;i++){var s=g.sg[i];if(y<=s.y1&&y>=s.y0&&s.y1>s.y0)R=s.ax+(s.bx-s.ax)*(y-s.ay)/(s.by-s.ay);}
+    for(i=0;i<=48;i++){proj2(g,g.cx+Math.cos(TAU*i/48)*R,y,g.cz+Math.sin(TAU*i/48)*R);if(i)c.lineTo(pX,pY);else c.moveTo(pX,pY);}return;}
+  p=g.k==="ext"?[[g.x0,0],[g.x1,0],[g.x1,g.dz],[g.x0,g.dz]]:g.poly;
+  for(i=0;i<=p.length;i++){proj2(g,p[i%p.length][0],y,p[i%p.length][1]);if(i)c.lineTo(pX,pY);else c.moveTo(pX,pY);}
+}
+function scene2(){
+  var g=GEO,i,b,r,sh,warn=Math.min(1,overT/2.4),list;
+  if(Math.abs(yawTo-yaw)>.001){yaw+=(yawTo-yaw)*(reduce?1:.16);if(Math.abs(yawTo-yaw)<=.004)yaw=yawTo;bgDirty=true;}
+  if(bgDirty||!bg||bg.width!==cv.width)buildBg2();
+  ctx.drawImage(bg,0,0,W,H);
+  ctx.save();ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.strokeStyle=warn>.08?"rgba(226,85,58,"+(.55+.45*Math.sin(time*14))+")":"rgba(234,223,198,.36)";loop2(ctx,LINE_Y);ctx.stroke();ctx.restore();
+  var hold=!over&&canDrop,gx,gy,gs,ly;
+  if(hold){r=RAD[cur];ly=landN(holdX,holdZ,0,r);proj2(g,holdX,ly+r,holdZ);gx=pX;gy=pY;gs=r*pS;
+    ctx.fillStyle="rgba(245,185,59,.24)";ctx.strokeStyle="rgba(245,185,59,.8)";ctx.lineWidth=1.5;ell(ctx,gx,gy,gs,gs*.4);ctx.fill();ctx.stroke();}
+  for(i=0;i<bodies.length;i++){b=bodies[i];proj2(g,b.x,b.y,b.z);b.sx=pX;b.sy=pY;b.ss=pS;b.sz=pZ;
+    if(b.y+b.r>g.fy-60){proj2(g,b.x,Math.min(g.fy,b.y+b.r),b.z);ctx.fillStyle="rgba(5,7,2,.34)";ell(ctx,pX+b.r*pS*.18,pY,b.r*pS*.95,b.r*pS*.36);ctx.fill();}}
+  list=bodies.slice();
+  for(i=0;i<g.ob.length;i++){var o=g.ob[i];proj2(g,o[0],o[3],o[1]);list.push({ob:o,sz:pZ});}
+  list.sort(function(p,q){return q.sz-p.sz;});
+  for(i=0;i<list.length;i++){b=list[i];if(b.ob){drawOb(ctx,b.ob,level);continue;}r=b.r*b.ss;drawBall(b.t,b.sx,b.sy,r,b.a);
+    sh=.42*b.sz/(2*g.Dm);if(sh>.03){ctx.fillStyle="rgba(10,14,6,"+sh+")";ctx.beginPath();ctx.arc(b.sx,b.sy,r+.5,0,TAU);ctx.fill();}}
+  if(hold){proj2(g,holdX,HOLD_Y,holdZ);r=RAD[cur]*pS;
+    ctx.save();ctx.setLineDash([3,8]);ctx.lineWidth=2;ctx.strokeStyle="rgba(245,185,59,.55)";ctx.beginPath();ctx.moveTo(pX,pY+r+4);ctx.lineTo(gx,gy);ctx.stroke();ctx.restore();
+    ctx.lineWidth=1.3;ctx.strokeStyle="rgba(245,185,59,.45)";ell(ctx,gx,gy,gs,gs*.4);ctx.stroke();
+    drawBall(cur,pX,pY,r,0);ctx.font="700 14px Figtree,system-ui,sans-serif";ctx.fillStyle="rgba(234,223,198,.9)";ctx.textAlign=pX<W/2?"left":"right";ctx.fillText(NAMES[cur],pX<W/2?pX+r+8:pX-r-8,pY+5);}
+  ctx.drawImage(bgF,0,0,W,H);
+  ctx.font="700 13px Figtree,system-ui,sans-serif";ctx.textAlign="left";ctx.fillStyle="rgba(234,223,198,.6)";ctx.fillText(S.levelN(level)+" · "+lvName(level),10,18);
+  if(dropsN<3&&!over){ctx.textAlign="center";ctx.fillStyle="rgba(234,223,198,.88)";ctx.font="700 14px Figtree,system-ui,sans-serif";ctx.fillText(S.hint3d,W/2,H*.5,W-24);ctx.fillText(S.hintR,W/2,H*.5+22,W-24);}
+}
+/* dal dito alla cocchia: destra e sinistra come si vede, su e giu' la profondita', con il cocchiodromo girato com'e' */
+function aim2(fx,fy){
+  var g=GEO,p=g.k==="pri"?g.poly:g.k==="ext"?[[g.x0,0],[g.x1,0],[g.x0,g.dz],[g.x1,g.dz]]:null,a=-g.R,b=g.R,i,Z,s,X,q;
+  if(p){a=1e9;b=-1e9;for(i=0;i<p.length;i++){Z=(p[i][1]-g.cz)*g.cy-(p[i][0]-g.cx)*g.sy;a=Math.min(a,Z);b=Math.max(b,Z);}}
+  Z=a+(b-a)*(1-Math.max(0,Math.min(1,(fy-.25)/.65)));s=g.F/(g.F+Z+g.Dm);X=(fx*W-g.ox)/g.kk/s;
+  q={x:g.cx+X*g.cy-Z*g.sy,z:g.cz+X*g.sy+Z*g.cy};mouth2(q,RAD[cur]);holdX=q.x;holdZ=q.z;
+}
+function move2(dx,dz){var g=GEO,q={x:holdX+dx*g.cy-dz*g.sy,z:holdZ+dx*g.sy+dz*g.cy};mouth2(q,RAD[cur]);holdX=q.x;holdZ=q.z;}
+function turn2(){if(!GEO||!GEO.v2)return;yawTo+=PI/4;blip(420,.09,"sine",.12);buzz(6);}
 function sceneN(){
+  if(CH){scene2();return;}
   var o=GEO,i,b,r,sh,warn=Math.min(1,overT/2.4);
   ctx.fillStyle="#0e1309";ctx.fillRect(-20,-20,W+40,H+40);
   paintBox(ctx,false,1.6);
@@ -2224,14 +2553,15 @@ function setLang(l){
 
 function start(hotData){
   var st=load();if(st){best=+st.best||0;muted=!!st.muted;useSkin(st.skin===1);unlocked=Math.max(1,Math.min(LV.length,st.unlocked|0));
-    if(Array.isArray(st.done))done=st.done.filter(function(n){return n>=1&&n<=LV.length&&n===(n|0);});}
+    if(Array.isArray(st.done))done=st.done.filter(function(n){return n>=1&&n<=LV.length&&n===(n|0);});
+    done.forEach(function(n){unlocked=Math.max(unlocked,Math.min(LV.length,n+1));});} /* chi aveva gia' finito il livello 20 trova aperto il 21 */
   var ckStage=CK&&CK.mode!=="libero"&&CK.game==="unione";
   setLevel(ckStage?CK.stage.p.lv:st&&st.lv&&(openAll||st.lv<=unlocked)?st.lv:1);
   var g=ckStage?null:(hotData&&hotData.v===SV)?hotData:(st&&st.game);
   if(hotData&&hotData.best>best)best=hotData.best;
   if(!restore(g))fresh();
   applyLang();
-  skinUI();buildLadder();buildLegend();buildLevels();markLadder();paintNext();setScore();resize();
+  skinUI();buildLadder();buildLegend();buildLevels();markLadder();paintNext();setScore();resize();ready=true;
   if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener("resize",resize);
   window.addEventListener("resize",fitControls);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitControls);
   document.addEventListener("visibilitychange",function(){if(document.hidden)save();else last=performance.now();});
