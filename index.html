@@ -804,7 +804,7 @@ function pickLang(){
 }
 var lang=pickLang(),S=I18N[lang];
 
-/* ---------- livelli: i primi 20 cocchiodromi (dal 21 al 60: il secondo giro, piu' sotto) ----------
+/* ---------- livelli: i primi 20 cocchiodromi (dal 21 al 100: il secondo e il terzo giro, piu' sotto) ----------
    Ogni forma e' il contorno interno, dalla parete sinistra al fondo alla parete destra; la bocca resta sempre larga uguale.
    Dall'1 al 16 il livello n toglie l'n% di spazio sotto la linea. Il 17, il 18 e il 19 sono a tre dimensioni (vasca, cilindro, imbuto), il 20 a quattro (tesseratto): li' il fondo e' alzato di quanto toglie l'1% del volume sotto la linea.
    Ordine e misure vengono da un giocatore automatico: tante partite per forma, con la stessa strategia, e i punti medi che scendono da un livello all'altro. */
@@ -839,22 +839,25 @@ var LV=[
  {n:"Vasca",k:"box",dz:200,fy:357.5},{n:"Cilindro",k:"rev",R:130,fy:456.5},{n:"Imbuto",k:"rev",R:200,rb:25,y0:140,fy:517.3},{n:"Tesseratto",k:"box",x0:100,x1:300,dz:200,du:200,fy:517.9}
 ];
 function shapeOf(L){return SH[L.s||L.n](L.p,L.q);}
-/* ---------- il secondo giro: i livelli dal 21 al 60, tutti in 3D ----------
+/* ---------- il secondo e il terzo giro: i livelli dal 21 al 100, tutti in 3D ----------
    La catena non e' piu' di 15 cocchie: parte da 16 (le animate piu' il formaggio) e ogni due livelli entra una cocchia inanimata, fino a 32.
    Tre famiglie di cocchiodromi, tutte fatte con lo stesso profilo di segmenti dei livelli piatti:
      rev  solido di rotazione: pr e' il profilo (distanza dall'asse, altezza) dal centro del fondo alla bocca
      ext  una forma piatta tirata in profondita': pr e' il contorno (x, altezza) da sinistra a destra, dz la profondita'
      pri  pareti dritte su una pianta qualunque: pl e' la pianta (x, z), fy il fondo
-   In piu', se servono: ob ostacoli fissi [x, z, raggio, y dall'alto, y in basso] (se le due y sono uguali e' una palla, se no una colonna),
+   In piu', se servono: ob ostacoli [x, z, raggio, y dall'alto, y in basso] (se le due y sono uguali e' una palla, se no una colonna), che con altri
+   cinque numeri si muovono [.., quanto in x, quanto in z, quanto in y, periodo in secondi, fase] (z e y un quarto di giro dopo x: insieme fanno un giro),
    g gravita', tx/tz pendenza, os e op spinta che va e viene (forza, periodo), sw giostra, re rimbalzo, mu attrito.
    m e' la misura delle cocchie del livello: l'ha scelta il Monte Carlo (strumenti/montecarlo) perche' giocando a caso si vinca
-   una volta su o: da 1 su 3 al livello 21 a 1 su 100.000 al livello 60. */
+   una volta su o: da 1 su 3 al livello 21 a 1 su 100.000 al livello 60; il terzo giro riparte da 1 su 100 al 61 e arriva a 1 su 100.000 al 100. */
 function circ(cx,cz,R,n,a0){var o=[];for(var i=0;i<n;i++){var a=(a0||0)-TAU*i/n;o.push([cx+Math.cos(a)*R,cz+Math.sin(a)*R]);}return o;}
 function rect(w,d){return[[200-w/2,0],[200-w/2,d],[200+w/2,d],[200+w/2,0]];}
 function star(cx,cz,R,r,n){var o=[];for(var i=0;i<2*n;i++){var a=PI/2-PI*i/n,q=i%2?r:R;o.push([cx+Math.cos(a)*q,cz+Math.sin(a)*q]);}return o;}
 /* la pianta della Cocchia madre: un ventaglio a sei costole */
 function fan(){var o=[[165,20],[235,20]],p=[],i,a;for(i=0;i<=18;i++){a=-.42+(PI+.84)*i/18;var q=172+16*Math.abs(Math.sin(i/18*PI*6));p.push([200+Math.cos(a)*q,150+Math.sin(a)*q]);}
   return[o[0]].concat(p.reverse(),[o[1]]);}
+/* un fondo a onde: n creste, alte a, attorno a quota y */
+function wave(y,a,n,k){var o=[];for(var i=0;i<=k;i++)o.push([W*i/k,y+a*Math.cos(TAU*n*i/k+PI)]);return o;}
 var G2_FROM=21,LV2=[
  /* nelle botteghe */
  {n:"Boccale",k:"rev",pr:[[0,470],[150,470]],m:1.172,o:3},
@@ -899,7 +902,51 @@ var G2_FROM=21,LV2=[
  {n:"Stella",k:"pri",pl:star(200,190,215,130,5),fy:495,m:1.084,o:45000},
  {n:"Marea",k:"ext",pr:arcP(200,300,200,215,PI,0,16),dz:230,os:380,op:9,m:1.156,o:59000},
  {n:"Clessidra di Cocchior",k:"rev",pr:[[0,515],[178,515],[178,440],[104,335],[178,225]],m:1.174,o:77000},
- {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7,m:1.139,o:100000}
+ {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7,m:1.139,o:100000},
+ /* il terzo giro. Il mare */
+ {n:"Scoglio",k:"rev",pr:[[0,430],[60,440],[110,495],[185,505]]},
+ {n:"Faro",k:"pri",pl:circ(200,150,150,10,0),fy:515},
+ {n:"Barca",k:"ext",pr:[[10,290],[60,430],[150,500],[250,500],[340,430],[390,290]],dz:220},
+ {n:"Onda",k:"ext",pr:wave(470,32,2,20),dz:220},
+ {n:"Rete",k:"pri",pl:rect(370,270),fy:485,ob:[[95,75,24,488,488],[200,75,24,488,488],[305,75,24,488,488],[148,195,24,488,488],[252,195,24,488,488]]},
+ {n:"Conchiglia",k:"ext",pr:arcP(66.5,445,74.6,60,PI*.85,PI*.15,8).concat(arcP(200,455,74.6,60,PI*.85,PI*.15,8),arcP(333.5,445,74.6,60,PI*.85,PI*.15,8)),dz:230},
+ {n:"Pontile",k:"pri",pl:rect(384,250),fy:490,ob:[[90,60,13,320,490],[200,60,13,320,490],[310,60,13,320,490],[90,190,13,320,490],[200,190,13,320,490],[310,190,13,320,490]]},
+ {n:"Boa",k:"rev",pr:[[0,500],[175,500]],ob:[[200,175,40,400,400,0,0,55,9,0]]},
+ {n:"Mareggiata",k:"ext",pr:arcP(200,330,200,175,PI,0,14),dz:220,os:300,op:4},
+ {n:"Abisso",k:"rev",pr:[[0,520],[95,520],[125,400],[188,320]]},
+ /* il luna park */
+ {n:"Montagne russe",k:"ext",pr:[[0,360],[90,500],[180,420],[290,510],[400,380]],dz:220},
+ {n:"Autoscontro",k:"pri",pl:[[40,0],[5,40],[5,240],[40,280],[360,280],[395,240],[395,40],[360,0]],fy:475,re:.5,ob:[[200,80,32,470,470,110,0,0,11,0],[200,200,32,470,470,110,0,0,11,.5]]},
+ {n:"Pendolo",k:"ext",pr:[[20,495],[380,495]],dz:250,ob:[[200,125,34,300,300,115,0,0,8,0]]},
+ {n:"Ascensore",k:"pri",pl:rect(310,280),fy:510,ob:[[200,140,55,450,700,0,0,40,12,0]]},
+ {n:"Frullatore",k:"rev",pr:[[0,470],[60,500],[130,500],[178,340]],sw:700},
+ {n:"Casa stregata",k:"pri",pl:[[60,0],[10,140],[90,300],[260,325],[390,210],[330,15]],fy:490,tx:220,tz:140},
+ {n:"Tagadà",k:"rev",pr:[[0,490],[100,480],[185,430]],os:500,op:3,re:.4},
+ {n:"Tiro a segno",k:"pri",pl:rect(384,270),fy:490,ob:[[200,50,20,300,300,140,0,0,9,0],[200,135,20,390,390,140,0,0,9,.5],[200,220,20,300,300,140,0,0,9,.25]]},
+ {n:"Acquascivolo",k:"ext",pr:[[0,330],[150,410],[250,410],[400,510]],dz:240,mu:0},
+ {n:"Ruota panoramica",k:"ext",pr:[[20,505],[380,505]],dz:250,ob:[[200,125,24,390,390,115,0,70,18,0],[200,125,24,390,390,115,0,70,18,.25],[200,125,24,390,390,115,0,70,18,.5],[200,125,24,390,390,115,0,70,18,.75]]},
+ /* lo spazio */
+ {n:"Asteroide",k:"pri",pl:[[120,0],[30,60],[10,190],[80,300],[190,330],[330,310],[392,200],[370,70],[270,10]],fy:480,g:700,ob:[[130,120,45,490,490],[270,210,55,500,500]]},
+ {n:"Marte",k:"ext",pr:[[0,430],[75,500],[140,430],[245,430],[320,510],[400,440]],dz:230,g:950},
+ {n:"Cometa",k:"pri",pl:rect(360,280),fy:490,ob:[[200,140,28,340,340,135,95,0,7,0]]},
+ {n:"Saturno",k:"rev",pr:[[0,490],[185,490]],g:1300,ob:[[200,185,20,410,410,115,115,0,20,0],[200,185,20,410,410,115,115,0,20,.25],[200,185,20,410,410,115,115,0,20,.5],[200,185,20,410,410,115,115,0,20,.75]]},
+ {n:"Giove",k:"rev",pr:arcP(0,310,190,200,PI/2,0,14),g:2600},
+ {n:"Razzo",k:"rev",pr:[[0,520],[75,520],[145,430]],g:1200,os:260,op:5},
+ {n:"Stazione orbitale",k:"pri",pl:[[0,0],[0,175],[105,175],[105,335],[295,335],[295,175],[W,175],[W,0]],fy:480,g:480},
+ {n:"Pulsar",k:"rev",pr:[[0,495],[180,495]],ob:[[200,180,50,480,480,0,0,55,5,0]]},
+ {n:"Nebulosa",k:"pri",pl:star(200,185,200,150,7),fy:495,g:850,sw:300},
+ {n:"Buco nero",k:"rev",pr:[[0,520],[55,520],[95,440],[190,340]],sw:900},
+ /* le leggende */
+ {n:"Labirinto",k:"pri",pl:[[0,0],[0,330],[255,330],[255,235],[275,235],[275,330],[W,330],[W,0],[145,0],[145,95],[125,95],[125,0]],fy:490},
+ {n:"Colosseo",k:"rev",pr:[[0,510],[95,510],[95,470],[130,470],[130,425],[163,425],[163,375],[196,375]]},
+ {n:"Piramide",k:"rev",pr:[[0,400],[125,505],[190,505]]},
+ {n:"Drago",k:"ext",pr:[[0,460],[50,505],[100,445],[150,505],[200,445],[250,505],[300,445],[350,505],[W,460]],dz:240},
+ {n:"Kraken",k:"pri",pl:rect(384,290),fy:495,ob:[[80,70,13,370,700,28,0,0,8,0],[200,60,13,340,700,28,0,0,8,.3],[320,70,13,370,700,28,0,0,8,.6],[80,220,13,370,700,28,0,0,8,.5],[200,230,13,340,700,28,0,0,8,.8],[320,220,13,370,700,28,0,0,8,.1]]},
+ {n:"Averno",k:"ext",pr:[[0,280],[170,515],[230,515],[W,280]],dz:250,os:320,op:8},
+ {n:"Torre di Babele",k:"rev",pr:[[0,410],[45,410],[45,445],[85,445],[85,480],[120,480],[120,510],[195,510]]},
+ {n:"Macchina del tempo",k:"pri",pl:circ(200,180,180,12,0),fy:495,sw:-400,os:200,op:6,ob:[[200,180,22,400,400,95,95,0,10,0],[200,180,22,400,400,95,95,0,10,.5]]},
+ {n:"Occhio di Cocchion",k:"ext",pr:arcP(200,330,200,185,PI,0,16),dz:250,ob:[[200,125,36,430,430,100,0,0,9,0]]},
+ {n:"Cocchia eterna",k:"pri",pl:fan(),fy:505,os:180,op:7,ob:[[200,150,18,330,505],[200,150,18,430,430,100,100,0,14,0],[200,150,18,430,430,100,100,0,14,.5]]}
 ];
 /* la catena: per ogni livello quali delle 32 cocchie ci sono, dalla piu' piccola alla piu' grossa.
    In ogni coppia l'inanimata viene prima dell'animata; le inanimate entrano nell'ordine di G2_IN. Il rango 15 e' il formaggio, il 14 la Cocchia d'oro. */
@@ -911,7 +958,7 @@ LV=LV.concat(LV2);
 /* ---------- la versione 2D dei livelli a tre (e quattro) dimensioni ----------
    Ogni livello dal 17 in su si puo' giocare anche piatto: si sceglie nella finestra dei Livelli.
    Dal 17 al 20 la forma e' piatta come nei primi 16 e toglie lo stesso n% di spazio sotto la linea.
-   Dal 21 in su resta la fisica del secondo giro, con tutte le cocchie sullo stesso piano (z non cambia mai): stessa catena, stesse regole.
+   Dal 21 in su resta la fisica del 3D, con tutte le cocchie sullo stesso piano (z non cambia mai): stessa catena, stesse regole.
      rev  la sagoma e' il profilo con il suo specchio; ext e' gia' un contorno; per le piante (pri) il contorno e' qui sotto, in pr
      ob   gli ostacoli messi sul piano [x, 200, raggio, y dall'alto, y in basso]; os e op al posto della giostra, che di piatto non gira ma dondola
    M2 e' la misura delle cocchie nella versione 2D, scelta dal Monte Carlo sugli stessi obiettivi di quella 3D. */
@@ -924,7 +971,21 @@ var FL2={
  Luna:{pr:[[25,400],[75,470],[325,470],[375,400]],ob:[[120,200,42,478,478],[270,200,50,482,482]]},Giostra:{os:420,op:4},Molla:{pr:[[55,480],[345,480]]},
  Croce:{pr:[[20,330],[130,330],[130,510],[270,510],[270,330],[380,330]]},Flipper:{pr:[[20,500],[380,500]],ob:[[100,200,15,300,300],[300,200,15,300,300],[200,200,15,390,390]]},
  Stella:{pr:[[10,300],[95,380],[70,510],[200,440],[330,510],[305,380],[390,300]]},
- "Cocchia madre":{pr:(function(){var o=[],i,a,q;for(i=0;i<=24;i++){a=PI-PI*i/24;q=172+18*Math.abs(Math.sin(i/24*PI*6));o.push([200+Math.cos(a)*q,320+Math.sin(a)*q]);}return o;})(),ob:[[200,200,18,390,510]]}
+ "Cocchia madre":{pr:(function(){var o=[],i,a,q;for(i=0;i<=24;i++){a=PI-PI*i/24;q=172+18*Math.abs(Math.sin(i/24*PI*6));o.push([200+Math.cos(a)*q,320+Math.sin(a)*q]);}return o;})(),ob:[[200,200,18,390,510]]},
+ Faro:{pr:[[50,515],[350,515]]},Rete:{pr:[[15,485],[385,485]],ob:[[95,200,24,488,488],[200,200,24,488,488],[305,200,24,488,488]]},
+ Pontile:{pr:[[8,490],[392,490]],ob:[[140,200,13,350,490],[260,200,13,350,490]]},Boa:{ob:[[200,200,34,410,410,0,0,55,9,0]]},
+ Autoscontro:{pr:[[5,425],[45,475],[355,475],[395,425]],ob:[[200,200,30,470,470,110,0,0,11,0]]},Pendolo:{ob:[[200,200,28,310,310,115,0,0,8,0]]},
+ Ascensore:{pr:[[45,510],[355,510]],ob:[[200,200,45,460,700,0,0,35,12,0]]},Frullatore:{os:520,op:4},
+ "Casa stregata":{pr:[[10,470],[90,440],[180,500],[290,455],[390,490]]},"Tiro a segno":{pr:[[8,490],[392,490]],ob:[[200,200,18,300,300,140,0,0,9,0],[200,200,18,400,400,140,0,0,9,.5]]},
+ "Ruota panoramica":{ob:[[200,200,18,390,390,115,0,70,18,0],[200,200,18,390,390,115,0,70,18,.5]]},
+ Asteroide:{pr:[[10,360],[50,450],[130,490],[210,450],[300,500],[370,440],[392,340]]},Cometa:{pr:[[20,490],[380,490]],ob:[[200,200,24,350,350,135,0,0,7,0]]},
+ Saturno:{ob:[[200,200,18,410,410,115,0,0,20,0],[200,200,18,410,410,115,0,0,20,.5]]},"Stazione orbitale":{pr:[[0,340],[105,340],[105,500],[295,500],[295,340],[W,340]]},
+ Pulsar:{ob:[[200,200,42,490,490,0,0,50,5,0]]},Nebulosa:{pr:[[5,400],[60,450],[90,510],[160,470],[240,510],[310,450],[395,430]],os:300,op:6},"Buco nero":{os:560,op:5},
+ Labirinto:{pr:[[0,500],[125,500],[125,400],[145,400],[145,500],[255,500],[255,400],[275,400],[275,500],[W,500]]},
+ Kraken:{pr:[[8,495],[392,495]],ob:[[110,200,13,390,700,28,0,0,8,0],[290,200,13,390,700,28,0,0,8,.5]]},
+ "Macchina del tempo":{pr:[[20,430],[60,480],[140,500],[260,500],[340,480],[380,430]],os:420,op:6,ob:[[200,200,20,400,400,95,0,0,10,0]]},
+ "Occhio di Cocchion":{ob:[[200,200,30,430,430,100,0,0,9,0]]},
+ "Cocchia eterna":{pr:(function(){var o=[],i,a,q;for(i=0;i<=24;i++){a=PI-PI*i/24;q=176+18*Math.abs(Math.sin(i/24*PI*6));o.push([200+Math.cos(a)*q,325+Math.sin(a)*q]);}return o;})(),ob:[[200,200,18,440,440,95,0,0,14,0]]}
 };
 var M2=[0.563,0.495,0.565,0.545,0.535,0.510,0.502,0.478,0.534,0.500,0.500,0.527,0.502,0.529,0.507,0.502,0.574,0.564,0.627,0.453,0.551,0.591,0.618,0.529,0.548,0.563,0.425,0.517,0.554,0.576,0.438,0.557,0.554,0.470,0.417,0.515,0.479,0.552,0.551,0.532];
 function flatOf(L,n){
@@ -939,7 +1000,7 @@ function hasFlat(n){return !!LV[n-1].k;}
 function isFlat(n){return hasFlat(n)&&!!flat[n];}
 function shapeAt(n,f){return f?FL1[n]:shapeOf(LV[n-1]);}
 /* ---------- i testi del secondo giro ----------
-   lv: i nomi dei livelli dal 21 al 60; ch: formaggio, forma di formaggio e Cocchia d'oro grezza (singolare, plurale e, in italiano, con l'articolo) */
+   lv: i nomi dei livelli dal 21 al 60 (dal 61 al 100 sono in TXT3); ch: formaggio, forma di formaggio e Cocchia d'oro grezza (singolare, plurale e, in italiano, con l'articolo) */
 var TXT2={
 it:{lv:["Boccale","Latta","Ciotola","Cesto","Cassetta","Pentola","Colino","Teglia","Barattolo","Damigiana","Torre","Cisterna","Cantone","Ponte","Gradinata","Torre storta","Campana","Rua","Due torri","Chiostro","Dolina","Cresta","Grotta","Vulcano","Nevaio","Lago di Pilato","Stalagmiti","Crepaccio","Gola","Vento del Vettore","Luna","Giostra","Molla","Croce","Anello","Flipper","Stella","Marea","Clessidra di Cocchior","Cocchia madre"],
  ch:[["formaggio","formaggi","il formaggio"],["forma di formaggio","forme di formaggio","la forma di formaggio"],["Cocchia d'oro grezza","Cocchie d'oro grezze","la Cocchia d'oro grezza"]],
@@ -966,11 +1027,20 @@ ru:{lv:["Кружка","Жестянка","Миска","Корзина","Ящи�
  turn:"Повернуть коккиодром",hintR:"Кнопка справа вверху поворачивает коккиодром",kinds:function(n){return"Разных коккий: "+n+".";},odds:function(o){return"Играя наугад, выигрывают 1 раз из "+o+".";},
  legend:function(n){return"Коккий на этом уровне: "+n+", живые и неживые вместе. Сливай две одинаковые в следующую, и так до Золотой коккьи. Каждый седьмой раз, если маленькая осталась одна, падает её близнец.";}}
 };
-(function(){for(var i=0;i<LANGS.length;i++){var s=I18N[LANGS[i]],t=TXT2[LANGS[i]],c=t.ch;s.lv=s.lv.concat(t.lv);
+/* i nomi dei livelli dal 61 al 100 */
+var TXT3={
+it:["Scoglio","Faro","Barca","Onda","Rete","Conchiglia","Pontile","Boa","Mareggiata","Abisso","Montagne russe","Autoscontro","Pendolo","Ascensore","Frullatore","Casa stregata","Tagadà","Tiro a segno","Acquascivolo","Ruota panoramica","Asteroide","Marte","Cometa","Saturno","Giove","Razzo","Stazione orbitale","Pulsar","Nebulosa","Buco nero","Labirinto","Colosseo","Piramide","Drago","Kraken","Averno","Torre di Babele","Macchina del tempo","Occhio di Cocchion","Cocchia eterna"],
+en:["Reef","Lighthouse","Boat","Wave","Net","Seashell","Pier","Buoy","Sea storm","Abyss","Roller coaster","Bumper cars","Pendulum","Lift","Blender","Haunted house","Tagada","Shooting gallery","Water slide","Ferris wheel","Asteroid","Mars","Comet","Saturn","Jupiter","Rocket","Space station","Pulsar","Nebula","Black hole","Labyrinth","Colosseum","Pyramid","Dragon","Kraken","Avernus","Tower of Babel","Time machine","Eye of Cocchion","Eternal Cocchia"],
+fr:["Récif","Phare","Barque","Vague","Filet","Coquillage","Jetée","Bouée","Tempête en mer","Abysse","Montagnes russes","Autos tamponneuses","Pendule","Ascenseur","Mixeur","Maison hantée","Tagada","Stand de tir","Toboggan aquatique","Grande roue","Astéroïde","Mars","Comète","Saturne","Jupiter","Fusée","Station spatiale","Pulsar","Nébuleuse","Trou noir","Labyrinthe","Colisée","Pyramide","Dragon","Kraken","Averne","Tour de Babel","Machine à remonter le temps","Œil de Cocchion","Cocchia éternelle"],
+de:["Riff","Leuchtturm","Boot","Welle","Netz","Muschelschale","Seebrücke","Boje","Sturmflut","Tiefsee","Achterbahn","Autoscooter","Pendel","Aufzug","Mixer","Geisterhaus","Tagada","Schießbude","Wasserrutsche","Riesenrad","Asteroid","Mars","Komet","Saturn","Jupiter","Rakete","Raumstation","Pulsar","Nebel","Schwarzes Loch","Labyrinth","Kolosseum","Pyramide","Drache","Krake","Avernus","Turm zu Babel","Zeitmaschine","Auge von Cocchion","Ewige Cocchia"],
+es:["Arrecife","Faro","Barca","Ola","Red","Concha","Muelle","Boya","Marejada","Abismo","Montaña rusa","Autos de choque","Péndulo","Ascensor","Batidora","Casa encantada","Tagadá","Tiro al blanco","Tobogán de agua","Noria","Asteroide","Marte","Cometa","Saturno","Júpiter","Cohete","Estación espacial","Púlsar","Nebulosa","Agujero negro","Laberinto","Coliseo","Pirámide","Dragón","Kraken","Averno","Torre de Babel","Máquina del tiempo","Ojo de Cocchion","Cocchia eterna"],
+ru:["Риф","Маяк","Лодка","Волна","Сеть","Ракушка","Пирс","Буй","Шторм","Бездна","Американские горки","Автодром","Маятник","Лифт","Блендер","Дом с привидениями","Тагада","Тир","Водная горка","Колесо обозрения","Астероид","Марс","Комета","Сатурн","Юпитер","Ракета","Космическая станция","Пульсар","Туманность","Чёрная дыра","Лабиринт","Колизей","Пирамида","Дракон","Кракен","Аверн","Вавилонская башня","Машина времени","Око Коккьона","Вечная коккья"]
+};
+(function(){for(var i=0;i<LANGS.length;i++){var s=I18N[LANGS[i]],t=TXT2[LANGS[i]],c=t.ch;s.lv=s.lv.concat(t.lv,TXT3[LANGS[i]]);
   s.namesA.push(c[0][0]);s.plurA.push(c[0][1]);if(s.artA)s.artA.push(c[0][2]);s.namesI.push(c[1][0]);s.plurI.push(c[1][1]);if(s.artI)s.artI.push(c[1][2]);
   s.raw=c[2];s.turn=t.turn;s.hintR=t.hintR;s.kinds=t.kinds;s.odds=t.odds;s.legend2=t.legend;}})();
 var TROPHY=[["#fdf6f0","#cdb4cf"],["#ff9a7d","#c23f2e"],["#dba066","#7a4a1f"],["#f1f4f7","#8b96a1"],["#ffe27d","#c68a10"],["#7a52cf","#0a0614"]];
-function rewName(n){return n===60?S.lv[59]:S.rew(n<=14?NAMES_A[n-1]:n<=20?S.prize[n-15]:S.lv[n-1]);} /* dal 21 in poi la cocchia in palio porta il nome del suo cocchiodromo */
+function rewName(n){return n===60||n===100?S.lv[n-1]:S.rew(n<=14?NAMES_A[n-1]:n<=20?S.prize[n-15]:S.lv[n-1]);} /* dal 21 in poi la cocchia in palio porta il nome del suo cocchiodromo */
 function lvName(n){return S.lv[n-1];} /* i premi dei livelli restano le cocchie animate, qualunque set si usi */
 
 /* ---------- disegno delle cocchie ---------- */
@@ -1240,9 +1310,14 @@ function geoOf2(L){
     for(i=0;i<p.length;i++)g.fy=Math.max(g.fy,p[i][1]);g.cx=(g.x0+g.x1)/2;g.cz=g.dz/2;}
   else{p=g.poly=L.pl;addPoly(p,true);g.x0=g.z0=1e9;g.x1=g.z1=-1e9;
     for(i=0;i<p.length;i++){g.x0=Math.min(g.x0,p[i][0]);g.x1=Math.max(g.x1,p[i][0]);g.z0=Math.min(g.z0,p[i][1]);g.z1=Math.max(g.z1,p[i][1]);}
-    g.cx=(g.x0+g.x1)/2;g.cz=(g.z0+g.z1)/2;}
+    g.cx=(g.x0+g.x1)/2;g.cz=(g.z0+g.z1)/2;g.Rm=(g.x1-g.x0)/2;}
   g.dz=g.z1-g.z0;g.sg=segs;segs=keep;return g;
 }
+/* dov'e' adesso un ostacolo: OX, OZ e di quanto e' sceso, OY. L'onda e' fatta di due parabole (niente seno: cosi' il C da' gli stessi numeri) */
+var OX=0,OZ=0,OY=0;
+function osc(p){p-=Math.floor(p);return p<.5?16*p*(.5-p):-16*(p-.5)*(1-p);}
+function obAt(o){OX=o[0];OZ=o[1];OY=0;if(o[8]){var p=time/o[8]+o[9],q=osc(p+.25);OX+=o[5]*osc(p);OZ+=o[6]*q;OY=o[7]*q;}}
+function obNow(o){obAt(o);return[OX,OZ,o[2],o[3]+OY,o[4]+OY,o[5],o[6],o[7],o[8],o[9]];}
 function wall2(b,R,f){
   var g=GEO,i,d,ex,ez,rho,o,cy,dx,dy,dz;
   if(g.k==="rev"){ex=b.x-g.cx;ez=b.z-g.cz;rho=Math.sqrt(ex*ex+ez*ez);if(rho>.5){ex/=rho;ez/=rho;}else{ex=1;ez=0;}
@@ -1251,7 +1326,7 @@ function wall2(b,R,f){
     if((d=R-b.z)>0)f(0,0,1,0,d);if((d=R-(g.dz-b.z))>0)f(0,0,-1,0,d);}
   else{if((d=R-(g.fy-b.y))>0)f(0,-1,0,0,d);
     TS.x=b.x;TS.y=b.z;for(i=0;i<g.sg.length;i++){d=segHit(TS,g.sg[i],R);if(d>0)f(hnx,0,hny,0,d);}}
-  for(i=0;i<g.ob.length;i++){o=g.ob[i];cy=b.y<o[3]?o[3]:b.y>o[4]?o[4]:b.y;dx=b.x-o[0];dy=b.y-cy;dz=b.z-o[1];d=dx*dx+dy*dy+dz*dz;
+  for(i=0;i<g.ob.length;i++){o=g.ob[i];obAt(o);cy=b.y<o[3]+OY?o[3]+OY:b.y>o[4]+OY?o[4]+OY:b.y;dx=b.x-OX;dy=b.y-cy;dz=b.z-OZ;d=dx*dx+dy*dy+dz*dz;
     if(d<(R+o[2])*(R+o[2])){d=Math.sqrt(d);if(d<.01)f(0,-1,0,0,R+o[2]);else f(dx/d,dy/d,dz/d,0,R+o[2]-d);}}
 }
 /* rete di sicurezza: se il centro finisce fuori, torna sul bordo piu' vicino */
@@ -1596,13 +1671,13 @@ function paintTrophy(cv,n){
   if(n===20){var r=rng(20);for(i=0;i<9;i++){ell(g,-.6+r()*1.2,-.45+r()*.8,.035,.035);g.fill();}}else{ell(g,-.38,-.2,.2,.09,-.9);g.fill();}
 }
 /* i colori delle cocchie in palio nel secondo giro: una tinta diversa per ognuna */
-function tro2(n){var h=(n-G2_FROM)*137.5%360;return n===LV.length?["#fff6c8","#e0407a"]:["hsl("+h+",85%,80%)","hsl("+(h+24)+",62%,34%)"];}
+function tro2(n){var h=(n-G2_FROM)*137.5%360;return n===100?["#ffffff","#d8a21c"]:n===60?["#fff6c8","#e0407a"]:["hsl("+h+",85%,80%)","hsl("+(h+24)+",62%,34%)"];}
 function thumb(cv,n){
   var g=cv.getContext("2d"),k=cv.width/W,L=LV[n-1],i;g.setTransform(k,0,0,k,0,0);
   if(isFlat(n)){var pp=playPoly,og=GEO,q;if(n>=G2_FROM){GEO=geoOf2(flatOf(L,n));frame2(GEO);q=playPoly;}else q=[[0,-9]].concat(FL1[n],[[W,-9]]);
     g.fillStyle="#b9ad90";g.fillRect(0,0,W,H);g.fillStyle="#19200f";g.beginPath();for(i=0;i<q.length;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill();
     if(n>=G2_FROM){playPoly=q;GEO.ob.forEach(function(o){drawObF(g,o);});}GEO=og;playPoly=pp;return;}
-  if(n>=G2_FROM){var o2=GEO,y2=yaw;yaw=.5;GEO=geoOf2(L);frame2(GEO);g.fillStyle=["#1d170d","#19200f","#101b1f","#160d24"][Math.min(3,Math.floor((n-G2_FROM)/10))];g.fillRect(0,0,W,H);paint2(g,g,6,n);GEO.ob.forEach(function(o){drawOb(g,o,n);});GEO=o2;yaw=y2;return;}
+  if(n>=G2_FROM){var o2=GEO,y2=yaw;yaw=.5;GEO=geoOf2(L);frame2(GEO);g.fillStyle=["#1d170d","#19200f","#101b1f","#160d24","#0b1b22","#220f19","#0c0f22","#210f08"][world(n)];g.fillRect(0,0,W,H);paint2(g,g,6,n);GEO.ob.forEach(function(o){drawOb(g,o,n);});GEO=o2;yaw=y2;return;}
   if(L.k){var old=GEO;GEO=geoOf(L);g.fillStyle="#19200f";g.fillRect(0,0,W,H);paintBox(g,false,7);paintBox(g,true,7);GEO=old;return;}
   var p=[[0,0]].concat(shapeOf(L),[[W,0]]);g.fillStyle="#b9ad90";g.fillRect(0,0,W,H);g.fillStyle="#19200f";
   g.beginPath();for(i=0;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();
@@ -1622,14 +1697,14 @@ function buildLevels(){
 /* la filastrocca delle cocchie: 9 + 7 + 3 + 1 = i primi 20 cocchiodromi.
    I primi 9 sono le cocchie degli uomini, dal 10 al 16 quelle dei nani, i tre in 3D quelle degli elfi,
    e il tesseratto in 4D e' l'unica cocchia di Cocchion, quella della materia oscura. */
-var RING_AT=[1,10,17,20,21],RING={
+var RING_AT=[1,10,17,20,21,61],RING={
  it:["9 cocchie agli uomini mortali, che la dura cocchia attende","7 cocchie ai signori dei nani, nelle loro sale scocchiate","3 cocchie ai re degli elfi, sotto il sole che ti scocchia","1 cocchia per l'Oscuro Signore Cocchion, nella terra di Cocchior, dove l'ombra scocchia"],
  en:["9, for mortal men doomed to cocckie","7 to the dwarven lords in their hall of cocchia","3 cocchie to the elven kings, under the cocsky","1 cocchia for dark Lord Cocchion, in the land of Cocchior, where the shadow lies"],
  fr:["9 pour les hommes mortels, que la dure cocchia attend","7 pour les seigneurs nains, dans leurs salles de cocchia","3 cocchie pour les rois elfes, sous le ciel qui cocchie","1 cocchia pour le sombre Seigneur Cocchion, au pays de Cocchior, où l'ombre se cocchie"],
  de:["9 den sterblichen Menschen, die die harte Cocchia erwartet","7 den Zwergenfürsten in ihren Hallen aus Cocchia","3 Cocchie den Elbenkönigen, unterm Cocchia-Himmel","1 Cocchia dem dunklen Herrscher Cocchion, im Lande Cocchior, wo die Schatten cocchieln"],
  es:["9 para los hombres mortales, a quienes aguarda la dura cocchia","7 para los señores enanos, en sus salas de cocchia","3 cocchie para los reyes elfos, bajo el cielo que cocchiea","1 cocchia para el Señor Oscuro Cocchion, en la tierra de Cocchior, donde la sombra se cocchia"],
  ru:["9 — смертным людям, которых ждёт суровая коккья","7 — владыкам гномов в их коккьёвых чертогах","3 коккьи — королям эльфов, под коккьёвым небом","1 коккья — Тёмному Властелину Коккьону, в краю Коккьор, где коккьится тень"]};
-function ringTexts(){var t=RING[lang]||RING.en,h=document.querySelectorAll("#lvGrid .ring");for(var i=0;i<h.length;i++)h[i].textContent=t[+h[i].dataset.r]||S.levelN(G2_FROM)+"–"+LV.length;} /* il secondo giro non ha filastrocca: solo i numeri */
+function ringTexts(){var t=RING[lang]||RING.en,h=document.querySelectorAll("#lvGrid .ring");for(var i=0;i<h.length;i++){var q=+h[i].dataset.r;h[i].textContent=t[q]||S.levelN(RING_AT[q])+"–"+((RING_AT[q+1]||LV.length+1)-1);}} /* dal 21 in poi niente filastrocca: solo i numeri */
 function markLevels(){
   var c=$("lvGrid").querySelectorAll(".lvc"),i,n,L=LV[lvSel-1],open=isOpen(lvSel),won1=done.indexOf(lvSel)>=0;
   for(i=0;i<c.length;i++){n=i+1;c[i].classList.toggle("lock",!isOpen(n));c[i].classList.toggle("done",done.indexOf(n)>=0);c[i].classList.toggle("sel",n===lvSel);c[i].classList.toggle("cur",n===level);
@@ -1894,7 +1969,9 @@ function paintBox(g,front,lw){
    Le facce che si vedono da dentro sono piene, quelle davanti sono vetro: solo gli spigoli, sopra le cocchie. Sfondo e spigoli stanno su due tele gia' pronte,
    rifatte solo quando il cocchiodromo gira o cambia misura. */
 var yaw=0,yawTo=0,bgF=null,ballS=null,ob2=[];
-var TINT=[[74,60,36],[62,66,44],[44,66,72],[62,42,92]],EDGE=["246,214,160","234,223,198","196,226,236","206,176,255"];
+/* un colore ogni dieci livelli: botteghe, torri, Sibillini, Cocchior; mare, luna park, spazio, leggende */
+var TINT=[[74,60,36],[62,66,44],[44,66,72],[62,42,92],[28,66,82],[88,44,66],[38,44,88],[86,44,28]],EDGE=["246,214,160","234,223,198","196,226,236","206,176,255","160,226,240","255,186,212","180,200,255","255,198,142"];
+function world(n){return Math.max(0,Math.min(7,Math.floor((n-G2_FROM)/10)));}
 function frame2(g){
   if(g.flat){g.cy=1;g.sy=0;g.Dm=1;g.kk=Math.min((W-(g.x1-g.x0>W-12?0:16))/(g.x1-g.x0),(H-14)/g.fy,1.3);g.ox=W/2-g.kk*(g.x0+g.x1)/2;g.oy=H-14-g.kk*g.fy;
     playPoly=g.poly.map(function(p){return[g.ox+g.kk*p[0],g.oy+g.kk*p[1]];});return;}
@@ -1940,7 +2017,7 @@ function mesh2(g){
 }
 /* gb: sfondo; gf: gli spigoli davanti; lw: spessore; n: livello */
 function paint2(gb,gf,lw,n){
-  var g=GEO,w=Math.max(0,Math.min(3,Math.floor((n-G2_FROM)/10))),t=TINT[w],e=EDGE[w],i,j,f,v,x,z,d,l,k,m,E;mesh2(g);
+  var g=GEO,w=world(n),t=TINT[w],e=EDGE[w],i,j,f,v,x,z,d,l,k,m,E;mesh2(g);
   var cx=0,cY=g.vy,cz=-g.F,ord=[];
   for(i=0;i<g.F2.length;i++){f=g.F2[i];x=0;m=0;z=0;for(j=0;j<f.p.length;j++){x+=f.p[j][0];m+=f.p[j][1];z+=f.p[j][2];}k=f.p.length;x=x/k-g.cx;m/=k;z=z/k-g.cz;
     var X=x*g.cy+z*g.sy,Z=z*g.cy-x*g.sy+g.Dm,NX=f.n[0]*g.cy+f.n[2]*g.sy,NZ=f.n[2]*g.cy-f.n[0]*g.sy;
@@ -1957,10 +2034,10 @@ function paint2(gb,gf,lw,n){
 }
 /* un ostacolo: colonna, palla o cupola che spunta dal fondo */
 function drawOb(c,o,n){
-  var g=GEO,w=Math.max(0,Math.min(3,Math.floor((n-G2_FROM)/10))),e=EDGE[w],r,x,y,y2,r2,gr;
+  var g=GEO,w=world(n),e=EDGE[w],r,x,y,y2,r2,gr;
   proj2(g,o[0],o[3],o[1]);x=pX;y=pY;r=o[2]*pS;
   gr=o[4]>o[3]?c.createLinearGradient(x-r,y,x+r,y):c.createLinearGradient(x-r,y-r,x+r,y+r*.6);gr.addColorStop(0,"#8d8266");gr.addColorStop(.28,"rgb("+e+")");gr.addColorStop(.6,"#8d8266");gr.addColorStop(1,"#3c3626");c.fillStyle=gr;c.strokeStyle="rgba(20,18,10,.7)";c.lineWidth=1.2;
-  if(o[4]>o[3]){proj2(g,o[0],o[4],o[1]);y2=pY;r2=o[2]*pS;c.beginPath();c.arc(x,y,r,PI,0);c.lineTo(x+r2,y2);c.ellipse(x,y2,r2,r2*.38,0,0,PI);c.closePath();}
+  if(o[4]>o[3]){proj2(g,o[0],Math.min(g.fy,o[4]),o[1]);y2=pY;r2=o[2]*pS;c.beginPath();c.arc(x,y,r,PI,0);c.lineTo(x+r2,y2);c.ellipse(x,y2,r2,r2*.38,0,0,PI);c.closePath();}
   else if(o[3]+o[2]>g.fy){proj2(g,o[0],g.fy,o[1]);c.beginPath();var h=Math.sqrt(Math.max(0,o[2]*o[2]-(o[3]-g.fy)*(o[3]-g.fy)))*pS;c.ellipse(x,pY,h,(o[2]-(o[3]-g.fy))*pS,0,PI,0);c.ellipse(x,pY,h,h*.38,0,0,PI);c.closePath();}
   else{c.beginPath();c.arc(x,y,r,0,TAU);}
   c.fill();c.stroke();
@@ -1968,9 +2045,9 @@ function drawOb(c,o,n){
 function buildBg2(){
   if(!bg)bg=document.createElement("canvas");if(!bgF)bgF=document.createElement("canvas");
   bg.width=bgF.width=cv.width;bg.height=bgF.height=cv.height;frame2(GEO);
-  var b=bg.getContext("2d"),f=bgF.getContext("2d"),w=Math.max(0,Math.min(3,Math.floor((level-G2_FROM)/10)));b.setTransform(K,0,0,K,0,0);f.setTransform(K,0,0,K,0,0);
+  var b=bg.getContext("2d"),f=bgF.getContext("2d"),w=world(level);b.setTransform(K,0,0,K,0,0);f.setTransform(K,0,0,K,0,0);
   var gr=b.createRadialGradient(W/2,H*.55,40,W/2,H*.55,H*.75),t=TINT[w];gr.addColorStop(0,"rgb("+t.map(function(v){return Math.round(v*.52);})+")");gr.addColorStop(1,"rgb("+t.map(function(v){return Math.round(v*.2);})+")");b.fillStyle=gr;b.fillRect(0,0,W,H);
-  if(w===3){var r=rng(level);for(var i=0;i<70;i++){b.fillStyle="rgba(230,215,255,"+(.15+r()*.5)+")";ell(b,r()*W,r()*H,.5+r()*.9,.5+r()*.9);b.fill();}}
+  if(w===3||w===6){var r=rng(level);for(var i=0;i<70;i++){b.fillStyle="rgba(230,215,255,"+(.15+r()*.5)+")";ell(b,r()*W,r()*H,.5+r()*.9,.5+r()*.9);b.fill();}}
   paint2(b,f,1.7,level);bgDirty=false;
 }
 /* il lucido delle sfere: sta fermo mentre la cocchia rotola */
@@ -1993,8 +2070,8 @@ function drawObF(c,o){var g=GEO,k=g.kk,x=g.ox+k*o[0],y=g.oy+k*o[3],y2=g.oy+k*o[4
 function sceneF(){
   var g=GEO,i,b,r,k=g.kk,warn=Math.min(1,overT/2.4),ly=g.oy+k*LINE_Y;
   ctx.fillStyle="#141a0b";ctx.fillRect(-20,-20,W+40,H+40);
-  if(bgDirty||!bg||bg.width!==cv.width){frame2(g);buildBg();var c=bg.getContext("2d");for(i=0;i<g.ob.length;i++)drawObF(c,g.ob[i]);}
-  ctx.drawImage(bg,0,0,W,H);
+  if(bgDirty||!bg||bg.width!==cv.width){frame2(g);buildBg();var c=bg.getContext("2d");for(i=0;i<g.ob.length;i++)if(!g.ob[i][8])drawObF(c,g.ob[i]);}
+  ctx.drawImage(bg,0,0,W,H);for(i=0;i<g.ob.length;i++)if(g.ob[i][8])drawObF(ctx,obNow(g.ob[i]));
   ctx.save();ctx.beginPath();tracePlay(ctx);ctx.clip("evenodd");ctx.setLineDash([10,9]);ctx.lineWidth=2.5;ctx.strokeStyle=warn>.08?"rgba(226,85,58,"+(.55+.45*Math.sin(time*14))+")":"rgba(234,223,198,.22)";
   ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(W,ly);ctx.stroke();if(warn>.08){ctx.fillStyle="rgba(226,85,58,"+(.10+.18*warn)+")";ctx.fillRect(0,0,W,ly);}ctx.restore();
   if(!over&&canDrop){r=RAD[cur];proj2(g,holdX,HOLD_Y,0);ctx.save();ctx.setLineDash([3,9]);ctx.lineWidth=2;ctx.strokeStyle="rgba(245,185,59,.5)";ctx.beginPath();ctx.moveTo(pX,pY+r*k+4);ctx.lineTo(pX,g.oy+k*(landN(holdX,g.cz,0,r)+r));ctx.stroke();ctx.restore();}
@@ -2017,7 +2094,7 @@ function scene2(){
   for(i=0;i<bodies.length;i++){b=bodies[i];proj2(g,b.x,b.y,b.z);b.sx=pX;b.sy=pY;b.ss=pS;b.sz=pZ;
     if(b.y+b.r>g.fy-60){proj2(g,b.x,Math.min(g.fy,b.y+b.r),b.z);ctx.fillStyle="rgba(5,7,2,.34)";ell(ctx,pX+b.r*pS*.18,pY,b.r*pS*.95,b.r*pS*.36);ctx.fill();}}
   list=bodies.slice();
-  for(i=0;i<g.ob.length;i++){var o=g.ob[i];proj2(g,o[0],o[3],o[1]);list.push({ob:o,sz:pZ});}
+  for(i=0;i<g.ob.length;i++){var o=obNow(g.ob[i]);proj2(g,o[0],o[3],o[1]);list.push({ob:o,sz:pZ});}
   list.sort(function(p,q){return q.sz-p.sz;});
   for(i=0;i<list.length;i++){b=list[i];if(b.ob){drawOb(ctx,b.ob,level);continue;}r=b.r*b.ss;drawBall(b.t,b.sx,b.sy,r,b.a);
     sh=.42*b.sz/(2*g.Dm);if(sh>.03){ctx.fillStyle="rgba(10,14,6,"+sh+")";ctx.beginPath();ctx.arc(b.sx,b.sy,r+.5,0,TAU);ctx.fill();}}

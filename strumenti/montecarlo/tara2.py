@@ -10,10 +10,11 @@ from concurrent.futures import ThreadPoolExecutor
 Q=os.path.dirname(os.path.abspath(__file__))
 def voluta(n):
     if n>100:n-=100 # le versioni 2D hanno gli stessi obiettivi
+    if n>60:return -2-(n-61)*3/39 # il terzo giro: da 1 su 100 a 1 su 100.000
     return -math.log10(3)+(n-21)/39*(math.log10(3)-5)
 def pend(n):
-    if n>100:return -(11+27*min(1,(n-121)/20))
-    return -(14+10*(n-21)/39)
+    if n>100:return -(11+27*min(1,(n-121)/20)) # dal 141 in su sempre -38
+    return -(14+10*min(1,(n-21)/39))
 def punti(D,n):
     f='%s/%d.pt'%(D,n);return [tuple(float(x) for x in r.split()) for r in open(f)] if os.path.exists(f) else []
 def stima(P,T,b0,sb=7.):
@@ -25,12 +26,12 @@ def misura(n,m,N,seme):
     r=subprocess.run(['./montecarlo',os.environ.get('LIV','livelli.txt'),'split',str(n),'%.4f'%m,str(N),'1',str(seme)],cwd=Q,env={**os.environ,'NT':'1'},capture_output=True,text=True).stdout
     p=float(re.search(r' p ([\d.e+-]+)',r)[1]);return math.log10(p) if p>0 else None
 if __name__=='__main__':
-    D,N,G,E=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]);LV=[int(x) for x in sys.argv[5:]] or list(range(60,20,-1))
+    D,N,G,E=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]);LV=[int(x) for x in sys.argv[5:]] or list(range(100,20,-1))
     M0={}
     L=open(os.environ.get('LIV',Q+'/livelli.txt')).read().split('\n')
     for r in L:
         r=r.split()
-        if len(r)==12 and r[0].isdigit() and 21<=int(r[0])%100<=60 and r[1] in '012' and 16<=float(r[2])<=32:M0.setdefault(int(r[0]),float(r[3]))
+        if len(r)==12 and r[0].isdigit() and 21<=int(r[0])<=200 and r[1] in '012' and 16<=float(r[2])<=32:M0.setdefault(int(r[0]),float(r[3]))
     def lavora(n):
         T=voluta(n)
         for g in range(G):

@@ -1,4 +1,4 @@
-/* Il Monte Carlo del secondo giro (livelli 21-60 di index.html).
+/* Il Monte Carlo del secondo e del terzo giro (livelli 21-100 di index.html).
  *
  * E' la stessa fisica di stepN() e delle funzioni *2 di index.html, riscritta in C nello stesso ordine: con le stesse mosse da' gli stessi
  * numeri, bit per bit (lo controlla prova.js). Se si tocca la fisica nel gioco va toccata anche qui.
@@ -36,11 +36,11 @@
 #define STEP (1.0/120)
 #define ITER 8
 typedef struct{double ax,ay,bx,by,ux,uy,nx,ny,len,x0,x1,y0,y1,vx,vy;int cv;}Seg;
-typedef struct{int n,k,kinds,ns,np,no;double m,g,re,mu,tx,tz,os,op,sw,cx,cz,R,Rm,fy,x0,x1,z0,z1,dz;Seg s[MAXS];double p[MAXS][2],o[16][5];double A[13][MAXS],P[4][MAXS];double rad[40];int top;}Lev;
+typedef struct{int n,k,kinds,ns,np,no;double m,g,re,mu,tx,tz,os,op,sw,cx,cz,R,Rm,fy,x0,x1,z0,z1,dz;Seg s[MAXS];double p[MAXS][2],o[16][10];double A[13][MAXS],P[4][MAXS];double rad[40];int top;}Lev;
 typedef struct{double x,y,z,vx,vy,vz,r,R,im,born;int t,id;}Body;
 typedef struct{int flat;Body b[MAXB];int n,idc,cur,next,maxT,shakes,picks,canDrop,over,won,seen[40],tkc,drops,shakeK,ntk,frame;double time,dropAt,overT,winAt,graceAt,shakeAt,tkP[40],tkAt;double sh[2];}St;
 typedef struct{uint64_t a,b;int half;}Rng;
-static Lev LV[128];static int nLV;
+static Lev LV[256];static int nLV;
 static double u01(Rng*r){if(r->half)return .5;uint64_t x=r->a,y=r->b;r->a=y;x^=x<<23;r->b=x^y^(x>>17)^(y>>26);return((r->b+y)>>11)*(1.0/9007199254740992.0);}
 static void seedR(Rng*r,uint64_t s){uint64_t z;r->half=0;for(int i=0;i<2;i++){s+=0x9E3779B97F4A7C15ull;z=s;z=(z^(z>>30))*0xBF58476D1CE4E5B9ull;z=(z^(z>>27))*0x94D049BB133111EBull;(&r->a)[i]=z^(z>>31);}}
 
@@ -59,8 +59,11 @@ static inline uint64_t near(const Lev*L,double X,double Y,double R){double h[MAX
   for(int i=0;i<n;i++)h[i]=(X-ax[i])*nx[i]+(Y-ay[i])*ny[i];
   uint64_t m=0;for(int i=0;i<n;i++)m|=(uint64_t)(h[i]<q&&h[i]>-q-9)<<i;return m;}
 typedef struct{int a,b;double nx,ny,nz,jn,bias;}Con;
+/* dov'e' un ostacolo al tempo tm, come obAt() nel gioco */
+static inline double osc(double p){p-=floor(p);return p<.5?16*p*(.5-p):-16*(p-.5)*(1-p);}
+static inline void obAt(const double*o,double tm,double*X,double*Z,double*Y){*X=o[0];*Z=o[1];*Y=0;if(o[8]!=0){double p=tm/o[8]+o[9],q=osc(p+.25);*X+=o[5]*osc(p);*Z+=o[6]*q;*Y=o[7]*q;}}
 /* le pareti: scrive in w fino a nw contatti {nx,ny,nz,d} */
-static int walls(const Lev*g,double x,double y,double z,double R,double w[][4]){
+static int walls(const Lev*g,double tm,double x,double y,double z,double R,double w[][4]){
   int n=0,i;double d,hx,hy;
   #define F(a,b,c,e) do{w[n][0]=a;w[n][1]=b;w[n][2]=c;w[n][3]=e;n++;}while(0)
   if(g->k==0){double ex=x-g->cx,ez=z-g->cz,rho=sqrt(ex*ex+ez*ez);if(rho>.5){ex/=rho;ez/=rho;}else{ex=1;ez=0;}
@@ -69,13 +72,13 @@ static int walls(const Lev*g,double x,double y,double z,double R,double w[][4]){
     if((d=R-z)>0)F(0,0,1,d);if((d=R-(g->dz-z))>0)F(0,0,-1,d);}
   else{if((d=R-(g->fy-y))>0)F(0,-1,0,d);
     for(uint64_t mm=near(g,x,z,R);mm;mm&=mm-1){i=__builtin_ctzll(mm);d=segHit(x,z,&g->s[i],R,&hx,&hy);if(d>0)F(hx,0,hy,d);}}
-  for(i=0;i<g->no;i++){const double*o=g->o[i];double cy=y<o[3]?o[3]:y>o[4]?o[4]:y,dx=x-o[0],dy=y-cy,dz=z-o[1];d=dx*dx+dy*dy+dz*dz;
+  for(i=0;i<g->no;i++){const double*o=g->o[i];double OX,OZ,OY;obAt(o,tm,&OX,&OZ,&OY);double cy=y<o[3]+OY?o[3]+OY:y>o[4]+OY?o[4]+OY:y,dx=x-OX,dy=y-cy,dz=z-OZ;d=dx*dx+dy*dy+dz*dz;
     if(d<(R+o[2])*(R+o[2])){d=sqrt(d);if(d<.01)F(0,-1,0,R+o[2]);else F(dx/d,dy/d,dz/d,R+o[2]-d);}}
   return n;
 }
 /* come walls, ma applicando subito ogni spinta come fa fixWall (il gioco misura tutte le pareti dalla posizione di partenza solo per il profilo:
    qui si rifa' lo stesso ordine di letture) */
-static void fixw(const Lev*g,Body*b){
+static void fixw(const Lev*g,double tm,Body*b){
   double R=b->r,d,hx,hy;int i;
   if(g->k==0){double ex=b->x-g->cx,ez=b->z-g->cz,rho=sqrt(ex*ex+ez*ez);if(rho>.5){ex/=rho;ez/=rho;}else{ex=1;ez=0;}double y=b->y;
     for(uint64_t mm=near(g,rho,y,R);mm;mm&=mm-1){i=__builtin_ctzll(mm);d=segHit(rho,y,&g->s[i],R,&hx,&hy);if(d>0){b->x+=hx*ex*d;b->y+=hy*d;b->z+=hx*ez*d;}}}
@@ -83,7 +86,7 @@ static void fixw(const Lev*g,Body*b){
     if((d=R-b->z)>0)b->z+=1*d;if((d=R-(g->dz-b->z))>0)b->z+=-1*d;}
   else{if((d=R-(g->fy-b->y))>0)b->y+=-1*d;double x=b->x,z=b->z;
     for(uint64_t mm=near(g,x,z,R);mm;mm&=mm-1){i=__builtin_ctzll(mm);d=segHit(x,z,&g->s[i],R,&hx,&hy);if(d>0){b->x+=hx*d;b->z+=hy*d;}}}
-  for(i=0;i<g->no;i++){const double*o=g->o[i];double cy=b->y<o[3]?o[3]:b->y>o[4]?o[4]:b->y,dx=b->x-o[0],dy=b->y-cy,dz=b->z-o[1];d=dx*dx+dy*dy+dz*dz;
+  for(i=0;i<g->no;i++){const double*o=g->o[i];double OX,OZ,OY;obAt(o,tm,&OX,&OZ,&OY);double cy=b->y<o[3]+OY?o[3]+OY:b->y>o[4]+OY?o[4]+OY:b->y,dx=b->x-OX,dy=b->y-cy,dz=b->z-OZ;d=dx*dx+dy*dy+dz*dz;
     if(d<(R+o[2])*(R+o[2])){d=sqrt(d);if(d<.01)b->y+=-1*(R+o[2]);else{double q=R+o[2]-d;b->x+=dx/d*q;b->y+=dy/d*q;b->z+=dz/d*q;}}}
 }
 static void back2(const Lev*g,Body*b){
@@ -100,7 +103,7 @@ static void back2(const Lev*g,Body*b){
 static void mouth(const Lev*g,double*x,double*z,double r){
   double d;int i,k;
   if(g->k==0){double ex=*x-g->cx,ez=*z-g->cz,m=g->R-r-.5;d=sqrt(ex*ex+ez*ez);if(d>m){*x=g->cx+ex/d*m;*z=g->cz+ez/d*m;}return;}
-  if(g->k==1){*x=fmax(g->x0+r+.5,fmin(g->x1-r-.5,*x));*z=g->n>100?g->cz:fmax(r+.5,fmin(g->dz-r-.5,*z));return;} /* i livelli da 121 a 160 sono le versioni 2D: tutto sullo stesso piano */
+  if(g->k==1){*x=fmax(g->x0+r+.5,fmin(g->x1-r-.5,*x));*z=g->n>100?g->cz:fmax(r+.5,fmin(g->dz-r-.5,*z));return;} /* i livelli da 121 a 200 sono le versioni 2D: tutto sullo stesso piano */
   for(k=0;k<8;k++){
     if(!inPoly(g,*x,*z)){double bd=1e9,nx=0,nz=0;
       for(i=0;i<g->ns;i++){const Seg*s=&g->s[i];double t=fmax(0,fmin(s->len,(*x-s->ax)*s->ux+(*z-s->ay)*s->uy)),qx=s->ax+s->ux*t,qz=s->ay+s->uy*t;d=(*x-qx)*(*x-qx)+(*z-qz)*(*z-qz);if(d<bd){bd=d;nx=qx+s->nx*(r+.5);nz=qz+s->ny*(r+.5);}}
@@ -108,7 +111,7 @@ static void mouth(const Lev*g,double*x,double*z,double r){
     int ok=1;double X=*x,Z=*z,hx,hy;for(i=0;i<g->ns;i++){d=segHit(X,Z,&g->s[i],r+.5,&hx,&hy);if(d>.001){X+=hx*d;Z+=hy*d;ok=0;}}*x=X;*z=Z;if(ok)return;}
 }
 static void mk(const Lev*L,St*s,Body*b,int t,double x,double y,double z){double R=L->rad[t],m=R*R/1000;memset(b,0,sizeof *b);b->id=s->idc++;b->t=t;b->x=x;b->y=y;b->z=z;b->r=b->R=R;b->im=1/m;b->born=s->time;}
-static int hitN(const Lev*L,const St*s,double x,double y,double z,double r){double w[MAXS][4];if(walls(L,x,y,z,r,w))return 1;
+static int hitN(const Lev*L,const St*s,double x,double y,double z,double r){double w[MAXS][4];if(walls(L,s->time,x,y,z,r,w))return 1;
   for(int i=0;i<s->n;i++){const Body*b=&s->b[i];double dx=b->x-x,dy=b->y-y,dz=b->z-z,rr=b->r+r;if(dx*dx+dy*dy+dz*dz<rr*rr)return 1;}return 0;}
 static double landN(const Lev*L,const St*s,double x,double z,double r){double y=HOLD_Y;while(y<L->fy&&!hitN(L,s,x,y+4,z,r))y+=4;return y;}
 static int hiTier(const Lev*L,const St*s){int m=s->maxT,T=L->top;if(m<=5)return m-1>0?m-1:0;return m-1-(m-5)*(T<18?4:T<23?3:2)/(T-5);}
@@ -140,7 +143,7 @@ static void stepN(const Lev*L,St*s,Rng*rg){
     if(b->r<b->R)b->r=fmin(b->R,b->r+b->R*dt*7);
     double sp=sqrt(b->vx*b->vx+b->vy*b->vy+b->vz*b->vz);if(sp>1500){sp=1500/sp;b->vx*=sp;b->vy*=sp;b->vz*=sp;}}
   static __thread double PX[MAXB],PY[MAXB],PZ[MAXB],PR[MAXB],D2[MAXB],Q2[MAXB];for(i=0;i<n;i++){PX[i]=s->b[i].x;PY[i]=s->b[i].y;PZ[i]=s->b[i].z;PR[i]=s->b[i].r;}
-  for(i=0;i<n;i++){Body*a=&s->b[i];int k=walls(L,a->x,a->y,a->z,a->r+.6,w);
+  for(i=0;i<n;i++){Body*a=&s->b[i];int k=walls(L,s->time,a->x,a->y,a->z,a->r+.6,w);
     for(j=0;j<k;j++){Con*c=&cs[nc++];c->a=-1;c->b=i;c->nx=w[j][0];c->ny=w[j][1];c->nz=w[j][2];c->jn=0;c->bias=0;}
     {double ax=PX[i],ay=PY[i],az=PZ[i],ar=PR[i];for(j=i+1;j<n;j++){double dx=PX[j]-ax,dy=PY[j]-ay,dz=PZ[j]-az,rr=ar+PR[j]+.6;D2[j]=dx*dx+dy*dy+dz*dz;Q2[j]=rr*rr;}}
     for(j=i+1;j<n;j++){if(D2[j]<Q2[j]){Body*b=&s->b[j];double dx=b->x-a->x,dy=b->y-a->y,dz=b->z-a->z,d2=D2[j];
@@ -165,7 +168,7 @@ static void stepN(const Lev*L,St*s,Rng*rg){
     for(i=0;i<nc;i++){Con*c=&cs[i];if(c->a<0)continue;Body*a=&s->b[c->a],*b=&s->b[c->b];
       double ex=b->x-a->x,ey=b->y-a->y,ez=b->z-a->z,ed=sqrt(ex*ex+ey*ey+ez*ez);if(ed==0)ed=1e-4;double pen=a->r+b->r-ed;
       if(pen>.4){double k=(pen-.4)*.45/(a->im+b->im)/ed;a->x-=ex*k*a->im;a->y-=ey*k*a->im;a->z-=ez*k*a->im;b->x+=ex*k*b->im;b->y+=ey*k*b->im;b->z+=ez*k*b->im;}}
-    for(i=0;i<n;i++){Body*b=&s->b[i];fixw(L,b);back2(L,b);if(b->y<b->r&&s->time-b->born>.2){b->y=b->r;if(b->vy<0)b->vy=0;}}}
+    for(i=0;i<n;i++){Body*b=&s->b[i];fixw(L,s->time,b);back2(L,b);if(b->y<b->r&&s->time-b->born>.2){b->y=b->r;if(b->vy<0)b->vy=0;}}}
   if(ma>=0)merge(L,s,ma,mb);
   /* troppo pieno */
   int hot=0;for(i=0;i<s->n;i++){Body*b=&s->b[i];if(s->time-b->born>1.1&&b->y-b->r<LINE_Y){hot=1;break;}}
@@ -234,7 +237,7 @@ static void load(const char*f){FILE*h=fopen(f,"r");if(!h){perror(f);exit(1);}
     fscanf(h,"%lf %lf %lf %lf %lf %lf %lf %lf %lf %lf",&L->cx,&L->cz,&L->R,&L->Rm,&L->fy,&L->x0,&L->x1,&L->z0,&L->z1,&L->dz);
     fscanf(h,"%d",&L->ns);for(int i=0;i<L->ns;i++){Seg*s=&L->s[i];fscanf(h,"%lf %lf %lf %lf %lf %lf %lf %lf %lf %d %lf %lf",&s->ax,&s->ay,&s->bx,&s->by,&s->ux,&s->uy,&s->nx,&s->ny,&s->len,&s->cv,&s->vx,&s->vy);}
     fscanf(h,"%d",&L->np);for(int i=0;i<L->np;i++)fscanf(h,"%lf %lf",&L->p[i][0],&L->p[i][1]);
-    fscanf(h,"%d",&L->no);for(int i=0;i<L->no;i++)for(int j=0;j<5;j++)fscanf(h,"%lf",&L->o[i][j]);
+    fscanf(h,"%d",&L->no);for(int i=0;i<L->no;i++)for(int j=0;j<10;j++)fscanf(h,"%lf",&L->o[i][j]);
     for(int i=0;i<L->ns;i++){L->A[0][i]=L->s[i].ax;L->A[1][i]=L->s[i].ay;L->A[2][i]=L->s[i].nx;L->A[3][i]=L->s[i].ny;}
     for(int i=0,j=L->np-1;i<L->np;j=i++){L->P[0][i]=L->p[i][0];L->P[1][i]=L->p[i][1];L->P[2][i]=L->p[j][0];L->P[3][i]=L->p[j][1];}
     L->top=L->kinds-1;radii(L,L->m);nLV++;}
@@ -270,8 +273,8 @@ static double split(const Lev*L,int N,uint64_t seed,int verb){
 static int W;static long Wd;static double Wt;static int hist[40];
 static void contaJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)caso(WL,&s,r);pthread_mutex_lock(&MX);if(s.won){W++;}Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
 static void espJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)esperto(WL,&s,r);pthread_mutex_lock(&MX);if(s.won)W++;Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
-/* il livello 21 si vince a caso 1 volta su 3, il 60 1 su 100.000; in mezzo ogni livello e' piu' difficile del 30% circa */
-static double voluta(int n){if(n>100)n-=100;return -log10(3)-(n-21)*(5-log10(3))/39;}
+/* il livello 21 si vince a caso 1 volta su 3, il 60 1 su 100.000; il terzo giro riparte da 1 su 100 al 61 e arriva a 1 su 100.000 al 100 */
+static double voluta(int n){if(n>100)n-=100;if(n>60)return -2-(n-61)*3/39.0;return -log10(3)-(n-21)*(5-log10(3))/39;}
 static void tara(Lev*L,double m,int N,int passi,uint64_t sd){
   double X[64],Y[64],T=voluta(L->n),b=-14;int n=0;
   for(int i=0;i<passi;i++){radii(L,m);double lp=log10(split(L,N,sd+i*37,-1));X[n]=m;Y[n]=lp;n++;fprintf(stderr,"%d m %.4f log10 p %.2f (voluto %.2f)\n",L->n,m,lp,T);
