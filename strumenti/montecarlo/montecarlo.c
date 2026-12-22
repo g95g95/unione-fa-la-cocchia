@@ -38,7 +38,7 @@
 typedef struct{double ax,ay,bx,by,ux,uy,nx,ny,len,x0,x1,y0,y1,vx,vy;int cv;}Seg;
 typedef struct{int n,k,kinds,ns,np,no;double m,g,re,mu,tx,tz,os,op,sw,cx,cz,R,Rm,fy,x0,x1,z0,z1,dz;Seg s[MAXS];double p[MAXS][2],o[16][5];double A[13][MAXS],P[4][MAXS];double rad[40];int top;}Lev;
 typedef struct{double x,y,z,vx,vy,vz,r,R,im,born;int t,id;}Body;
-typedef struct{Body b[MAXB];int n,idc,cur,next,maxT,shakes,picks,canDrop,over,won,seen[40],tkc,drops,shakeK,ntk,frame;double time,dropAt,overT,winAt,graceAt,shakeAt,tkP[40],tkAt;double sh[2];}St;
+typedef struct{int flat;Body b[MAXB];int n,idc,cur,next,maxT,shakes,picks,canDrop,over,won,seen[40],tkc,drops,shakeK,ntk,frame;double time,dropAt,overT,winAt,graceAt,shakeAt,tkP[40],tkAt;double sh[2];}St;
 typedef struct{uint64_t a,b;int half;}Rng;
 static Lev LV[128];static int nLV;
 static double u01(Rng*r){if(r->half)return .5;uint64_t x=r->a,y=r->b;r->a=y;x^=x<<23;r->b=x^y^(x>>17)^(y>>26);return((r->b+y)>>11)*(1.0/9007199254740992.0);}
@@ -100,7 +100,7 @@ static void back2(const Lev*g,Body*b){
 static void mouth(const Lev*g,double*x,double*z,double r){
   double d;int i,k;
   if(g->k==0){double ex=*x-g->cx,ez=*z-g->cz,m=g->R-r-.5;d=sqrt(ex*ex+ez*ez);if(d>m){*x=g->cx+ex/d*m;*z=g->cz+ez/d*m;}return;}
-  if(g->k==1){*x=fmax(g->x0+r+.5,fmin(g->x1-r-.5,*x));*z=fmax(r+.5,fmin(g->dz-r-.5,*z));return;}
+  if(g->k==1){*x=fmax(g->x0+r+.5,fmin(g->x1-r-.5,*x));*z=g->n>100?g->cz:fmax(r+.5,fmin(g->dz-r-.5,*z));return;} /* i livelli da 121 a 160 sono le versioni 2D: tutto sullo stesso piano */
   for(k=0;k<8;k++){
     if(!inPoly(g,*x,*z)){double bd=1e9,nx=0,nz=0;
       for(i=0;i<g->ns;i++){const Seg*s=&g->s[i];double t=fmax(0,fmin(s->len,(*x-s->ax)*s->ux+(*z-s->ay)*s->uy)),qx=s->ax+s->ux*t,qz=s->ay+s->uy*t;d=(*x-qx)*(*x-qx)+(*z-qz)*(*z-qz);if(d<bd){bd=d;nx=qx+s->nx*(r+.5);nz=qz+s->ny*(r+.5);}}
@@ -116,13 +116,13 @@ static int pick(const Lev*L,St*s,Rng*r){int h=hiTier(L,s),l=h-4>0?h-4:0;
   if(++s->picks%7==0){int c[40]={0};for(int i=0;i<s->n;i++)if(s->b[i].t<l)c[s->b[i].t]++;for(int t=0;t<l;t++)if(c[t]%2)return t;}
   return l+(int)floor(u01(r)*(h-l+1));}
 static void fresh(const Lev*L,St*s,Rng*r){
-  memset(s,0,sizeof *s);s->idc=1;s->shakes=2;s->canDrop=1;s->shakeAt=-9;s->shakeK=4;
+  memset(s,0,sizeof *s);s->flat=L->n>100;s->idc=1;s->shakes=2;s->canDrop=1;s->shakeAt=-9;s->shakeK=4;
   s->cur=pick(L,s,r);s->next=pick(L,s,r);
   for(int i=0;i<3;i++){double x=L->x0+(L->x1-L->x0)*(.25+.25*i),z=L->z0+L->dz*(.35+.15*i);mouth(L,&x,&z,L->rad[0]);double y=landN(L,s,x,z,L->rad[0]);mk(L,s,&s->b[s->n],0,x,y,z);s->b[s->n].born=-5;s->n++;}
 }
 static const double SK_T[4]={0,.13,.26,.39},SK_X[4]={1,-2,2,-1},SK_Z[4]={1.3,-1.3,-1.3,1.3};
 static void shakeStep(St*s,Rng*r){while(s->shakeK<4&&s->time-s->shakeAt>=SK_T[s->shakeK]){int k=s->shakeK++;double ax=s->sh[0]*SK_X[k]*520,az=s->sh[1]*SK_Z[k]*520;
-  for(int i=0;i<s->n;i++){Body*b=&s->b[i];b->vx+=ax;b->vy-=k?160:420+u01(r)*160;b->vz+=az;}}}
+  for(int i=0;i<s->n;i++){Body*b=&s->b[i];b->vx+=ax;b->vy-=k?160:420+u01(r)*160;if(!s->flat)b->vz+=az;}}}
 static void shake(St*s,Rng*r){if(s->over||s->winAt||s->shakes<=0)return;s->shakes--;s->shakeAt=s->time;s->shakeK=0;for(int i=0;i<2;i++)s->sh[i]=u01(r)<.5?1:-1;s->graceAt=s->time+2;s->overT=0;}
 static void merge(const Lev*L,St*s,int ia,int ib){
   Body a=s->b[ia],b=s->b[ib];int hi=ia>ib?ia:ib,lo=ia<ib?ia:ib;
@@ -271,7 +271,7 @@ static int W;static long Wd;static double Wt;static int hist[40];
 static void contaJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)caso(WL,&s,r);pthread_mutex_lock(&MX);if(s.won){W++;}Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
 static void espJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)esperto(WL,&s,r);pthread_mutex_lock(&MX);if(s.won)W++;Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
 /* il livello 21 si vince a caso 1 volta su 3, il 60 1 su 100.000; in mezzo ogni livello e' piu' difficile del 30% circa */
-static double voluta(int n){return -log10(3)-(n-21)*(5-log10(3))/39;}
+static double voluta(int n){if(n>100)n-=100;return -log10(3)-(n-21)*(5-log10(3))/39;}
 static void tara(Lev*L,double m,int N,int passi,uint64_t sd){
   double X[64],Y[64],T=voluta(L->n),b=-14;int n=0;
   for(int i=0;i<passi;i++){radii(L,m);double lp=log10(split(L,N,sd+i*37,-1));X[n]=m;Y[n]=lp;n++;fprintf(stderr,"%d m %.4f log10 p %.2f (voluto %.2f)\n",L->n,m,lp,T);
