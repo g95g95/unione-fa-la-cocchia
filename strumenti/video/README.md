@@ -1,6 +1,6 @@
 # Il video di lancio
 
-`./fai.sh` rifa' `video/lancio.mp4` da capo: 67 secondi, 1920x1080, 30 fotogrammi al secondo.
+`./fai.sh` rifa' da capo `video/lancio.mp4` (67 secondi, 1920x1080, 30 fotogrammi al secondo) e `video/lancio-whatsapp.mp4` (720p, meno di 16 MB).
 
 | File | Cosa fa |
 |---|---|

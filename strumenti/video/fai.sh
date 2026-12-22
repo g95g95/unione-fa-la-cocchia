@@ -16,3 +16,7 @@ seq 0 30 $((FINE-1)) | xargs -P"$P" -I{} sh -c 'node render.js "q=s=1&o=1&n=8" o
 for i in $(seq 0 30 $((FINE-1))); do printf "file 'finale/seg_%05d.mkv'\n" $i; done > pezzi.ffconcat
 mkdir -p ../../video
 ffmpeg -y -v error -f concat -safe 0 -i pezzi.ffconcat -i musica.wav -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -af loudnorm=I=-14:TP=-1:LRA=8 -c:a aac -b:a 192k -ar 48000 -shortest ../../video/lancio.mp4
+# la versione per WhatsApp: 720p, sotto i 16 MB
+V="-vf scale=1280:720:flags=lanczos,format=yuv420p -c:v libx264 -preset slow -profile:v high -level 4.0 -b:v 1600k -maxrate 3500k -bufsize 5000k -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+ffmpeg -y -v error -f concat -safe 0 -i pezzi.ffconcat $V -pass 1 -passlogfile finale/wa -an -f null /dev/null
+ffmpeg -y -v error -f concat -safe 0 -i pezzi.ffconcat -i musica.wav $V -pass 2 -passlogfile finale/wa -af loudnorm=I=-14:TP=-1:LRA=8 -c:a aac -b:a 128k -ar 48000 -ac 2 -movflags +faststart -shortest ../../video/lancio-whatsapp.mp4
