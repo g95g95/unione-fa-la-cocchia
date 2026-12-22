@@ -1,0 +1,11 @@
+{
+  "name": "cocchia-video",
+  "private": true,
+  "description": "Il video di presentazione di L'unione fa la cocchia",
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/figtree": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  }
+}

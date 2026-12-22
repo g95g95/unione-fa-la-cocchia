@@ -19,6 +19,7 @@ self.addEventListener("fetch", function (e) {
   var req = e.request; if (req.method !== "GET") return;
   var u = new URL(req.url), font = u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
   if (u.origin !== location.origin && !font) return;
+  if (/\.mp4$/.test(u.pathname)) return; /* il video di presentazione non si tiene sul telefono */
   /* i caratteri non cambiano: prima la copia salvata */
   if (font) { e.respondWith(caches.match(req).then(function (h) { return h || fetch(req).then(function (n) { return keep(req, n); }); })); return; }
   /* il gioco: prima la rete, cosi' gli aggiornamenti arrivano subito; se la rete manca o tarda piu' di 3 secondi, la copia salvata */

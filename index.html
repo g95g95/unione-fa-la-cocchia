@@ -855,49 +855,49 @@ function fan(){var o=[[165,20],[235,20]],p=[],i,a;for(i=0;i<=18;i++){a=-.42+(PI+
   return[o[0]].concat(p.reverse(),[o[1]]);}
 var G2_FROM=21,LV2=[
  /* nelle botteghe */
- {n:"Boccale",k:"rev",pr:[[0,470],[150,470]]},
- {n:"Latta",k:"pri",pl:rect(270,270),fy:440},
- {n:"Ciotola",k:"rev",pr:arcP(0,270,185,205,PI/2,0,12)},
- {n:"Cesto",k:"rev",pr:[[0,460],[105,460],[175,150]]},
- {n:"Cassetta",k:"pri",pl:rect(400,170),fy:450},
- {n:"Pentola",k:"rev",pr:[[0,440]].concat(arcP(125,395,45,45,PI/2,0,6))},
- {n:"Colino",k:"rev",pr:[[0,520],[30,520],[190,170]]},
- {n:"Teglia",k:"pri",pl:rect(380,270),fy:350},
- {n:"Barattolo",k:"pri",pl:circ(200,165,165,6,0),fy:450},
- {n:"Damigiana",k:"rev",pr:[[0,480],[130,480],[178,425],[178,310],[120,190]]},
+ {n:"Boccale",k:"rev",pr:[[0,470],[150,470]],m:1.182,o:3},
+ {n:"Latta",k:"pri",pl:rect(270,270),fy:440,m:1.108,o:4},
+ {n:"Ciotola",k:"rev",pr:arcP(0,270,185,205,PI/2,0,12),m:1.229,o:5},
+ {n:"Cesto",k:"rev",pr:[[0,460],[105,460],[175,150]],m:1.109,o:7},
+ {n:"Cassetta",k:"pri",pl:rect(400,170),fy:450,m:0.902,o:9},
+ {n:"Pentola",k:"rev",pr:[[0,440]].concat(arcP(125,395,45,45,PI/2,0,6)),m:1.061,o:11},
+ {n:"Colino",k:"rev",pr:[[0,520],[30,520],[190,170]],m:1.007,o:15},
+ {n:"Teglia",k:"pri",pl:rect(380,270),fy:350,m:0.953,o:19},
+ {n:"Barattolo",k:"pri",pl:circ(200,165,165,6,0),fy:450,m:1.060,o:25},
+ {n:"Damigiana",k:"rev",pr:[[0,440],[112,440],[148,398],[148,330],[116,250]],m:1.064,o:33},
  /* le cento torri */
- {n:"Torre",k:"pri",pl:rect(230,230),fy:515},
- {n:"Cisterna",k:"rev",pr:[[0,518],[128,518]]},
- {n:"Cantone",k:"pri",pl:[[10,0],[200,335],[390,0]],fy:480},
- {n:"Ponte",k:"ext",pr:[[0,505]].concat(arcP(200,505,120,130,PI,TAU,14),[[W,505]]),dz:200},
- {n:"Gradinata",k:"ext",pr:[[0,510],[100,510],[100,450],[200,450],[200,390],[300,390],[300,330],[W,330]],dz:220},
- {n:"Torre storta",k:"pri",pl:rect(235,235),fy:500,tx:330},
- {n:"Campana",k:"rev",pr:[[0,480],[188,480],[152,390],[126,250],[120,170]]},
- {n:"Rua",k:"pri",pl:[[0,0],[0,310],[170,310],[170,170],[W,170],[W,0]],fy:480},
- {n:"Due torri",k:"ext",pr:[[0,510],[168,510],[180,290],[220,290],[232,510],[W,510]],dz:200},
- {n:"Chiostro",k:"pri",pl:rect(360,260),fy:440,ob:[[110,80,16,230,440],[290,80,16,230,440],[110,180,16,230,440],[290,180,16,230,440]]},
+ {n:"Torre",k:"pri",pl:rect(230,230),fy:515,m:0.961,o:43},
+ {n:"Cisterna",k:"rev",pr:[[0,518],[128,518]],m:1.018,o:57},
+ {n:"Cantone",k:"pri",pl:[[10,0],[200,335],[390,0]],fy:480,m:0.975,o:74},
+ {n:"Ponte",k:"ext",pr:[[0,505]].concat(arcP(200,505,120,130,PI,TAU,14),[[W,505]]),dz:200,m:0.942,o:97},
+ {n:"Gradinata",k:"ext",pr:[[0,510],[100,510],[100,450],[200,450],[200,390],[300,390],[300,330],[W,330]],dz:220,m:0.958,o:130},
+ {n:"Torre storta",k:"pri",pl:rect(235,235),fy:500,tx:330,m:0.962,o:160},
+ {n:"Campana",k:"rev",pr:[[0,480],[188,480],[152,390],[126,250],[120,170]],m:1.322,o:220},
+ {n:"Rua",k:"pri",pl:[[0,0],[0,310],[170,310],[170,170],[W,170],[W,0]],fy:480,m:1.110,o:280},
+ {n:"Due torri",k:"ext",pr:[[0,510],[168,510],[180,290],[220,290],[232,510],[W,510]],dz:200,m:1.032,o:370},
+ {n:"Chiostro",k:"pri",pl:rect(360,260),fy:440,ob:[[110,80,16,230,440],[290,80,16,230,440],[110,180,16,230,440],[290,180,16,230,440]],m:1.000,o:480},
  /* i Sibillini */
- {n:"Dolina",k:"rev",pr:[[0,490],[66,490],[70,436],[110,428],[114,374],[152,366]]},
- {n:"Cresta",k:"ext",pr:[[0,430],[100,515],[200,400],[300,515],[W,430]],dz:210},
- {n:"Grotta",k:"rev",pr:[[0,450],[52,450],[108,410],[128,340],[114,274],[94,232]]},
- {n:"Vulcano",k:"rev",pr:[[0,300],[28,300],[95,490],[190,490]]},
- {n:"Nevaio",k:"ext",pr:[[0,360],[W,500]],dz:220,mu:0},
- {n:"Lago di Pilato",k:"ext",pr:arcP(100,400,100,110,PI,PI*.12,10).concat(arcP(300,400,100,110,PI*.88,0,10)),dz:210},
- {n:"Stalagmiti",k:"pri",pl:rect(350,270),fy:470,ob:[[90,70,14,350,470],[210,60,18,280,470],[310,110,14,370,470],[140,180,20,310,470],[260,205,15,340,470]]},
- {n:"Crepaccio",k:"ext",pr:[[0,250],[165,520],[235,520],[W,250]],dz:230},
- {n:"Gola",k:"ext",pr:[[0,250],[55,345],[0,440],[0,510],[W,510],[W,440],[345,345],[W,250]],dz:210},
- {n:"Vento del Vettore",k:"rev",pr:[[0,490],[158,490]],os:420,op:5},
+ {n:"Dolina",k:"rev",pr:[[0,490],[66,490],[70,436],[110,428],[114,374],[152,366]],m:1.230,o:630},
+ {n:"Cresta",k:"ext",pr:[[0,430],[100,515],[200,400],[300,515],[W,430]],dz:210,m:1.155,o:820},
+ {n:"Grotta",k:"rev",pr:[[0,395],[65,395],[124,368],[142,316],[134,270],[122,235]],m:1.228,o:1100},
+ {n:"Vulcano",k:"rev",pr:[[0,300],[28,300],[95,490],[190,490]],m:1.154,o:1400},
+ {n:"Nevaio",k:"ext",pr:[[0,360],[W,500]],dz:220,mu:0,m:1.120,o:1800},
+ {n:"Lago di Pilato",k:"ext",pr:arcP(100,400,100,110,PI,PI*.12,10).concat(arcP(300,400,100,110,PI*.88,0,10)),dz:210,m:1.009,o:2400},
+ {n:"Stalagmiti",k:"pri",pl:rect(350,270),fy:470,ob:[[90,70,14,350,470],[210,60,18,280,470],[310,110,14,370,470],[140,180,20,310,470],[260,205,15,340,470]],m:0.935,o:3100},
+ {n:"Crepaccio",k:"ext",pr:[[0,250],[165,520],[235,520],[W,250]],dz:230,m:1.069,o:4100},
+ {n:"Gola",k:"ext",pr:[[0,250],[55,345],[0,440],[0,510],[W,510],[W,440],[345,345],[W,250]],dz:210,m:1.027,o:5300},
+ {n:"Vento del Vettore",k:"rev",pr:[[0,490],[158,490]],os:420,op:5,m:1.094,o:6900},
  /* la terra di Cocchior */
- {n:"Luna",k:"pri",pl:circ(200,175,175,8,PI/8),fy:470,g:620,ob:[[120,130,42,478,478],[270,210,50,482,482],[230,70,30,474,474]]},
- {n:"Giostra",k:"rev",pr:[[0,480],[165,480]],sw:520},
- {n:"Molla",k:"pri",pl:rect(290,270),fy:480,re:.8},
- {n:"Croce",k:"pri",pl:[[130,0],[130,105],[20,105],[20,235],[130,235],[130,340],[270,340],[270,235],[380,235],[380,105],[270,105],[270,0]],fy:490},
- {n:"Anello",k:"rev",pr:[[0,185],[36,190],[48,500],[182,500]]},
- {n:"Flipper",k:"pri",pl:rect(360,270),fy:500,ob:[[90,80,17,260,260],[200,190,19,240,240],[310,80,17,260,260],[140,190,15,360,360],[260,190,15,360,360],[200,70,18,350,350]]},
- {n:"Stella",k:"pri",pl:star(200,190,215,130,5),fy:495},
- {n:"Marea",k:"ext",pr:arcP(200,300,200,215,PI,0,16),dz:230,os:380,op:9},
- {n:"Clessidra di Cocchior",k:"rev",pr:[[0,515],[178,515],[178,440],[104,335],[178,225]]},
- {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7}
+ {n:"Luna",k:"pri",pl:circ(200,175,175,8,PI/8),fy:470,g:620,ob:[[120,130,42,478,478],[270,210,50,482,482],[230,70,30,474,474]],m:0.968,o:9000},
+ {n:"Giostra",k:"rev",pr:[[0,480],[165,480]],sw:520,m:1.113,o:12000},
+ {n:"Molla",k:"pri",pl:rect(290,270),fy:480,re:.8,m:1.067,o:15000},
+ {n:"Croce",k:"pri",pl:[[130,0],[130,105],[20,105],[20,235],[130,235],[130,340],[270,340],[270,235],[380,235],[380,105],[270,105],[270,0]],fy:490,m:0.913,o:20000},
+ {n:"Anello",k:"rev",pr:[[0,185],[36,190],[48,500],[182,500]],m:0.922,o:26000},
+ {n:"Flipper",k:"pri",pl:rect(360,270),fy:500,ob:[[90,80,17,260,260],[200,190,19,240,240],[310,80,17,260,260],[140,190,15,360,360],[260,190,15,360,360],[200,70,18,350,350]],m:0.991,o:34000},
+ {n:"Stella",k:"pri",pl:star(200,190,215,130,5),fy:495,m:1.039,o:45000},
+ {n:"Marea",k:"ext",pr:arcP(200,300,200,215,PI,0,16),dz:230,os:380,op:9,m:1.088,o:59000},
+ {n:"Clessidra di Cocchior",k:"rev",pr:[[0,515],[178,515],[178,440],[104,335],[178,225]],m:1.040,o:77000},
+ {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7,m:1.015,o:100000}
 ];
 /* la catena: per ogni livello quali delle 32 cocchie ci sono, dalla piu' piccola alla piu' grossa.
    In ogni coppia l'inanimata viene prima dell'animata; le inanimate entrano nell'ordine di G2_IN. Il rango 15 e' il formaggio, il 14 la Cocchia d'oro. */
@@ -938,7 +938,7 @@ ru:{lv:["Кружка","Жестянка","Миска","Корзина","Ящи�
   s.namesA.push(c[0][0]);s.plurA.push(c[0][1]);if(s.artA)s.artA.push(c[0][2]);s.namesI.push(c[1][0]);s.plurI.push(c[1][1]);if(s.artI)s.artI.push(c[1][2]);
   s.raw=c[2];s.turn=t.turn;s.hintR=t.hintR;s.kinds=t.kinds;s.odds=t.odds;s.legend2=t.legend;}})();
 var TROPHY=[["#fdf6f0","#cdb4cf"],["#ff9a7d","#c23f2e"],["#dba066","#7a4a1f"],["#f1f4f7","#8b96a1"],["#ffe27d","#c68a10"],["#7a52cf","#0a0614"]];
-function rewName(n){return S.rew(n<=14?NAMES_A[n-1]:n<=20?S.prize[n-15]:S.lv[n-1]);} /* dal 21 in poi la cocchia in palio porta il nome del suo cocchiodromo */
+function rewName(n){return n===60?S.lv[59]:S.rew(n<=14?NAMES_A[n-1]:n<=20?S.prize[n-15]:S.lv[n-1]);} /* dal 21 in poi la cocchia in palio porta il nome del suo cocchiodromo */
 function lvName(n){return S.lv[n-1];} /* i premi dei livelli restano le cocchie animate, qualunque set si usi */
 
 /* ---------- disegno delle cocchie ---------- */
@@ -2026,8 +2026,8 @@ function draw(dt){
     var px=Math.max(95,Math.min(W-95,o.x)),py=o.y-(1-o.life)*46;ctx.lineWidth=5;ctx.strokeStyle="rgba(20,26,11,.85)";var mw=2*Math.min(px,W-px)-8;ctx.strokeText(o.s,px,py,mw);ctx.fillStyle=o.big?"#f5b93b":"#eadfc6";ctx.fillText(o.s,px,py,mw);}
   ctx.globalAlpha=1;
   if(hint){ctx.fillStyle="rgba(234,223,198,.8)";ctx.font="700 19px Figtree,system-ui,sans-serif";ctx.fillText(S.hint1,W/2,H*.42,W-40);
-    ctx.fillStyle="rgba(234,223,198,.5)";ctx.font="500 15px Figtree,system-ui,sans-serif";ctx.fillText(S.hint2(),W/2,H*.42+26,W-40);
-    ctx.fillText(S.hint3,W/2,H*.42+48,W-40);}
+    if(!ND){ctx.fillStyle="rgba(234,223,198,.5)";ctx.font="500 15px Figtree,system-ui,sans-serif";ctx.fillText(S.hint2(),W/2,H*.42+26,W-40);
+    ctx.fillText(S.hint3,W/2,H*.42+48,W-40);}} /* in 3D al loro posto ci sono i comandi della profondita' */
 }
 function fx(dt){
   var i;

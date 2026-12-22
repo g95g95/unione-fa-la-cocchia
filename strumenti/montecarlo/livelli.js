@@ -1,6 +1,7 @@
 /* Scrive livelli.txt (la geometria dei livelli 21-60, letta dal gioco vero) e prova che montecarlo.c faccia la stessa fisica di index.html.
      node livelli.js            scrive livelli.txt
      node livelli.js prova      e poi rigioca le stesse mosse nel gioco e in C, e confronta le posizioni bit per bit
+     node livelli.js nomi       e scrive anche nome, numero di cocchie e m di ogni livello (lo usa verifica.py)
    Serve Playwright con Chromium. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const D=__dirname,ROOT=path.join(D,'..','..');
@@ -16,6 +17,7 @@ const D=__dirname,ROOT=path.join(D,'..','..');
     o.push(g.sg.length);g.sg.forEach(function(s){o.push([s.ax,s.ay,s.bx,s.by,s.ux,s.uy,s.nx,s.ny,s.len,s.cv?1:0,s.vx,s.vy].join(" "));});
     o.push(g.poly.length);g.poly.forEach(function(p){o.push(p.join(" "));});o.push(g.ob.length);g.ob.forEach(function(p){o.push(p.join(" "));});}return o.join("\\n")+"\\n";})()`));
   fs.writeFileSync(path.join(D,'livelli.txt'),txt);console.log('livelli.txt scritto');
+  if(process.argv[2]==='nomi')console.log(await pg.evaluate(()=>window.__t(`(function(){useSkin(false);var o=[];for(var n=G2_FROM;n<=LV.length;n++){setLevel(n);o.push([LV[n-1].n,CH.length,LV[n-1].m||1]);}return JSON.stringify(o);})()`)));
   if(process.argv[2]==='prova'){let bad=0;
     for(let n=21;n<=60;n++){
       const r=await pg.evaluate(n=>window.__t(`(function(){var MR=Math.random,q=${n},mv=[],x,z,t,k;setLevel(q);Math.random=function(){return.5;};fresh();var sd=rng(q*31);

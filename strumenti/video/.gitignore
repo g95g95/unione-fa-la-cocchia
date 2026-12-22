@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+bundle.js
+art.js
+*-data.js
+*.woff2
+*.wav
+play
+finale
+bozza
