@@ -1,2 +1,3 @@
 montecarlo
 *.tmp
+__pycache__

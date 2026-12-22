@@ -1,31 +1,42 @@
 #!/usr/bin/env python3
-"""Seconda taratura: parte dai punti (m, log10 p) gia' misurati, stima la retta e rimisura con piu' partite.
-Uso: python3 tara2.py <cartella con i <livello>.err> <N> <giri> [livelli...]     punti nuovi in coda agli stessi file"""
-import sys,os,re,math,subprocess,time
+"""Taratura: per ogni livello cerca la m con cui il giocatore a caso vince con la probabilita' voluta.
+  python3 tara2.py <cartella> <N> <giri> <tolleranza> [livelli...]
+Parte dalla m del gioco (livelli.txt), misura con lo splitting a N partite per traguardo, corregge con la pendenza e ripete finche' lo scarto,
+in potenze di dieci, sta nella tolleranza. I punti misurati restano in <cartella>/<livello>.pt: 'm log10p N'.
+La m trovata dallo splitting semplice con poche partite era sbagliata anche di cento volte: contano poche partite fortunate, quelle con tante
+scosse da parte. Per questo montecarlo.c riparte piu' spesso da chi ha piu' scosse (vedi guida())."""
+import sys,os,re,math,subprocess
 from concurrent.futures import ThreadPoolExecutor
-D='.'
 Q=os.path.dirname(os.path.abspath(__file__))
 def voluta(n):return -math.log10(3)+(n-21)/39*(math.log10(3)-5)
-def punti(n):
-    o=[]
-    for r in open('%s/%d.err'%(D,n)):
-        m=re.match(r'\d+ m ([\d.]+) log10 p (-?[\d.]+) (?:N (\d+))?',r)
-        if m:o.append((float(m[1]),float(m[2]),int(m[3] or 60)))
-    return o
-def stima(P,T,b0=-14.,sb=5.):
-    """retta y=a+b(m-c) con pesi N/(1+distanza dal bersaglio) e pendenza tenuta vicina a quella tipica; torna la m che da' T"""
-    W=[N/60/(.16*(1+(y-T)**2)) for _,y,N in P];c=sum(w*m for w,(m,_,_) in zip(W,P))/sum(W)
-    s=sum(W);yb=sum(w*y for w,(_,y,_) in zip(W,P))/s
-    b=(b0/sb**2+sum(w*(m-c)*(y-yb) for w,(m,y,_) in zip(W,P)))/(1/sb**2+sum(w*(m-c)**2 for w,(m,_,_) in zip(W,P)));b=min(b,-6)
+def pend(n):return -(14+10*(n-21)/39)
+def punti(D,n):
+    f='%s/%d.pt'%(D,n);return [tuple(float(x) for x in r.split()) for r in open(f)] if os.path.exists(f) else []
+def stima(P,T,b0,sb=7.):
+    """retta vicino al bersaglio, con la pendenza tenuta verso quella tipica; torna la m che da' T e la pendenza"""
+    W=[N/150/(.05+.25*(y-T)**2) for _,y,N in P];s=sum(W);c=sum(w*p[0] for w,p in zip(W,P))/s;yb=sum(w*p[1] for w,p in zip(W,P))/s
+    b=(b0/sb**2+sum(w*(p[0]-c)*(p[1]-yb) for w,p in zip(W,P)))/(1/sb**2+sum(w*(p[0]-c)**2 for w,p in zip(W,P)));b=min(b,-8)
     return c+(T-yb)/b,b
+def misura(n,m,N,seme):
+    r=subprocess.run(['./montecarlo','livelli.txt','split',str(n),'%.4f'%m,str(N),'1',str(seme)],cwd=Q,env={**os.environ,'NT':'1'},capture_output=True,text=True).stdout
+    p=float(re.search(r' p ([\d.e+-]+)',r)[1]);return math.log10(p) if p>0 else None
 if __name__=='__main__':
-    D,N,G=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);LV=[int(x) for x in sys.argv[4:]] or list(range(21,61))
+    D,N,G,E=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]);LV=[int(x) for x in sys.argv[5:]] or list(range(60,20,-1))
+    M0={}
+    L=open(Q+'/livelli.txt').read().split('\n')
+    for r in L:
+        r=r.split()
+        if len(r)==12 and r[0].isdigit() and 21<=int(r[0])<=60 and r[1] in '012' and 16<=float(r[2])<=32:M0.setdefault(int(r[0]),float(r[3]))
     def lavora(n):
-        while not(os.path.exists('%s/%d.txt'%(D,n)) and os.path.getsize('%s/%d.txt'%(D,n))):time.sleep(5)
+        T=voluta(n)
         for g in range(G):
-            m,_=stima(punti(n),voluta(n))
-            r=subprocess.run(['./montecarlo','livelli.txt','split',str(n),'%.4f'%m,str(N),'1',str(100+g+n)],cwd=Q,env={**os.environ,'NT':'1'},capture_output=True,text=True).stdout
-            p=float(re.search(r' p ([\d.e+-]+)',r)[1]);y=math.log10(p) if p>0 else voluta(n)-1.5
-            open('%s/%d.err'%(D,n),'a').write('%d m %.4f log10 p %.2f N %d\n'%(n,m,y,N))
-        m,b=stima(punti(n),voluta(n));print('%d %.3f %.2f %.1f'%(n,m,voluta(n),b),flush=True)
+            P=punti(D,n)
+            if P:
+                v=min(P,key=lambda p:abs(p[1]-T))
+                if abs(v[1]-T)<E:break
+                m,_=stima(P,T,pend(n));m=max(v[0]-.1,min(v[0]+.1,m))
+            else:m=M0[n]+.10*((n-21)/39)**1.5 # la prima taratura sottostimava
+            y=misura(n,m,N,31*n+g+len(P));y=T-1.5 if y is None else y
+            open('%s/%d.pt'%(D,n),'a').write('%.4f %.3f %d\n'%(m,y,N));print('.',n,'%.4f %.2f voluto %.2f'%(m,y,T),flush=True)
+        P=punti(D,n);m,b=stima(P,T,pend(n));print(n,'%.3f %.2f %.1f'%(m,T,b),flush=True)
     with ThreadPoolExecutor(int(os.environ.get('PAR','4'))) as e:list(e.map(lavora,LV))

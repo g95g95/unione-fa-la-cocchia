@@ -245,17 +245,28 @@ static int NT;static const Lev*WL;static int JN,Jnext;static uint64_t JS;static 
 static void*wk(void*a){(void)a;for(;;){int i=__sync_fetch_and_add(&Jnext,1);if(i>=JN)return 0;Rng r;seedR(&r,JS*1000003ull+i*7919ull+17);JF(i,&r);}}
 static void par(int n,uint64_t seed,void(*f)(int,Rng*)){pthread_t t[64];JN=n;Jnext=0;JS=seed;JF=f;for(int i=0;i<NT;i++)pthread_create(&t[i],0,wk,0);for(int i=0;i<NT;i++)pthread_join(t[i],0);}
 /* ---------- splitting ---------- */
-static St*SA,*SB;static int nA,nB,goal;static long dropsTot;
+static St*SA,*SB;static double*wA,*wB;static int*anc;static int nA,nB,goal;static long dropsTot;
 #define LIMIT 1600 /* secondi di gioco: una partita vera finisce molto prima */
-static void splitJob(int i,Rng*r){(void)i;static __thread St s;if(nA){s=SA[(int)(u01(r)*nA)];}else fresh(WL,&s,r);
+static double BETA=.8;
+/* chi va piu' lontano, a pari cocchia massima, e' soprattutto chi ha ancora scosse (correlazione 0,7-0,8 col rango finale, misurata su 560 partite) */
+static double guida(const St*s){return exp(BETA*(s->shakes>8?8:s->shakes));}
+static void splitJob(int i,Rng*r){static __thread St s;double w=wA[i];if(nA)s=SA[anc[i]];else fresh(WL,&s,r);
   while(!s.over&&s.maxT<goal&&s.time<LIMIT)caso(WL,&s,r);
-  if(s.maxT>=goal){pthread_mutex_lock(&MX);SB[nB++]=s;dropsTot+=s.drops;pthread_mutex_unlock(&MX);}}
-static int Gend;/* tappe mancanti quando non passa nessuno */
+  if(s.maxT>=goal){pthread_mutex_lock(&MX);wB[nB]=w;SB[nB++]=s;dropsTot+=s.drops;pthread_mutex_unlock(&MX);}}
+/* Ogni traguardo: chi ci e' arrivato (con il suo peso) viene copiato n volte in tutto, in proporzione a peso x guida; il peso della copia si divide
+   per la guida, cosi' la somma dei pesi resta una stima corretta della probabilita' qualunque sia la guida: cambia solo quanto balla.
+   La scelta e' sistematica (un solo numero a caso, poi passi uguali): chi conta uguale viene copiato lo stesso numero di volte. */
 static double split(const Lev*L,int N,uint64_t seed,int verb){
-  WL=L;double p=1;Gend=0;nA=0;SA=malloc(sizeof(St)*N);SB=malloc(sizeof(St)*N);
-  for(goal=(int)(L->top*.55);goal<=L->top;goal++){int n=goal<L->top*.55?N/3:N;nB=0;dropsTot=0;par(n,seed*131+goal,splitJob);double pp=p;p*=(double)nB/n;if(verb>0)printf("  rango %d: %.4f (cadute %.0f, p %.3g)\n",goal+1,(double)nB/n,nB?(double)dropsTot/nB:0,p);
-    St*t=SA;SA=SB;SB=t;nA=nB;if(!nB){Gend=L->top-goal+1;p=verb<0?pp*pow(.12,Gend)*.2:0;break;}}
-  free(SA);free(SB);return p;}
+  int M=2*N,g0=(int)(L->top*.55),g1=(int)(L->top*.70);WL=L;double p=1;nA=0;Rng rs;seedR(&rs,seed*7+5);
+  SA=malloc(sizeof(St)*M);SB=malloc(sizeof(St)*M);wA=malloc(sizeof(double)*M);wB=malloc(sizeof(double)*M);anc=malloc(sizeof(int)*M);double*g=malloc(sizeof(double)*M);
+  for(goal=g0;goal<=L->top;goal++){int n=goal<g1?N:M;
+    if(!nA)for(int i=0;i<n;i++)wA[i]=1.0/n;
+    else{double S=0;for(int i=0;i<nA;i++){g[i]=guida(&SA[i]);S+=wB[i]*g[i];}
+      double u=u01(&rs),c=0;int k=0;for(int i=0;i<nA;i++){c+=wB[i]*g[i]/S*n;while(k<n&&k+u<c){anc[k]=i;wA[k]=S/n/g[i];k++;}}while(k<n){anc[k]=nA-1;wA[k]=S/n/g[nA-1];k++;}}
+    nB=0;dropsTot=0;par(n,seed*131+goal,splitJob);double pp=p;p=0;for(int i=0;i<nB;i++)p+=wB[i];
+    if(verb>0)printf("  rango %d: %d su %d (cadute %.0f, p %.3g)\n",goal+1,nB,n,nB?(double)dropsTot/nB:0,p);
+    St*t=SA;SA=SB;SB=t;nA=nB;if(!nB){p=verb<0?pp*pow(.12,L->top-goal+1)*.2:0;break;}}
+  free(SA);free(SB);free(wA);free(wB);free(anc);free(g);return p;}
 static int W;static long Wd;static double Wt;static int hist[40];
 static void contaJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)caso(WL,&s,r);pthread_mutex_lock(&MX);if(s.won){W++;}Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
 static void espJob(int i,Rng*r){(void)i;static __thread St s;fresh(WL,&s,r);while(!s.over&&s.time<LIMIT)esperto(WL,&s,r);pthread_mutex_lock(&MX);if(s.won)W++;Wd+=s.drops;Wt+=s.time;hist[s.maxT]++;pthread_mutex_unlock(&MX);}
@@ -271,7 +282,7 @@ static void tara(Lev*L,double m,int N,int passi,uint64_t sd){
   printf("tara %d m %.4f pendenza %.1f voluto %.2f ultimo %.2f\n",L->n,m,b,T,Y[n-1]);}
 int main(int c,char**v){
   if(c<4){fprintf(stderr,"vedi i commenti in cima\n");return 1;}
-  if(getenv("RA"))RA=atof(getenv("RA"));if(getenv("RB"))RB=atof(getenv("RB"));load(v[1]);NT=getenv("NT")?atoi(getenv("NT")):(int)sysconf(_SC_NPROCESSORS_ONLN);if(getenv("RA"))RA=atof(getenv("RA"));if(getenv("RB"))RB=atof(getenv("RB"));if(getenv("CAND"))CAND=atoi(getenv("CAND"));const char*cmd=v[2];Lev*L=find(atoi(v[3]));
+  if(getenv("RA"))RA=atof(getenv("RA"));if(getenv("RB"))RB=atof(getenv("RB"));load(v[1]);NT=getenv("NT")?atoi(getenv("NT")):(int)sysconf(_SC_NPROCESSORS_ONLN);if(getenv("RA"))RA=atof(getenv("RA"));if(getenv("RB"))RB=atof(getenv("RB"));if(getenv("CAND"))CAND=atoi(getenv("CAND"));if(getenv("BETA"))BETA=atof(getenv("BETA"));const char*cmd=v[2];Lev*L=find(atoi(v[3]));
   if(!strcmp(cmd,"mosse")){ /* file: numero di mosse, poi "x z tipo passi" (tipo -1: scossa); casi fissi a .5; stampa i corpi */
     FILE*h=fopen(v[4],"r");int n;if(!h||fscanf(h,"%d",&n)!=1)return 1;Rng r;seedR(&r,1);r.half=1;static St s;fresh(L,&s,&r);
     for(int i=0;i<n&&!s.over;i++){double x,z;int t,k;if(fscanf(h,"%lf %lf %d %d",&x,&z,&t,&k)!=4)break;if(t<0){s.shakes=9;shake(&s,&r);}else{s.cur=t;drop(L,&s,x,z);}for(int j=0;j<k&&!s.over;j++)stepN(L,&s,&r);}
