@@ -68,7 +68,8 @@ a.brand{text-decoration:none;display:inline-block}
 .card .langs button[aria-pressed="true"]{background:#1c2410;color:var(--trav)}
 .next{display:flex;align-items:center;gap:10px;background:var(--olive-soft);border-radius:14px;padding:8px 12px 8px 14px}
 .next span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--trav-dim)}
-.next em{display:block;font-style:normal;font-weight:700;font-size:15px;margin-top:2px}
+.next em{display:flex;align-items:center;font-style:normal;font-weight:700;font-size:15px;line-height:1.2;height:2.4em;overflow:hidden;margin-top:2px} /* sempre due righe: se cambiasse altezza, a ogni cocchia si ridimensionerebbe il cocchiodromo */
+.next em.lungo{font-size:12px;height:3em}
 .next canvas{width:44px;height:44px;display:block}
 
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}
@@ -1776,7 +1777,7 @@ function slFrame(now){
 var shown=-1,shownK=-1;
 function setScore(){if(score!==shown){$("score").textContent=score;shown=score;}$("best").textContent=Math.max(best,score);
   if(shakes!==shownK){$("shakeN").textContent=shakes;shownK=shakes;fitControls();}$("shake").disabled=shakes<=0;}
-function paintNext(){paintInto($("nextc"),next);$("nextName").textContent=NAMES[next];}
+function paintNext(){paintInto($("nextc"),next);var e=$("nextName");e.classList.remove("lungo");e.textContent=NAMES[next];e.classList.toggle("lungo",e.scrollHeight>e.clientHeight+1);}
 function buildLadder(){var L=$("ladder");L.textContent="";for(var t=0;t<=TOP;t++){if(t){L.appendChild(document.createElement("i"));}var c=document.createElement("canvas");c.width=c.height=56;c.title=NAMES[t];paintInto(c,t);L.appendChild(c);}}
 function buildLegend(){var L=$("legendList");L.textContent="";for(var t=0;t<=TOP;t++){var li=document.createElement("li"),c=document.createElement("canvas"),sp=document.createElement("span");c.width=c.height=56;paintInto(c,t);sp.textContent=(t+1)+". "+NAMES[t];li.appendChild(c);li.appendChild(sp);L.appendChild(li);}}
 function markLadder(){var c=$("ladder").querySelectorAll("canvas");for(var t=0;t<c.length;t++)c[t].classList.toggle("seen",!!seen[t]||t<=hiTier());}
@@ -1786,6 +1787,13 @@ function resize(){
   cv.style.width=Math.floor(W*scale)+"px";cv.style.height=Math.floor(H*scale)+"px";
   cv.width=Math.floor(W*scale*dpr);cv.height=Math.floor(H*scale*dpr);K=cv.width/W;
   sprites=RAD.map(function(r,t){return sprite(t,r*K);});ballS=CH?ballSprite(RAD[TOP]*K):null;bgDirty=true;
+}
+/* lo spazio e' cambiato: cambiare misura svuota la tela, percio' si ridisegna subito, senza un fotogramma vuoto; se la misura e' la stessa non si fa niente */
+function restage(){
+  var aw=stage.clientWidth-20,ah=stage.clientHeight-12;if(aw<=0||ah<=0)return;
+  var z=Math.min(aw/W,ah/H),dpr=Math.min(window.devicePixelRatio||1,3);
+  if(cv.width===Math.floor(W*z*dpr)&&cv.height===Math.floor(H*z*dpr))return;
+  resize();draw(0);
 }
 
 /* ---------- disegno ---------- */
@@ -2562,7 +2570,7 @@ function start(hotData){
   if(!restore(g))fresh();
   applyLang();
   skinUI();buildLadder();buildLegend();buildLevels();markLadder();paintNext();setScore();resize();ready=true;
-  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener("resize",resize);
+  if(window.ResizeObserver)new ResizeObserver(restage).observe(stage);else window.addEventListener("resize",restage);
   window.addEventListener("resize",fitControls);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitControls);
   document.addEventListener("visibilitychange",function(){if(document.hidden)save();else last=performance.now();});
   window.addEventListener("pagehide",save);
