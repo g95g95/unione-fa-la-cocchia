@@ -32,5 +32,5 @@ else:
             r=r.split()
             if r[0]=='esperto':v+=int(r[1]);w+=int(r[2])
             elif abs(float(r[1])-m0)<.0006:V.append((float(r[2]),int(r[3])))
-        p=sum(a*N for a,N in V)/sum(N for _,N in V);print(n,nome,'voluto %.2f misurato %.2f'%(voluta(n),math.log10(p)),['%.2g'%a for a,_ in V],'%d/%d'%(v,w))
-        W.writerow([n%100,'2D' if n>100 else '3D',nome,k,m0,due(10**-voluta(n)),due(1/p),len(V),'%d su %d'%(v,w)])
+        p=sum(a*N for a,N in V)/sum(N for _,N in V) if V else 0;print(n,nome,'voluto %.2f'%voluta(n),'misurato %.2f'%math.log10(p) if p else '-',['%.2g'%a for a,_ in V],'%d/%d'%(v,w))
+        W.writerow([n%100,'2D' if n>100 else '3D',nome,k,m0,due(10**-voluta(n)),due(1/p) if p else '',len(V),'%d su %d'%(v,w)])

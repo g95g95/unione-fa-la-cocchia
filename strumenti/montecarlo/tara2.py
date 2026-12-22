@@ -27,7 +27,7 @@ def misura(n,m,N,seme):
 if __name__=='__main__':
     D,N,G,E=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]);LV=[int(x) for x in sys.argv[5:]] or list(range(60,20,-1))
     M0={}
-    L=open(Q+'/livelli.txt').read().split('\n')
+    L=open(os.environ.get('LIV',Q+'/livelli.txt')).read().split('\n')
     for r in L:
         r=r.split()
         if len(r)==12 and r[0].isdigit() and 21<=int(r[0])%100<=60 and r[1] in '012' and 16<=float(r[2])<=32:M0.setdefault(int(r[0]),float(r[3]))

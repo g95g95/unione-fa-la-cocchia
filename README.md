@@ -1,6 +1,8 @@
 # Open Cocchia
 
-La suite delle cocchie: un viaggio a tappe per Ascoli Piceno attraverso i suoi giochi. Le cocchie sono i gusci, in ascolano: quindici, dal pistacchio alla Cocchia d'oro, con la faccina.
+La suite delle cocchie: un viaggio a tappe per Ascoli Piceno attraverso i suoi giochi. Le cocchie sono i gusci, in ascolano: quindici, dal pistacchio alla Cocchia d'oro, con la faccina, più il formaggio, che arriva dal livello 21 del cocchiodromo.
+
+Il video di presentazione, un minuto e sette secondi, è `video/lancio.mp4` (sotto: «Il video»).
 
 Gioca: https://g95g95.github.io/unione-fa-la-cocchia/
 
@@ -28,7 +30,7 @@ L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto l'intestazio
 
 | Gioco | File | In breve |
 |---|---|---|
-| L'unione fa la cocchia | `index.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 20 cocchiodromi (sotto) |
+| L'unione fa la cocchia | `index.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 60 cocchiodromi (sotto) |
 | Ascoli | `index.html?ascoli` | gli scacchi delle cocchie contro il computer, 10 livelli (sotto) |
 | Biliardo delle cocchie | `biliardo.html` | l'uovo è la bilia battente; due cocchie uguali che si scontrano si uniscono, e imbucare le grosse vale molto di più |
 | Ping pong delle cocchie | `pingpong.html` | la pallina è una cocchia che sale di rango a ogni colpo dello scambio, e diventa più grossa e veloce |
@@ -59,7 +61,7 @@ Una sfida nuova ogni giorno, uguale per tutti: il gioco cambia da un giorno all'
 
 ## La bacheca
 
-- **Cocchiopedia**: le 15 cocchie animate, le 15 inanimate e le lucenti, che compaiono di rado (una su 150) in tutti i giochi. Una cocchia entra quando la vedi nascere o comparire in un gioco.
+- **Cocchiopedia**: le 16 cocchie animate, le 16 inanimate (le quindici di sempre più il formaggio) e le lucenti, che compaiono di rado (una su 150) in tutti i giochi. Una cocchia entra quando la vedi nascere o comparire in un gioco.
 - **Trofei**: 39, tra capitoli finiti, stelle, ranghi, giorni di fila, collezione e imprese nei singoli giochi.
 
 ## Esportare e importare i progressi
@@ -68,7 +70,7 @@ Dalle impostazioni (la rotella in alto nel viaggio) si esportano i progressi in 
 
 ## L'unione fa la cocchia
 
-Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 20, ognuno con un cocchiodromo di forma diversa: sedici piatti, tre a tre dimensioni e l'ultimo a quattro. Il pulsante «Viaggio» sotto il punteggio porta alla suite. Nelle tappe il livello è quello della tappa, il titolo in alto riporta al viaggio, e la partita libera salvata non si tocca.
+Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 60, ognuno con un cocchiodromo di forma diversa: nel primo giro, dall'1 al 20, sedici sono piatti, tre a tre dimensioni e uno a quattro; nel secondo giro, dal 21 al 60, sono tutti in 3D, ognuno anche in versione 2D, le cocchie arrivano a 32 e ci sono anche le inanimate e il formaggio (sotto: «Il secondo giro»). Il pulsante «Viaggio» sotto il punteggio porta alla suite. Nelle tappe il livello è quello della tappa, il titolo in alto riporta al viaggio, e la partita libera salvata non si tocca.
 
 ### Le cocchie
 
@@ -145,7 +147,7 @@ Ogni livello ha il suo cocchiodromo. Facendo la Cocchia d'oro vinci la cocchia d
 | 19 | Imbuto | 3D | Cocchia oro |
 | 20 | Tesseratto | 4D | Cocchia Dark Matter |
 
-- Nella finestra dei Livelli i 20 cocchiodromi sono divisi come nella filastrocca delle cocchie: 9 + 7 + 3 + 1. I primi 9 sono le cocchie degli uomini mortali («che la dura cocchia attende»), dal 10 al 16 quelle dei signori dei nani («nelle loro sale scocchiate»), i tre in 3D quelle dei re degli elfi («sotto il sole che ti scocchia»), e il tesseratto in 4D è la cocchia dell'Oscuro Signore Cocchion, «nella terra di Cocchior, dove l'ombra scocchia»: la Cocchia Dark Matter. I versi sono in tutte e sei le lingue, nell'oggetto `RING` di `index.html`.
+- Nella finestra dei Livelli i primi 20 cocchiodromi sono divisi come nella filastrocca delle cocchie: 9 + 7 + 3 + 1. I primi 9 sono le cocchie degli uomini mortali («che la dura cocchia attende»), dal 10 al 16 quelle dei signori dei nani («nelle loro sale scocchiate»), i tre in 3D quelle dei re degli elfi («sotto il sole che ti scocchia»), e il tesseratto in 4D è la cocchia dell'Oscuro Signore Cocchion, «nella terra di Cocchior, dove l'ombra scocchia»: la Cocchia Dark Matter. I versi sono in tutte e sei le lingue, nell'oggetto `RING` di `index.html`.
 - Dal livello 1 al 16 la bocca resta uguale e ogni livello toglie l'1% di spazio sotto la linea: il primo ha il 99%, il sedicesimo l'84%.
 - Ogni livello è stato reso un 1% più difficile: i livelli piatti hanno perso un altro 1% di spazio (prima andavano dal 100% all'85%), e nei livelli 3D e 4D il fondo è più alto di quanto toglie l'1% del volume sotto la linea. Le misure del giocatore automatico scritte qui sotto sono di prima di questa modifica.
 - Nei livelli 17, 18 e 19 il cocchiodromo ha anche la profondità e le cocchie sono sfere. Col dito (o col mouse) destra e sinistra spostano la cocchia, su e giù scelgono la profondità: in basso vicino, in alto lontano. Un'ombra gialla segna dove andrà a cadere. Da tastiera: frecce per spostarla, spazio per lasciarla.
@@ -154,6 +156,75 @@ Ogni livello ha il suo cocchiodromo. Facendo la Cocchia d'oro vinci la cocchia d
 - Anche la scossa è stata tarata con il giocatore automatico, su mucchi a un passo dal cocchiodromo pieno (150 per livello): con la scossa di prima, che spingeva ogni cocchia a caso, la partita finiva lo stesso in circa 6 casi su 10 nei livelli piatti; con questa in circa 1 su 10, e le fusioni per scossa passano da 3 a più di 8.
 - Le cocchie sono state rimpicciolite per rendere il gioco un po' più facile: le piccole di poco, le grosse fino a un quarto (la Cocchia d'oro passa da 100 a 72 di raggio). Con lo stesso giocatore automatico semplice, prima non vinceva mai; ora vince circa 3 o 4 partite su 10 al livello 1 e al 12, circa 2 su 8 all'8 e al 14, e ancora nessuna al 16. Le medie di punti scritte sopra sono di prima della modifica.
 - Per provare tutti i livelli senza vincerli, apri il gioco aggiungendo `?sblocca` all'indirizzo.
+
+### Il secondo giro: 40 livelli in 3D, 32 cocchie
+
+Finito il livello 20 si riparte: dal 21 al 60 i cocchiodromi sono tutti in 3D e la catena delle cocchie si allunga, fino a 32.
+
+- **Le cocchie.** Animate e inanimate cadono insieme, a coppie: il sassolino diventa pistacchio, il pistacchio diventa biglia, la biglia arachide e così via. Al livello 21 ci sono le 16 animate (le quindici di sempre più il **formaggio**); poi ogni due livelli entra un'inanimata, e dal 53 ci sono tutte e 32. Le ultime quattro sono forma di formaggio, formaggio, Cocchia d'oro grezza e Cocchia d'oro. La catena di ogni livello la fa `g2Chain` in `index.html`.
+- **La gemella.** Con 32 tipi capita che una cocchia piccola resti sola sul fondo: ogni sette cadute arriva la gemella di una cocchia piccola rimasta senza compagna.
+- **Girare il cocchiodromo.** Il pulsante in alto a destra (o il tasto R) gira il cocchiodromo di un ottavo di giro, per vedere e mirare dietro il mucchio.
+- **Le forme.** Botteghe (21-30), cento torri di Ascoli (31-40), Sibillini (41-50), terra di Cocchior (51-60). Alcuni cocchiodromi hanno colonne e pioli, altri una regola loro: la Torre storta pende, il Nevaio scivola, il Vento del Vettore soffia, sulla Luna si pesa meno, la Giostra gira, la Molla rimbalza, la Marea va e viene.
+- **3D o 2D.** Ogni livello a tre dimensioni (dal 17 in su, il tesseratto compreso) si può giocare anche piatto: si sceglie nella finestra dei Livelli, livello per livello, e la scelta resta salvata. La versione 2D è la sagoma dello stesso cocchiodromo, con le stesse cocchie e le stesse regole; le cocchie sono più piccole, con una misura (`M2`) tarata a parte sugli stessi obiettivi. Chi vince in 2D trova in 2D anche il livello dopo, e il premio è lo stesso. Dal 17 al 20 la versione 2D segue la regola dei primi sedici livelli (il livello n toglie l'n% di spazio) e non è stata misurata col Monte Carlo.
+- Vincendo un livello si vince la cocchia che porta il suo nome. I biglietti e la Slop-Machine funzionano come nel primo giro, un po' più di rado perché i ranghi sono di più.
+- Le partite salvate restano valide: chi aveva già finito il livello 20 trova aperto il 21.
+
+#### La difficoltà, misurata col Monte Carlo
+
+La difficoltà è decisa da un numero solo: quante volte vince chi lascia cadere le cocchie **a caso**. Va da 1 su 3 al livello 21 a 1 su 100.000 al livello 60, e ogni livello è, nelle intenzioni, circa un quarto più difficile di quello prima. Per arrivarci, di ogni livello si regola una misura sola, la grandezza delle cocchie (`m` in `LV2` per il 3D, `M2` per il 2D).
+
+`strumenti/montecarlo/montecarlo.c` è la stessa fisica del gioco riscritta in C: `node livelli.js prova` rigioca le stesse partite nel gioco vero (Chromium) e in C e controlla che posizioni e fusioni coincidano fino all'ultima cifra. Eventi da 1 su 100.000 non si contano a mano: si usa la *multilevel splitting*, cioè si stima la probabilità di passare da un rango al successivo ripartendo ogni volta dalle partite che ci sono arrivate, e si moltiplicano i passaggi.
+
+Lo stesso programma ha un secondo giocatore, l'**esperto**, che prima di lasciare la cocchia prova una trentina di punti nella fisica vera e sceglie il migliore. Serve a controllare che ogni livello si possa vincere ragionando.
+
+| Livello | Cocchiodromo | Cocchie | A caso, obiettivo: 1 su | 3D, misurato: 1 su | 3D, esperto: vinte | 2D, esperto: vinte |
+|---|---|---|---|---|---|---|
+| 21 | Boccale | 16 | 3 | 4 | 2 su 2 | 2 su 2 |
+| 22 | Latta | 16 | 4 | 4 | 2 su 2 | 2 su 2 |
+| 23 | Ciotola | 17 | 5 | 5 | 2 su 2 | 2 su 2 |
+| 24 | Cesto | 17 | 7 | 10 | 2 su 2 | 2 su 2 |
+| 25 | Cassetta | 18 | 9 | 6 | 2 su 2 | 2 su 2 |
+| 26 | Pentola | 18 | 11 | 20 | 2 su 2 | 2 su 2 |
+| 27 | Colino | 19 | 15 | 20 | 2 su 2 | 2 su 2 |
+| 28 | Teglia | 19 | 19 | 18 | 2 su 2 | 2 su 2 |
+| 29 | Barattolo | 20 | 25 | 23 | 2 su 2 | 2 su 2 |
+| 30 | Damigiana | 20 | 33 | 27 | 4 su 6 | 2 su 2 |
+| 31 | Torre | 21 | 43 | 47 | 2 su 2 | 2 su 2 |
+| 32 | Cisterna | 21 | 57 | 43 | 2 su 2 | 2 su 2 |
+| 33 | Cantone | 22 | 74 | 130 | 1 su 2 | 2 su 2 |
+| 34 | Ponte | 22 | 97 | 170 | 1 su 2 | 2 su 2 |
+| 35 | Gradinata | 23 | 130 | 110 | 2 su 2 | 2 su 2 |
+| 36 | Torre storta | 23 | 160 | 200 | 2 su 2 | 2 su 2 |
+| 37 | Campana | 24 | 220 | 120 | 5 su 10 | 2 su 2 |
+| 38 | Rua | 24 | 280 | 240 | 1 su 2 | 2 su 2 |
+| 39 | Due torri | 25 | 370 | 210 | 3 su 6 | 2 su 2 |
+| 40 | Chiostro | 25 | 480 | 610 | 2 su 2 | 2 su 2 |
+| 41 | Dolina | 26 | 630 | 460 | 1 su 2 | 2 su 2 |
+| 42 | Cresta | 26 | 820 | 460 | 1 su 2 | 2 su 2 |
+| 43 | Grotta | 27 | 1.100 | 310 | 3 su 10 | 2 su 2 |
+| 44 | Vulcano | 27 | 1.400 | 1.700 | 1 su 2 | 2 su 2 |
+| 45 | Nevaio | 28 | 1.800 | 2.000 | 5 su 22 | 2 su 2 |
+| 46 | Lago di Pilato | 28 | 2.400 | 1.400 | 1 su 2 | 2 su 2 |
+| 47 | Stalagmiti | 29 | 3.100 | 1.500 | 2 su 2 | 2 su 2 |
+| 48 | Crepaccio | 29 | 4.100 | 13.000 | 2 su 4 | 2 su 2 |
+| 49 | Gola | 30 | 5.300 | 8.700 | 1 su 2 | 2 su 2 |
+| 50 | Vento del Vettore | 30 | 6.900 | 3.600 | 2 su 2 | 2 su 2 |
+| 51 | Luna | 31 | 9.000 | 23.000 | 2 su 2 | 2 su 2 |
+| 52 | Giostra | 31 | 12.000 | 9.400 | 2 su 2 | 2 su 2 |
+| 53 | Molla | 32 | 15.000 | 33.000 | 2 su 2 | 2 su 2 |
+| 54 | Croce | 32 | 20.000 | 15.000 | 2 su 2 | 2 su 2 |
+| 55 | Anello | 32 | 26.000 | 19.000 | 2 su 2 | 2 su 2 |
+| 56 | Flipper | 32 | 34.000 | 92.000 | 2 su 2 | 2 su 2 |
+| 57 | Stella | 32 | 45.000 | 43.000 | 1 su 2 | 2 su 2 |
+| 58 | Marea | 32 | 59.000 | 34.000 | 3 su 4 | 2 su 2 |
+| 59 | Clessidra di Cocchior | 32 | 77.000 | 92.000 | 2 su 16 | 2 su 2 |
+| 60 | Cocchia madre | 32 | 100.000 | 100.000 | 1 su 2 | 2 su 2 |
+
+Le probabilità misurate sono stime, e negli ultimi livelli possono sbagliare di due o tre volte in più o in meno; per questo un livello può risultare un po' più facile di quello prima. Al livello 60 tre misure indipendenti danno fra 0,6 e 1,5 su 100.000. La versione 2D è stata portata agli stessi obiettivi con meno partite e senza una seconda misura indipendente: lì l'incertezza è maggiore. L'esperto ha giocato poche partite per livello: dice che il livello si può vincere, non quanto spesso. Come si rifanno le misure è scritto in `strumenti/montecarlo/README.md`.
+
+### Il video
+
+`video/lancio.mp4` è fatto in casa dall'inizio alla fine: le cocchie sono quelle di `suite/art.js` messe su sfere vere e illuminate, i cocchiodromi hanno la forma dei livelli, i mucchi cadono con la fisica del gioco, la partita sul telefono è il gioco vero e la musica è sintetizzata. Il codice è in `strumenti/video`.
 
 ### Ascoli: gli scacchi delle cocchie
 
