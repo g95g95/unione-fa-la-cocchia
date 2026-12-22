@@ -1612,24 +1612,24 @@ function isOpen(n){return openAll||n<=unlocked;}
 function buildLevels(){
   var G=$("lvGrid");
   for(var n=1;n<=LV.length;n++){
-    for(var r=0;r<RING_AT.length;r++)if(RING_AT[r]===n){var h=document.createElement("p");h.className="ring"+(n===20||n===51?" dark":"");h.dataset.r=r;G.appendChild(h);}
+    for(var r=0;r<RING_AT.length;r++)if(RING_AT[r]===n){var h=document.createElement("p");h.className="ring"+(n===20?" dark":"");h.dataset.r=r;G.appendChild(h);}
     var b=document.createElement("button"),c=document.createElement("canvas"),t=document.createElement("canvas"),s=document.createElement("span");
     b.type="button";b.className="lvc";b.dataset.n=n;c.width=100;c.height=Math.round(100*H/W);thumb(c,n);t.width=t.height=56;t.className="tro";paintTrophy(t,n);s.textContent=n;
     b.appendChild(c);b.appendChild(t);b.appendChild(s);G.appendChild(b);}
   G.addEventListener("click",function(e){var b=e.target.closest(".lvc");if(b){lvSel=+b.dataset.n;markLevels();}});
   ringTexts();
 }
-/* la filastrocca delle cocchie: 9 + 7 + 3 + 1 = i primi 20 cocchiodromi, poi quattro decine per il secondo giro.
+/* la filastrocca delle cocchie: 9 + 7 + 3 + 1 = i primi 20 cocchiodromi.
    I primi 9 sono le cocchie degli uomini, dal 10 al 16 quelle dei nani, i tre in 3D quelle degli elfi,
    e il tesseratto in 4D e' l'unica cocchia di Cocchion, quella della materia oscura. */
-var RING_AT=[1,10,17,20,21,31,41,51],RING={
- it:["9 cocchie agli uomini mortali, che la dura cocchia attende","7 cocchie ai signori dei nani, nelle loro sale scocchiate","3 cocchie ai re degli elfi, sotto il sole che ti scocchia","1 cocchia per l'Oscuro Signore Cocchion, nella terra di Cocchior, dove l'ombra scocchia","10 cocchie alle botteghe di Ascoli, dove anche il formaggio si scocchia","10 cocchie alle cento torri, che di notte si scocchiano tra loro","10 cocchie alle vette dei Sibillini, dove il vento scocchia la neve","10 cocchie di nuovo a Cocchior: a caso ne torna una su centomila"],
- en:["9, for mortal men doomed to cocckie","7 to the dwarven lords in their hall of cocchia","3 cocchie to the elven kings, under the cocsky","1 cocchia for dark Lord Cocchion, in the land of Cocchior, where the shadow lies","10 to the workshops of Ascoli, where even the cheese turns cocchia","10 to the hundred towers, that cocckle to each other by night","10 to the peaks of the Sibillini, where the wind uncocchies the snow","10 back in Cocchior: by chance, only one in a hundred thousand returns"],
- fr:["9 pour les hommes mortels, que la dure cocchia attend","7 pour les seigneurs nains, dans leurs salles de cocchia","3 cocchie pour les rois elfes, sous le ciel qui cocchie","1 cocchia pour le sombre Seigneur Cocchion, au pays de Cocchior, où l'ombre se cocchie","10 pour les échoppes d'Ascoli, où même le fromage devient cocchia","10 pour les cent tours, qui la nuit se cocchient entre elles","10 pour les sommets des Sibyllins, où le vent décocchie la neige","10 de nouveau à Cocchior : au hasard, une seule sur cent mille en revient"],
- de:["9 den sterblichen Menschen, die die harte Cocchia erwartet","7 den Zwergenfürsten in ihren Hallen aus Cocchia","3 Cocchie den Elbenkönigen, unterm Cocchia-Himmel","1 Cocchia dem dunklen Herrscher Cocchion, im Lande Cocchior, wo die Schatten cocchieln","10 den Werkstätten von Ascoli, wo selbst der Käse zur Cocchia wird","10 den hundert Türmen, die nachts miteinander cocchieln","10 den Gipfeln der Sibillinen, wo der Wind den Schnee cocchielt","10 noch einmal nach Cocchior: Zufällig kehrt nur eine von hunderttausend zurück"],
- es:["9 para los hombres mortales, a quienes aguarda la dura cocchia","7 para los señores enanos, en sus salas de cocchia","3 cocchie para los reyes elfos, bajo el cielo que cocchiea","1 cocchia para el Señor Oscuro Cocchion, en la tierra de Cocchior, donde la sombra se cocchia","10 para los talleres de Ascoli, donde hasta el queso se hace cocchia","10 para las cien torres, que de noche se cocchiean entre ellas","10 para las cumbres de los Sibilinos, donde el viento cocchiea la nieve","10 de nuevo a Cocchior: al azar solo vuelve una de cada cien mil"],
- ru:["9 — смертным людям, которых ждёт суровая коккья","7 — владыкам гномов в их коккьёвых чертогах","3 коккьи — королям эльфов, под коккьёвым небом","1 коккья — Тёмному Властелину Коккьону, в краю Коккьор, где коккьится тень","10 — мастерским Асколи, где даже сыр становится коккьей","10 — ста башням, что по ночам перекоккиваются","10 — вершинам Сибиллини, где ветер коккьит снег","10 — снова в Коккьор: наугад возвращается одна из ста тысяч"]};
-function ringTexts(){var t=RING[lang]||RING.en,h=document.querySelectorAll("#lvGrid .ring");for(var i=0;i<h.length;i++)h[i].textContent=t[+h[i].dataset.r];}
+var RING_AT=[1,10,17,20,21],RING={
+ it:["9 cocchie agli uomini mortali, che la dura cocchia attende","7 cocchie ai signori dei nani, nelle loro sale scocchiate","3 cocchie ai re degli elfi, sotto il sole che ti scocchia","1 cocchia per l'Oscuro Signore Cocchion, nella terra di Cocchior, dove l'ombra scocchia"],
+ en:["9, for mortal men doomed to cocckie","7 to the dwarven lords in their hall of cocchia","3 cocchie to the elven kings, under the cocsky","1 cocchia for dark Lord Cocchion, in the land of Cocchior, where the shadow lies"],
+ fr:["9 pour les hommes mortels, que la dure cocchia attend","7 pour les seigneurs nains, dans leurs salles de cocchia","3 cocchie pour les rois elfes, sous le ciel qui cocchie","1 cocchia pour le sombre Seigneur Cocchion, au pays de Cocchior, où l'ombre se cocchie"],
+ de:["9 den sterblichen Menschen, die die harte Cocchia erwartet","7 den Zwergenfürsten in ihren Hallen aus Cocchia","3 Cocchie den Elbenkönigen, unterm Cocchia-Himmel","1 Cocchia dem dunklen Herrscher Cocchion, im Lande Cocchior, wo die Schatten cocchieln"],
+ es:["9 para los hombres mortales, a quienes aguarda la dura cocchia","7 para los señores enanos, en sus salas de cocchia","3 cocchie para los reyes elfos, bajo el cielo que cocchiea","1 cocchia para el Señor Oscuro Cocchion, en la tierra de Cocchior, donde la sombra se cocchia"],
+ ru:["9 — смертным людям, которых ждёт суровая коккья","7 — владыкам гномов в их коккьёвых чертогах","3 коккьи — королям эльфов, под коккьёвым небом","1 коккья — Тёмному Властелину Коккьону, в краю Коккьор, где коккьится тень"]};
+function ringTexts(){var t=RING[lang]||RING.en,h=document.querySelectorAll("#lvGrid .ring");for(var i=0;i<h.length;i++)h[i].textContent=t[+h[i].dataset.r]||S.levelN(G2_FROM)+"–"+LV.length;} /* il secondo giro non ha filastrocca: solo i numeri */
 function markLevels(){
   var c=$("lvGrid").querySelectorAll(".lvc"),i,n,L=LV[lvSel-1],open=isOpen(lvSel),won1=done.indexOf(lvSel)>=0;
   for(i=0;i<c.length;i++){n=i+1;c[i].classList.toggle("lock",!isOpen(n));c[i].classList.toggle("done",done.indexOf(n)>=0);c[i].classList.toggle("sel",n===lvSel);c[i].classList.toggle("cur",n===level);

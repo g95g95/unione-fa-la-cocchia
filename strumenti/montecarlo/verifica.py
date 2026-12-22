@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Le misure finali, con la m che sta nel gioco (livelli.txt).
   python3 verifica.py misura <cartella> <N> <partite dell'esperto> [livelli...]   aggiunge a <cartella>/<livello>.ver la probabilita' a caso e le vittorie dell'esperto
+  (i livelli da 121 a 160 sono le versioni 2D dal 21 al 60)
   python3 verifica.py tabella <cartella>                                          mette insieme tutti i punti misurati e scrive risultati.csv"""
 import sys,os,re,math,subprocess,csv,json
 from concurrent.futures import ThreadPoolExecutor
@@ -24,12 +25,12 @@ else:
     """solo le partite di verifica, giocate dopo la taratura con altri semi. Si fa la media delle probabilita' (e' quella che lo splitting stima
     senza errore sistematico), non dei logaritmi."""
     info=json.loads(subprocess.run(['node','livelli.js','nomi'],cwd=Q,capture_output=True,text=True).stdout.strip().splitlines()[-1])
-    W=csv.writer(open(Q+'/risultati.csv','w'));W.writerow(['livello','nome','cocchie','m','obiettivo','misurato','misure','esperto'])
-    for n in range(21,61):
-        nome,k,m0=info[n-21];V=[];v=w=0
+    W=csv.writer(open(Q+'/risultati.csv','w'));W.writerow(['livello','versione','nome','cocchie','m','obiettivo','misurato','misure','esperto'])
+    for n in [*range(21,61),*range(121,161)]:
+        nome,k,m3,m2=info[n%100-21];m0=m2 if n>100 else m3;V=[];v=w=0
         for r in open('%s/%d.ver'%(D,n)):
             r=r.split()
             if r[0]=='esperto':v+=int(r[1]);w+=int(r[2])
             elif abs(float(r[1])-m0)<.0006:V.append((float(r[2]),int(r[3])))
         p=sum(a*N for a,N in V)/sum(N for _,N in V);print(n,nome,'voluto %.2f misurato %.2f'%(voluta(n),math.log10(p)),['%.2g'%a for a,_ in V],'%d/%d'%(v,w))
-        W.writerow([n,nome,k,m0,due(10**-voluta(n)),due(1/p),len(V),'%d su %d'%(v,w)])
+        W.writerow([n%100,'2D' if n>100 else '3D',nome,k,m0,due(10**-voluta(n)),due(1/p),len(V),'%d su %d'%(v,w)])

@@ -11,7 +11,7 @@ Quanto è difficile un livello dal 21 al 60, misurato con due giocatori che usan
 |---|---|
 | `montecarlo.c` | la fisica di `index.html` in C, i due giocatori e i comandi (la spiegazione è in testa al file) |
 | `livelli.js` | legge i livelli dal gioco vero e scrive `livelli.txt`; con `prova` rigioca le stesse partite nel gioco e in C e pretende numeri identici |
-| `livelli.txt` | la geometria dei 40 livelli: si rigenera ogni volta che cambia `LV2` in `index.html` |
+| `livelli.txt` | la geometria dei 40 livelli, e dal 121 al 160 delle loro versioni 2D: si rigenera ogni volta che cambia `LV2` in `index.html` |
 | `tara2.py` | cerca la grandezza delle cocchie (`m`) che dà la probabilità voluta |
 | `verifica.py` | le misure finali con i due giocatori |
 | `risultati.csv` | i risultati: `misurato` viene solo da partite giocate dopo la taratura, con altri semi; `misure` dice quante volte è stato rifatto il conto |
