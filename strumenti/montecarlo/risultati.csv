@@ -39,6 +39,46 @@ livello,versione,nome,cocchie,m,obiettivo,misurato,misure,esperto
 58,3D,Marea,32,1.156,59000,34000,2,3 su 4
 59,3D,Clessidra di Cocchior,32,1.174,77000,92000,2,2 su 16
 60,3D,Cocchia madre,32,1.139,100000,100000,3,1 su 2
+61,3D,Scoglio,32,1.04,100,84,1,3 su 3
+62,3D,Faro,32,0.974,120,210,1,3 su 3
+63,3D,Barca,32,0.922,140,98,1,3 su 3
+64,3D,Onda,32,0.946,170,180,1,3 su 3
+65,3D,Rete,32,1.014,200,190,1,3 su 3
+66,3D,Conchiglia,32,1.049,240,290,1,3 su 3
+67,3D,Pontile,32,0.938,290,400,1,3 su 3
+68,3D,Boa,32,1.098,350,650,1,3 su 3
+69,3D,Mareggiata,32,0.998,410,360,1,3 su 3
+70,3D,Abisso,32,1.048,490,620,1,3 su 3
+71,3D,Montagne russe,32,0.942,590,500,1,3 su 3
+72,3D,Autoscontro,32,1.154,700,350,1,2 su 3
+73,3D,Pendolo,32,1.044,840,950,1,3 su 3
+74,3D,Ascensore,32,1.047,1000,750,1,3 su 3
+75,3D,Frullatore,32,1.16,1200,1300,1,6 su 6
+76,3D,Casa stregata,32,1.099,1400,1600,1,3 su 3
+77,3D,Tagadà,32,1.22,1700,950,1,3 su 3
+78,3D,Tiro a segno,32,1.183,2000,1700,1,2 su 3
+79,3D,Acquascivolo,32,1.072,2400,1400,1,3 su 3
+80,3D,Ruota panoramica,32,1.129,2900,1400,1,2 su 3
+81,3D,Asteroide,32,1.058,3500,2900,1,3 su 3
+82,3D,Marte,32,0.974,4100,1700,1,3 su 3
+83,3D,Cometa,32,1.264,4900,7800,1,2 su 3
+84,3D,Saturno,32,1.242,5900,14000,1,2 su 3
+85,3D,Giove,32,1.262,7000,9700,1,6 su 6
+86,3D,Razzo,32,1.069,8400,2100,1,2 su 3
+87,3D,Stazione orbitale,32,0.979,10000,17000,1,6 su 6
+88,3D,Pulsar,32,1.211,12000,7300,1,2 su 3
+89,3D,Nebulosa,32,1.125,14000,9500,1,5 su 6
+90,3D,Buco nero,32,1.353,17000,7700,2,9 su 10
+91,3D,Labirinto,32,1.072,20000,22000,2,10 su 10
+92,3D,Colosseo,32,1.138,24000,14000,1,3 su 3
+93,3D,Piramide,32,1.21,29000,21000,1,3 su 3
+94,3D,Drago,32,1.073,35000,41000,1,3 su 3
+95,3D,Kraken,32,1.2,41000,14000,1,3 su 3
+96,3D,Averno,32,1.07,49000,26000,1,3 su 3
+97,3D,Torre di Babele,32,1.204,59000,57000,1,3 su 3
+98,3D,Macchina del tempo,32,1.421,70000,15000,1,1 su 3
+99,3D,Occhio di Cocchion,32,1.261,84000,37000,1,3 su 15
+100,3D,Cocchia eterna,32,1.235,100000,91000,3,5 su 12
 21,2D,Boccale,16,0.563,3,,0,2 su 2
 22,2D,Latta,16,0.495,4,,0,2 su 2
 23,2D,Ciotola,17,0.565,5,,0,2 su 2
@@ -79,3 +119,43 @@ livello,versione,nome,cocchie,m,obiettivo,misurato,misure,esperto
 58,2D,Marea,32,0.552,59000,,0,2 su 2
 59,2D,Clessidra di Cocchior,32,0.551,77000,,0,2 su 2
 60,2D,Cocchia madre,32,0.532,100000,,0,2 su 2
+61,2D,Scoglio,32,0.448,100,,0,2 su 2
+62,2D,Faro,32,0.469,120,,0,2 su 2
+63,2D,Barca,32,0.444,140,,0,2 su 2
+64,2D,Onda,32,0.462,170,,0,2 su 2
+65,2D,Rete,32,0.456,200,,0,2 su 2
+66,2D,Conchiglia,32,0.501,240,,0,2 su 2
+67,2D,Pontile,32,0.433,290,,0,2 su 2
+68,2D,Boa,32,0.548,350,,0,2 su 2
+69,2D,Mareggiata,32,0.484,410,,0,2 su 2
+70,2D,Abisso,32,0.51,490,,0,2 su 2
+71,2D,Montagne russe,32,0.46,590,,0,2 su 2
+72,2D,Autoscontro,32,0.585,700,,0,2 su 2
+73,2D,Pendolo,32,0.606,840,,0,2 su 2
+74,2D,Ascensore,32,0.494,1000,,0,2 su 2
+75,2D,Frullatore,32,0.531,1200,,0,2 su 2
+76,2D,Casa stregata,32,0.475,1400,,0,2 su 2
+77,2D,Tagadà,32,0.573,1700,,0,2 su 2
+78,2D,Tiro a segno,32,0.695,2000,,0,2 su 2
+79,2D,Acquascivolo,32,0.498,2400,,0,2 su 2
+80,2D,Ruota panoramica,32,0.633,2900,,0,2 su 2
+81,2D,Asteroide,32,0.45,3500,,0,2 su 2
+82,2D,Marte,32,0.451,4100,,0,2 su 2
+83,2D,Cometa,32,0.674,4900,,0,2 su 2
+84,2D,Saturno,32,0.6,5900,,0,2 su 2
+85,2D,Giove,32,0.521,7000,,0,2 su 2
+86,2D,Razzo,32,0.532,8400,,0,2 su 2
+87,2D,Stazione orbitale,32,0.42,10000,,0,2 su 2
+88,2D,Pulsar,32,0.586,12000,,0,2 su 2
+89,2D,Nebulosa,32,0.543,14000,,0,2 su 2
+90,2D,Buco nero,32,0.579,17000,,0,2 su 2
+91,2D,Labirinto,32,0.513,20000,,0,2 su 2
+92,2D,Colosseo,32,0.53,24000,,0,2 su 2
+93,2D,Piramide,32,0.537,29000,,0,2 su 2
+94,2D,Drago,32,0.518,35000,,0,2 su 2
+95,2D,Kraken,32,0.689,41000,,0,2 su 2
+96,2D,Averno,32,0.529,49000,,0,2 su 2
+97,2D,Torre di Babele,32,0.499,59000,,0,2 su 2
+98,2D,Macchina del tempo,32,0.697,70000,,0,2 su 2
+99,2D,Occhio di Cocchion,32,0.725,84000,,0,2 su 2
+100,2D,Cocchia eterna,32,0.621,100000,,0,2 su 2

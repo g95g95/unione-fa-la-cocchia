@@ -30,7 +30,7 @@ L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto l'intestazio
 
 | Gioco | File | In breve |
 |---|---|---|
-| L'unione fa la cocchia | `index.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 60 cocchiodromi (sotto) |
+| L'unione fa la cocchia | `index.html` | il gioco storico: le cocchie uguali che si toccano si uniscono, 100 cocchiodromi (sotto) |
 | Ascoli | `index.html?ascoli` | gli scacchi delle cocchie contro il computer, 10 livelli (sotto) |
 | Biliardo delle cocchie | `biliardo.html` | l'uovo è la bilia battente; due cocchie uguali che si scontrano si uniscono, e imbucare le grosse vale molto di più |
 | Ping pong delle cocchie | `pingpong.html` | la pallina è una cocchia che sale di rango a ogni colpo dello scambio, e diventa più grossa e veloce |
@@ -70,7 +70,7 @@ Dalle impostazioni (la rotella in alto nel viaggio) si esportano i progressi in 
 
 ## L'unione fa la cocchia
 
-Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 60, ognuno con un cocchiodromo di forma diversa: nel primo giro, dall'1 al 20, sedici sono piatti, tre a tre dimensioni e uno a quattro; nel secondo giro, dal 21 al 60, sono tutti in 3D, ognuno anche in versione 2D, le cocchie arrivano a 32 e ci sono anche le inanimate e il formaggio (sotto: «Il secondo giro»). Il pulsante «Viaggio» sotto il punteggio porta alla suite. Nelle tappe il livello è quello della tappa, il titolo in alto riporta al viaggio, e la partita libera salvata non si tocca.
+Fai cadere le cocchie nel cocchiodromo. Due cocchie uguali che si toccano si fondono in quella più grossa. Si vince un livello arrivando alla Cocchia d'oro, si perde se il cocchiodromo si riempie. I livelli sono 100, ognuno con un cocchiodromo di forma diversa: nel primo giro, dall'1 al 20, sedici sono piatti, tre a tre dimensioni e uno a quattro; dal 21 al 100 sono tutti in 3D, ognuno anche in versione 2D, le cocchie arrivano a 32 e ci sono anche le inanimate e il formaggio (sotto: «Il secondo giro» e «Il terzo giro»). Il pulsante «Viaggio» sotto il punteggio porta alla suite. Nelle tappe il livello è quello della tappa, il titolo in alto riporta al viaggio, e la partita libera salvata non si tocca.
 
 ### Le cocchie
 
@@ -222,9 +222,63 @@ Lo stesso programma ha un secondo giocatore, l'**esperto**, che prima di lasciar
 
 Le probabilità misurate sono stime, e negli ultimi livelli possono sbagliare di due o tre volte in più o in meno; per questo un livello può risultare un po' più facile di quello prima. Al livello 60 tre misure indipendenti danno fra 0,6 e 1,5 su 100.000. La versione 2D è stata portata agli stessi obiettivi con meno partite e senza una seconda misura indipendente: lì l'incertezza è maggiore. L'esperto ha giocato poche partite per livello: dice che il livello si può vincere, non quanto spesso. Come si rifanno le misure è scritto in `strumenti/montecarlo/README.md`.
 
+### Il terzo giro: i livelli dal 61 al 100
+
+Dal 61 al 100 altri quaranta cocchiodromi, tutti con le 32 cocchie, anche questi in 3D e in 2D. Il giro riparte più dolce, da 1 su 100 giocando a caso al livello 61, e arriva a 1 su 100.000 al livello 100.
+
+- **Le forme.** Il mare (61-70), il luna park (71-80), lo spazio (81-90) e le leggende (91-100).
+- **Gli ostacoli che si muovono.** È la novità del giro: la Boa va su e giù, il Pendolo dondola, l'Ascensore solleva il mucchio, la Ruota panoramica e le lune di Saturno girano, i tentacoli del Kraken si agitano. In `LV2` un ostacolo che si muove ha cinque numeri in più: quanto si sposta in x, in z e in y, il periodo in secondi e la fase.
+- **Le regole del posto.** Nello spazio cambia la gravità: metà o meno sull'Asteroide e nella Stazione orbitale, una volta e mezza su Giove. Il Buco nero e il Frullatore trascinano tutto in tondo, l'Acquascivolo non ha attrito, la Mareggiata e il Tagadà vanno e vengono.
+- Chi aveva già finito il livello 60 trova aperto il 61.
+
+| Livello | Cocchiodromo | Cocchie | A caso, obiettivo: 1 su | 3D, misurato: 1 su | 3D, esperto: vinte | 2D, esperto: vinte |
+|---|---|---|---|---|---|---|
+| 61 | Scoglio | 32 | 100 | 84 | 3 su 3 | 2 su 2 |
+| 62 | Faro | 32 | 120 | 210 | 3 su 3 | 2 su 2 |
+| 63 | Barca | 32 | 140 | 98 | 3 su 3 | 2 su 2 |
+| 64 | Onda | 32 | 170 | 180 | 3 su 3 | 2 su 2 |
+| 65 | Rete | 32 | 200 | 190 | 3 su 3 | 2 su 2 |
+| 66 | Conchiglia | 32 | 240 | 290 | 3 su 3 | 2 su 2 |
+| 67 | Pontile | 32 | 290 | 400 | 3 su 3 | 2 su 2 |
+| 68 | Boa | 32 | 350 | 650 | 3 su 3 | 2 su 2 |
+| 69 | Mareggiata | 32 | 410 | 360 | 3 su 3 | 2 su 2 |
+| 70 | Abisso | 32 | 490 | 620 | 3 su 3 | 2 su 2 |
+| 71 | Montagne russe | 32 | 590 | 500 | 3 su 3 | 2 su 2 |
+| 72 | Autoscontro | 32 | 700 | 350 | 2 su 3 | 2 su 2 |
+| 73 | Pendolo | 32 | 840 | 950 | 3 su 3 | 2 su 2 |
+| 74 | Ascensore | 32 | 1.000 | 750 | 3 su 3 | 2 su 2 |
+| 75 | Frullatore | 32 | 1.200 | 1.300 | 6 su 6 | 2 su 2 |
+| 76 | Casa stregata | 32 | 1.400 | 1.600 | 3 su 3 | 2 su 2 |
+| 77 | Tagadà | 32 | 1.700 | 950 | 3 su 3 | 2 su 2 |
+| 78 | Tiro a segno | 32 | 2.000 | 1.700 | 2 su 3 | 2 su 2 |
+| 79 | Acquascivolo | 32 | 2.400 | 1.400 | 3 su 3 | 2 su 2 |
+| 80 | Ruota panoramica | 32 | 2.900 | 1.400 | 2 su 3 | 2 su 2 |
+| 81 | Asteroide | 32 | 3.500 | 2.900 | 3 su 3 | 2 su 2 |
+| 82 | Marte | 32 | 4.100 | 1.700 | 3 su 3 | 2 su 2 |
+| 83 | Cometa | 32 | 4.900 | 7.800 | 2 su 3 | 2 su 2 |
+| 84 | Saturno | 32 | 5.900 | 14.000 | 2 su 3 | 2 su 2 |
+| 85 | Giove | 32 | 7.000 | 9.700 | 6 su 6 | 2 su 2 |
+| 86 | Razzo | 32 | 8.400 | 2.100 | 2 su 3 | 2 su 2 |
+| 87 | Stazione orbitale | 32 | 10.000 | 17.000 | 6 su 6 | 2 su 2 |
+| 88 | Pulsar | 32 | 12.000 | 7.300 | 2 su 3 | 2 su 2 |
+| 89 | Nebulosa | 32 | 14.000 | 9.500 | 5 su 6 | 2 su 2 |
+| 90 | Buco nero | 32 | 17.000 | 7.700 | 9 su 10 | 2 su 2 |
+| 91 | Labirinto | 32 | 20.000 | 22.000 | 10 su 10 | 2 su 2 |
+| 92 | Colosseo | 32 | 24.000 | 14.000 | 3 su 3 | 2 su 2 |
+| 93 | Piramide | 32 | 29.000 | 21.000 | 3 su 3 | 2 su 2 |
+| 94 | Drago | 32 | 35.000 | 41.000 | 3 su 3 | 2 su 2 |
+| 95 | Kraken | 32 | 41.000 | 14.000 | 3 su 3 | 2 su 2 |
+| 96 | Averno | 32 | 49.000 | 26.000 | 3 su 3 | 2 su 2 |
+| 97 | Torre di Babele | 32 | 59.000 | 57.000 | 3 su 3 | 2 su 2 |
+| 98 | Macchina del tempo | 32 | 70.000 | 15.000 | 1 su 3 | 2 su 2 |
+| 99 | Occhio di Cocchion | 32 | 84.000 | 37.000 | 3 su 15 | 2 su 2 |
+| 100 | Cocchia eterna | 32 | 100.000 | 91.000 | 5 su 12 | 2 su 2 |
+
+Valgono le stesse avvertenze della tabella sopra. Quasi tutti i livelli stanno entro due o tre volte dall'obiettivo; lo scarto più grande è al 98, quasi cinque volte più facile. Al livello 100 tre misure indipendenti danno fra 0,5 e 1,4 su 100.000. La versione 2D è stata vinta sempre dall'esperto, due partite su due a livello.
+
 ### Il video
 
-`video/lancio.mp4` è fatto in casa dall'inizio alla fine: le cocchie sono quelle di `suite/art.js` messe su sfere vere e illuminate, i cocchiodromi hanno la forma dei livelli, i mucchi cadono con la fisica del gioco, la partita sul telefono è il gioco vero e la musica è sintetizzata. Il codice è in `strumenti/video`.
+`video/lancio.mp4` è fatto in casa dall'inizio alla fine: le cocchie sono quelle di `suite/art.js` messe su sfere vere e illuminate, i cocchiodromi hanno la forma dei livelli, i mucchi cadono con la fisica del gioco, la partita sul telefono è il gioco vero e la musica è sintetizzata. È stato girato quando i livelli erano 60: i cocchiodromi dal 61 in poi non ci sono. Il codice è in `strumenti/video`.
 
 ### Ascoli: gli scacchi delle cocchie
 
