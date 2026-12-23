@@ -904,49 +904,49 @@ var G2_FROM=21,LV2=[
  {n:"Clessidra di Cocchior",k:"rev",pr:[[0,515],[178,515],[178,440],[104,335],[178,225]],m:1.174,o:77000},
  {n:"Cocchia madre",k:"pri",pl:fan(),fy:500,ob:[[200,150,20,300,500]],os:200,op:7,m:1.139,o:100000},
  /* il terzo giro. Il mare */
- {n:"Scoglio",k:"rev",pr:[[0,430],[60,440],[110,495],[185,505]]},
- {n:"Faro",k:"pri",pl:circ(200,150,150,10,0),fy:515},
- {n:"Barca",k:"ext",pr:[[10,290],[60,430],[150,500],[250,500],[340,430],[390,290]],dz:220},
- {n:"Onda",k:"ext",pr:wave(470,32,2,20),dz:220},
- {n:"Rete",k:"pri",pl:rect(370,270),fy:485,ob:[[95,75,24,488,488],[200,75,24,488,488],[305,75,24,488,488],[148,195,24,488,488],[252,195,24,488,488]]},
- {n:"Conchiglia",k:"ext",pr:arcP(66.5,445,74.6,60,PI*.85,PI*.15,8).concat(arcP(200,455,74.6,60,PI*.85,PI*.15,8),arcP(333.5,445,74.6,60,PI*.85,PI*.15,8)),dz:230},
- {n:"Pontile",k:"pri",pl:rect(384,250),fy:490,ob:[[90,60,13,320,490],[200,60,13,320,490],[310,60,13,320,490],[90,190,13,320,490],[200,190,13,320,490],[310,190,13,320,490]]},
- {n:"Boa",k:"rev",pr:[[0,500],[175,500]],ob:[[200,175,40,400,400,0,0,55,9,0]]},
- {n:"Mareggiata",k:"ext",pr:arcP(200,330,200,175,PI,0,14),dz:220,os:300,op:4},
- {n:"Abisso",k:"rev",pr:[[0,520],[95,520],[125,400],[188,320]]},
+ {n:"Scoglio",k:"rev",pr:[[0,430],[60,440],[110,495],[185,505]],m:1.040,o:100},
+ {n:"Faro",k:"pri",pl:circ(200,150,150,10,0),fy:515,m:0.974,o:120},
+ {n:"Barca",k:"ext",pr:[[10,290],[60,430],[150,500],[250,500],[340,430],[390,290]],dz:220,m:0.922,o:140},
+ {n:"Onda",k:"ext",pr:wave(470,32,2,20),dz:220,m:0.946,o:170},
+ {n:"Rete",k:"pri",pl:rect(370,270),fy:485,ob:[[95,75,24,488,488],[200,75,24,488,488],[305,75,24,488,488],[148,195,24,488,488],[252,195,24,488,488]],m:1.014,o:200},
+ {n:"Conchiglia",k:"ext",pr:arcP(66.5,445,74.6,60,PI*.85,PI*.15,8).concat(arcP(200,455,74.6,60,PI*.85,PI*.15,8),arcP(333.5,445,74.6,60,PI*.85,PI*.15,8)),dz:230,m:1.049,o:240},
+ {n:"Pontile",k:"pri",pl:rect(384,250),fy:490,ob:[[90,60,13,320,490],[200,60,13,320,490],[310,60,13,320,490],[90,190,13,320,490],[200,190,13,320,490],[310,190,13,320,490]],m:0.938,o:290},
+ {n:"Boa",k:"rev",pr:[[0,500],[175,500]],ob:[[200,175,40,400,400,0,0,55,9,0]],m:1.098,o:350},
+ {n:"Mareggiata",k:"ext",pr:arcP(200,330,200,175,PI,0,14),dz:220,os:300,op:4,m:0.998,o:410},
+ {n:"Abisso",k:"rev",pr:[[0,520],[95,520],[125,400],[188,320]],m:1.048,o:490},
  /* il luna park */
- {n:"Montagne russe",k:"ext",pr:[[0,360],[90,500],[180,420],[290,510],[400,380]],dz:220},
- {n:"Autoscontro",k:"pri",pl:[[40,0],[5,40],[5,240],[40,280],[360,280],[395,240],[395,40],[360,0]],fy:475,re:.5,ob:[[200,80,32,470,470,110,0,0,11,0],[200,200,32,470,470,110,0,0,11,.5]]},
- {n:"Pendolo",k:"ext",pr:[[20,495],[380,495]],dz:250,ob:[[200,125,34,300,300,115,0,0,8,0]]},
- {n:"Ascensore",k:"pri",pl:rect(310,280),fy:510,ob:[[200,140,55,450,700,0,0,40,12,0]]},
- {n:"Frullatore",k:"rev",pr:[[0,470],[60,500],[130,500],[178,340]],sw:700},
- {n:"Casa stregata",k:"pri",pl:[[60,0],[10,140],[90,300],[260,325],[390,210],[330,15]],fy:490,tx:220,tz:140},
- {n:"Tagadà",k:"rev",pr:[[0,490],[100,480],[185,430]],os:500,op:3,re:.4},
- {n:"Tiro a segno",k:"pri",pl:rect(384,270),fy:490,ob:[[200,50,20,300,300,140,0,0,9,0],[200,135,20,390,390,140,0,0,9,.5],[200,220,20,300,300,140,0,0,9,.25]]},
- {n:"Acquascivolo",k:"ext",pr:[[0,330],[150,410],[250,410],[400,510]],dz:240,mu:0},
- {n:"Ruota panoramica",k:"ext",pr:[[20,505],[380,505]],dz:250,ob:[[200,125,24,390,390,115,0,70,18,0],[200,125,24,390,390,115,0,70,18,.25],[200,125,24,390,390,115,0,70,18,.5],[200,125,24,390,390,115,0,70,18,.75]]},
+ {n:"Montagne russe",k:"ext",pr:[[0,360],[90,500],[180,420],[290,510],[400,380]],dz:220,m:0.942,o:590},
+ {n:"Autoscontro",k:"pri",pl:[[40,0],[5,40],[5,240],[40,280],[360,280],[395,240],[395,40],[360,0]],fy:475,re:.5,ob:[[200,80,32,470,470,110,0,0,11,0],[200,200,32,470,470,110,0,0,11,.5]],m:1.154,o:700},
+ {n:"Pendolo",k:"ext",pr:[[20,495],[380,495]],dz:250,ob:[[200,125,34,300,300,115,0,0,8,0]],m:1.044,o:840},
+ {n:"Ascensore",k:"pri",pl:rect(310,280),fy:510,ob:[[200,140,55,450,700,0,0,40,12,0]],m:1.047,o:1000},
+ {n:"Frullatore",k:"rev",pr:[[0,470],[60,500],[130,500],[178,340]],sw:700,m:1.127,o:1200},
+ {n:"Casa stregata",k:"pri",pl:[[60,0],[10,140],[90,300],[260,325],[390,210],[330,15]],fy:490,tx:220,tz:140,m:1.099,o:1400},
+ {n:"Tagadà",k:"rev",pr:[[0,490],[100,480],[185,430]],os:500,op:3,re:.4,m:1.220,o:1700},
+ {n:"Tiro a segno",k:"pri",pl:rect(384,270),fy:490,ob:[[200,50,20,300,300,140,0,0,9,0],[200,135,20,390,390,140,0,0,9,.5],[200,220,20,300,300,140,0,0,9,.25]],m:1.183,o:2000},
+ {n:"Acquascivolo",k:"ext",pr:[[0,330],[150,410],[250,410],[400,510]],dz:240,mu:0,m:1.072,o:2400},
+ {n:"Ruota panoramica",k:"ext",pr:[[20,505],[380,505]],dz:250,ob:[[200,125,24,390,390,115,0,70,18,0],[200,125,24,390,390,115,0,70,18,.25],[200,125,24,390,390,115,0,70,18,.5],[200,125,24,390,390,115,0,70,18,.75]],m:1.129,o:2900},
  /* lo spazio */
- {n:"Asteroide",k:"pri",pl:[[120,0],[30,60],[10,190],[80,300],[190,330],[330,310],[392,200],[370,70],[270,10]],fy:480,g:700,ob:[[130,120,45,490,490],[270,210,55,500,500]]},
- {n:"Marte",k:"ext",pr:[[0,430],[75,500],[140,430],[245,430],[320,510],[400,440]],dz:230,g:950},
- {n:"Cometa",k:"pri",pl:rect(360,280),fy:490,ob:[[200,140,28,340,340,135,95,0,7,0]]},
- {n:"Saturno",k:"rev",pr:[[0,490],[185,490]],g:1300,ob:[[200,185,20,410,410,115,115,0,20,0],[200,185,20,410,410,115,115,0,20,.25],[200,185,20,410,410,115,115,0,20,.5],[200,185,20,410,410,115,115,0,20,.75]]},
- {n:"Giove",k:"rev",pr:arcP(0,310,190,200,PI/2,0,14),g:2600},
- {n:"Razzo",k:"rev",pr:[[0,520],[75,520],[145,430]],g:1200,os:260,op:5},
- {n:"Stazione orbitale",k:"pri",pl:[[0,0],[0,175],[105,175],[105,335],[295,335],[295,175],[W,175],[W,0]],fy:480,g:480},
- {n:"Pulsar",k:"rev",pr:[[0,495],[180,495]],ob:[[200,180,50,480,480,0,0,55,5,0]]},
- {n:"Nebulosa",k:"pri",pl:star(200,185,200,150,7),fy:495,g:850,sw:300},
- {n:"Buco nero",k:"rev",pr:[[0,520],[55,520],[95,440],[190,340]],sw:900},
+ {n:"Asteroide",k:"pri",pl:[[120,0],[30,60],[10,190],[80,300],[190,330],[330,310],[392,200],[370,70],[270,10]],fy:480,g:700,ob:[[130,120,45,490,490],[270,210,55,500,500]],m:1.058,o:3500},
+ {n:"Marte",k:"ext",pr:[[0,430],[75,500],[140,430],[245,430],[320,510],[400,440]],dz:230,g:950,m:0.974,o:4100},
+ {n:"Cometa",k:"pri",pl:rect(360,280),fy:490,ob:[[200,140,28,340,340,135,95,0,7,0]],m:1.264,o:4900},
+ {n:"Saturno",k:"rev",pr:[[0,490],[185,490]],g:1300,ob:[[200,185,20,410,410,115,115,0,20,0],[200,185,20,410,410,115,115,0,20,.25],[200,185,20,410,410,115,115,0,20,.5],[200,185,20,410,410,115,115,0,20,.75]],m:1.242,o:5900},
+ {n:"Giove",k:"rev",pr:arcP(0,310,190,200,PI/2,0,14),g:2600,m:1.206,o:7000},
+ {n:"Razzo",k:"rev",pr:[[0,520],[75,520],[145,430]],g:1200,os:260,op:5,m:1.069,o:8400},
+ {n:"Stazione orbitale",k:"pri",pl:[[0,0],[0,175],[105,175],[105,335],[295,335],[295,175],[W,175],[W,0]],fy:480,g:480,m:1.012,o:10000},
+ {n:"Pulsar",k:"rev",pr:[[0,495],[180,495]],ob:[[200,180,50,480,480,0,0,55,5,0]],m:1.211,o:12000},
+ {n:"Nebulosa",k:"pri",pl:star(200,185,200,150,7),fy:495,g:850,sw:300,m:1.116,o:14000},
+ {n:"Buco nero",k:"rev",pr:[[0,520],[55,520],[95,440],[190,340]],sw:900,m:1.285,o:17000},
  /* le leggende */
- {n:"Labirinto",k:"pri",pl:[[0,0],[0,330],[255,330],[255,235],[275,235],[275,330],[W,330],[W,0],[145,0],[145,95],[125,95],[125,0]],fy:490},
- {n:"Colosseo",k:"rev",pr:[[0,510],[95,510],[95,470],[130,470],[130,425],[163,425],[163,375],[196,375]]},
- {n:"Piramide",k:"rev",pr:[[0,400],[125,505],[190,505]]},
- {n:"Drago",k:"ext",pr:[[0,460],[50,505],[100,445],[150,505],[200,445],[250,505],[300,445],[350,505],[W,460]],dz:240},
- {n:"Kraken",k:"pri",pl:rect(384,290),fy:495,ob:[[80,70,13,370,700,28,0,0,8,0],[200,60,13,340,700,28,0,0,8,.3],[320,70,13,370,700,28,0,0,8,.6],[80,220,13,370,700,28,0,0,8,.5],[200,230,13,340,700,28,0,0,8,.8],[320,220,13,370,700,28,0,0,8,.1]]},
- {n:"Averno",k:"ext",pr:[[0,280],[170,515],[230,515],[W,280]],dz:250,os:320,op:8},
- {n:"Torre di Babele",k:"rev",pr:[[0,410],[45,410],[45,445],[85,445],[85,480],[120,480],[120,510],[195,510]]},
- {n:"Macchina del tempo",k:"pri",pl:circ(200,180,180,12,0),fy:495,sw:-400,os:200,op:6,ob:[[200,180,22,400,400,95,95,0,10,0],[200,180,22,400,400,95,95,0,10,.5]]},
- {n:"Occhio di Cocchion",k:"ext",pr:arcP(200,330,200,185,PI,0,16),dz:250,ob:[[200,125,36,430,430,100,0,0,9,0]]},
- {n:"Cocchia eterna",k:"pri",pl:fan(),fy:505,os:180,op:7,ob:[[200,150,18,330,505],[200,150,18,430,430,100,100,0,14,0],[200,150,18,430,430,100,100,0,14,.5]]}
+ {n:"Labirinto",k:"pri",pl:[[0,0],[0,330],[255,330],[255,235],[275,235],[275,330],[W,330],[W,0],[145,0],[145,95],[125,95],[125,0]],fy:490,m:1.047,o:20000},
+ {n:"Colosseo",k:"rev",pr:[[0,510],[95,510],[95,470],[130,470],[130,425],[163,425],[163,375],[196,375]],m:1.138,o:24000},
+ {n:"Piramide",k:"rev",pr:[[0,400],[125,505],[190,505]],m:1.210,o:29000},
+ {n:"Drago",k:"ext",pr:[[0,460],[50,505],[100,445],[150,505],[200,445],[250,505],[300,445],[350,505],[W,460]],dz:240,m:1.073,o:35000},
+ {n:"Kraken",k:"pri",pl:rect(384,290),fy:495,ob:[[80,70,13,370,700,28,0,0,8,0],[200,60,13,340,700,28,0,0,8,.3],[320,70,13,370,700,28,0,0,8,.6],[80,220,13,370,700,28,0,0,8,.5],[200,230,13,340,700,28,0,0,8,.8],[320,220,13,370,700,28,0,0,8,.1]],m:1.200,o:41000},
+ {n:"Averno",k:"ext",pr:[[0,280],[170,515],[230,515],[W,280]],dz:250,os:320,op:8,m:1.070,o:49000},
+ {n:"Torre di Babele",k:"rev",pr:[[0,410],[45,410],[45,445],[85,445],[85,480],[120,480],[120,510],[195,510]],m:1.204,o:59000},
+ {n:"Macchina del tempo",k:"pri",pl:circ(200,180,180,12,0),fy:495,sw:-400,os:200,op:6,ob:[[200,180,22,400,400,95,95,0,10,0],[200,180,22,400,400,95,95,0,10,.5]],m:1.421,o:70000},
+ {n:"Occhio di Cocchion",k:"ext",pr:arcP(200,330,200,185,PI,0,16),dz:250,ob:[[200,125,36,430,430,100,0,0,9,0]],m:1.261,o:84000},
+ {n:"Cocchia eterna",k:"pri",pl:fan(),fy:505,os:180,op:7,ob:[[200,150,18,330,505],[200,150,18,430,430,100,100,0,32,0]],m:1.235,o:100000}
 ];
 /* la catena: per ogni livello quali delle 32 cocchie ci sono, dalla piu' piccola alla piu' grossa.
    In ogni coppia l'inanimata viene prima dell'animata; le inanimate entrano nell'ordine di G2_IN. Il rango 15 e' il formaggio, il 14 la Cocchia d'oro. */
@@ -985,9 +985,10 @@ var FL2={
  Kraken:{pr:[[8,495],[392,495]],ob:[[110,200,13,390,700,28,0,0,8,0],[290,200,13,390,700,28,0,0,8,.5]]},
  "Macchina del tempo":{pr:[[20,430],[60,480],[140,500],[260,500],[340,480],[380,430]],os:420,op:6,ob:[[200,200,20,400,400,95,0,0,10,0]]},
  "Occhio di Cocchion":{ob:[[200,200,30,430,430,100,0,0,9,0]]},
- "Cocchia eterna":{pr:(function(){var o=[],i,a,q;for(i=0;i<=24;i++){a=PI-PI*i/24;q=176+18*Math.abs(Math.sin(i/24*PI*6));o.push([200+Math.cos(a)*q,325+Math.sin(a)*q]);}return o;})(),ob:[[200,200,18,440,440,95,0,0,14,0]]}
+ "Cocchia eterna":{pr:(function(){var o=[],i,a,q;for(i=0;i<=24;i++){a=PI-PI*i/24;q=176+18*Math.abs(Math.sin(i/24*PI*6));o.push([200+Math.cos(a)*q,325+Math.sin(a)*q]);}return o;})(),ob:[[200,200,18,440,440,95,0,0,32,0]]}
 };
-var M2=[0.563,0.495,0.565,0.545,0.535,0.510,0.502,0.478,0.534,0.500,0.500,0.527,0.502,0.529,0.507,0.502,0.574,0.564,0.627,0.453,0.551,0.591,0.618,0.529,0.548,0.563,0.425,0.517,0.554,0.576,0.438,0.557,0.554,0.470,0.417,0.515,0.479,0.552,0.551,0.532];
+var M2=[0.563,0.495,0.565,0.545,0.535,0.510,0.502,0.478,0.534,0.500,0.500,0.527,0.502,0.529,0.507,0.502,0.574,0.564,0.627,0.453,0.551,0.591,0.618,0.529,0.548,0.563,0.425,0.517,0.554,0.576,0.438,0.557,0.554,0.470,0.417,0.515,0.479,0.552,0.551,0.532,
+ 0.448,0.469,0.444,0.462,0.456,0.501,0.433,0.548,0.484,0.510,0.460,0.585,0.606,0.494,0.531,0.475,0.573,0.695,0.498,0.633,0.450,0.451,0.674,0.600,0.521,0.532,0.420,0.586,0.543,0.579,0.513,0.530,0.537,0.518,0.689,0.529,0.499,0.697,0.725,0.621];
 function flatOf(L,n){
   var f=FL2[L.n]||{},o={n:L.n,k:"ext",flat:1,dz:400,m:M2[n-G2_FROM]||.6,ob:f.ob||[],g:L.g,re:L.re,mu:L.mu,tx:L.tx,os:f.os||L.os,op:f.op||L.op},p=L.pr,i;
   if(f.pr)o.pr=f.pr;else if(L.k==="ext")o.pr=p;
@@ -1314,9 +1315,9 @@ function geoOf2(L){
   g.dz=g.z1-g.z0;g.sg=segs;segs=keep;return g;
 }
 /* dov'e' adesso un ostacolo: OX, OZ e di quanto e' sceso, OY. L'onda e' fatta di due parabole (niente seno: cosi' il C da' gli stessi numeri) */
-var OX=0,OZ=0,OY=0;
+var OX=0,OZ=0,OY=0,obT=0; /* obT: il tempo gia' passato in una partita ripresa */
 function osc(p){p-=Math.floor(p);return p<.5?16*p*(.5-p):-16*(p-.5)*(1-p);}
-function obAt(o){OX=o[0];OZ=o[1];OY=0;if(o[8]){var p=time/o[8]+o[9],q=osc(p+.25);OX+=o[5]*osc(p);OZ+=o[6]*q;OY=o[7]*q;}}
+function obAt(o){OX=o[0];OZ=o[1];OY=0;if(o[8]){var p=(time+obT)/o[8]+o[9],q=osc(p+.25);OX+=o[5]*osc(p);OZ+=o[6]*q;OY=o[7]*q;}}
 function obNow(o){obAt(o);return[OX,OZ,o[2],o[3]+OY,o[4]+OY,o[5],o[6],o[7],o[8],o[9]];}
 function wall2(b,R,f){
   var g=GEO,i,d,ex,ez,rho,o,cy,dx,dy,dz;
@@ -1420,7 +1421,7 @@ var picks=0;
 function twin(l){var n=[],i,t;for(i=0;i<bodies.length;i++){t=bodies[i].t;if(t<l)n[t]=(n[t]||0)+1;}for(t=0;t<l;t++)if(n[t]%2)return t;return -1;}
 function pick(){var h=hiTier(),l=Math.max(0,h-4);if(CH&&++picks%7===0){var w=twin(l);if(w>=0)return w;}return l+Math.floor((CK&&CK.mode!=="libero"?CK.rand():Math.random())*(h-l+1));}
 function fresh(){
-  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;picks=0;shakeAt=-9;shakeK=4;graceAt=0;
+  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;picks=0;shakeAt=-9;shakeK=4;graceAt=0;obT=0;
   if(ND){holdZ=GEO.v2?GEO.cz:GEO.dz/2;holdU=GEO.du/2;$("uAim").value=50;}
   cur=pick();next=pick();if(CH)clampHoldN();
   var seed=[[0,70],[0,190],[0,300]];
@@ -1430,7 +1431,7 @@ function fresh(){
   if(CK&&CK.game==="unione"&&CK.boost("scossa"))shakes++;
 }
 function serialize(){
-  return{v:SV,lv:level,fl:FLAT?1:0,score:score,cur:cur,next:next,shakes:shakes,maxTier:maxTier,over:over,seen:RAD.map(function(r,t){return seen[t]?1:0;}),tk:tickets.slice(0,12),tkc:tkCount,pk:picks,
+  return{v:SV,lv:level,fl:FLAT?1:0,score:score,cur:cur,next:next,shakes:shakes,maxTier:maxTier,over:over,seen:RAD.map(function(r,t){return seen[t]?1:0;}),tk:tickets.slice(0,12),tkc:tkCount,pk:picks,tm:CH?Math.round((time+obT)*100)/100:0,
     bodies:bodies.map(function(b){var q=[b.t,Math.round(b.x*10)/10,Math.round(b.y*10)/10,Math.round(b.a*100)/100];if(ND)q.push(Math.round(b.z*10)/10,Math.round(b.u*10)/10);return q;})};
 }
 function restore(s){
@@ -1438,7 +1439,7 @@ function restore(s){
   var lv=s.lv|0||1;if(lv>LV.length||(lv>unlocked&&!openAll))return false;
   if(hasFlat(lv))flat[lv]=s.fl?1:0;setLevel(lv);fresh();bodies=[];
   for(var i=0;i<s.bodies.length;i++){var q=s.bodies[i];if(!(q[0]>=0&&q[0]<TOP))continue;var b=mk(q[0],+q[1]||W/2,+q[2]||H/2);b.a=+q[3]||0;if(ND){b.z=+q[4]||0;b.u=+q[5]||0;}b.born=-5;bodies.push(b);}
-  score=+s.score||0;var mt=CH?TOP-1:8;cur=Math.min(mt,Math.max(0,s.cur|0));next=Math.min(mt,Math.max(0,s.next|0));picks=s.pk|0;shakes=Math.max(0,Math.min(99,s.shakes|0));maxTier=Math.min(TOP-1,Math.max(0,s.maxTier|0));
+  score=+s.score||0;var mt=CH?TOP-1:8;cur=Math.min(mt,Math.max(0,s.cur|0));next=Math.min(mt,Math.max(0,s.next|0));picks=s.pk|0;obT=Math.max(0,+s.tm||0);shakes=Math.max(0,Math.min(99,s.shakes|0));maxTier=Math.min(TOP-1,Math.max(0,s.maxTier|0));
   if(Array.isArray(s.seen))for(var k=0;k<=TOP;k++)seen[k]=!!s.seen[k];
   if(Array.isArray(s.tk))tickets=s.tk.filter(function(p){return p>0&&p<1;}).slice(0,12);tkCount=Math.max(0,Math.min(12,s.tkc|0));tkAt=.6;
   hint=false;return true;
@@ -1676,8 +1677,8 @@ function thumb(cv,n){
   var g=cv.getContext("2d"),k=cv.width/W,L=LV[n-1],i;g.setTransform(k,0,0,k,0,0);
   if(isFlat(n)){var pp=playPoly,og=GEO,q;if(n>=G2_FROM){GEO=geoOf2(flatOf(L,n));frame2(GEO);q=playPoly;}else q=[[0,-9]].concat(FL1[n],[[W,-9]]);
     g.fillStyle="#b9ad90";g.fillRect(0,0,W,H);g.fillStyle="#19200f";g.beginPath();for(i=0;i<q.length;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill();
-    if(n>=G2_FROM){playPoly=q;GEO.ob.forEach(function(o){drawObF(g,o);});}GEO=og;playPoly=pp;return;}
-  if(n>=G2_FROM){var o2=GEO,y2=yaw;yaw=.5;GEO=geoOf2(L);frame2(GEO);g.fillStyle=["#1d170d","#19200f","#101b1f","#160d24","#0b1b22","#220f19","#0c0f22","#210f08"][world(n)];g.fillRect(0,0,W,H);paint2(g,g,6,n);GEO.ob.forEach(function(o){drawOb(g,o,n);});GEO=o2;yaw=y2;return;}
+    if(n>=G2_FROM){playPoly=q;GEO.ob.forEach(function(o){drawObF(g,obNow(o));});}GEO=og;playPoly=pp;return;}
+  if(n>=G2_FROM){var o2=GEO,y2=yaw;yaw=.5;GEO=geoOf2(L);frame2(GEO);g.fillStyle=["#1d170d","#19200f","#101b1f","#160d24","#0b1b22","#220f19","#0c0f22","#210f08"][world(n)];g.fillRect(0,0,W,H);paint2(g,g,6,n);GEO.ob.forEach(function(o){drawOb(g,obNow(o),n);});GEO=o2;yaw=y2;return;}
   if(L.k){var old=GEO;GEO=geoOf(L);g.fillStyle="#19200f";g.fillRect(0,0,W,H);paintBox(g,false,7);paintBox(g,true,7);GEO=old;return;}
   var p=[[0,0]].concat(shapeOf(L),[[W,0]]);g.fillStyle="#b9ad90";g.fillRect(0,0,W,H);g.fillStyle="#19200f";
   g.beginPath();for(i=0;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();

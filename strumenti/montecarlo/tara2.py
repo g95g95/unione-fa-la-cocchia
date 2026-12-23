@@ -39,7 +39,7 @@ if __name__=='__main__':
             if P:
                 v=min(P,key=lambda p:abs(p[1]-T))
                 if abs(v[1]-T)<E:break
-                m,_=stima(P,T,pend(n),14. if n>100 else 7.);d=.045 if n>100 else .1;m=max(v[0]-d,min(v[0]+d,m))
+                m,_=stima(P,T,pend(n),14. if n>100 else 7.);d=(.045 if n>100 else .1)*(1 if abs(v[1]-T)<1.2 else 2);m=max(v[0]-d,min(v[0]+d,m))
             else:m=M0[n]
             y=misura(n,m,N,31*n+g+len(P));y=T-1.5 if y is None else y
             open('%s/%d.pt'%(D,n),'a').write('%.4f %.3f %d\n'%(m,y,N));print('.',n,'%.4f %.2f voluto %.2f'%(m,y,T),flush=True)
