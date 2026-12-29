@@ -22,6 +22,7 @@
       Cocchia.names("a"|"i") da' i nomi delle cocchie nella lingua giusta (15, piu' il formaggio al posto 15).
    7. audio: Cocchia.blip(freq,durata,tipo,volume,ritardo), Cocchia.buzz([ms...]); rispettano il muto comune.
    8. Cocchia.backUrl() e' l'indirizzo per tornare al viaggio (per il pulsante "‹" in alto).
+   9. finche' Cocchia.resting e' vero c'e' l'avviso "stai giocando troppo": il ciclo del gioco deve stare fermo.
    ================================================================== */
 (function(){
 "use strict";
@@ -532,6 +533,83 @@ function buzz(p){if(P.muted)return;try{if(navigator.vibrate)navigator.vibrate(p)
 function setMuted(m){P.muted=!!m;save();}
 window.addEventListener("pointerdown",function(){audioOn();},{once:true,capture:true});
 
+/* ---------- il doppio tocco su iPhone ----------
+   Safari prende due tocchi vicini per uno zoom o per una selezione, e il secondo si perde. Sulle aree di gioco si ferma
+   il gesto di Safari (i pointer event arrivano lo stesso); sul resto il secondo tocco diventa un clic normale. */
+var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function doubleTap(){
+  var x0=0,y0=0,one=false,last=0,lx=0,ly=0;
+  function gameArea(n){
+    if(!n||n.tagName!=="CANVAS"||n.closest("button,a,.ovl,.ov,.ck-ovl"))return false;
+    for(;n&&n!==document.body;n=n.parentElement)if(getComputedStyle(n).touchAction==="none")return true;
+    return false;
+  }
+  document.addEventListener("touchstart",function(e){
+    var t=e.changedTouches[0];one=e.touches.length===1;x0=t.clientX;y0=t.clientY;
+    if(e.cancelable&&gameArea(e.target))e.preventDefault();
+  },{passive:false});
+  document.addEventListener("touchend",function(e){
+    var t=e.changedTouches[0],x=t.clientX,y=t.clientY,now=Date.now(),n=e.target;
+    if(!one||e.touches.length||Math.hypot(x-x0,y-y0)>12){last=0;return;}
+    var second=now-last<400&&Math.hypot(x-lx,y-ly)<40;last=now;lx=x;ly=y;
+    if(!second||!e.cancelable||e.defaultPrevented||!n.closest||n.closest("input,select,textarea"))return;
+    e.preventDefault();
+    if(!n.closest(":disabled"))n.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:x,clientY:y}));
+  },{passive:false});
+}
+if(IOS)doubleTap();
+
+/* ---------- l'avviso di chi gioca da troppo ----------
+   Dopo 15 e dopo 30 minuti di fila, contati anche passando da un gioco all'altro. Cinque minuti senza toccare niente
+   (o con il gioco chiuso) valgono come pausa e il conto riparte. Finche' C.resting e' vero i giochi stanno fermi. */
+var REST_AT=[15,30],REST_GAP=3e5,RKEY="cocchia-pausa";
+var REST_T={
+ it:{t:"Stai giocando troppo!",p:"Giochi da {0} minuti di fila. Fai una pausa?",ok:"OK",no:"Annulla",pt:"In pausa",pp:"La partita ti aspetta qui, ferma.",go:"Riprendi"},
+ en:{t:"You're playing too much!",p:"You've been playing for {0} minutes straight. Take a break?",ok:"OK",no:"Cancel",pt:"Paused",pp:"Your game is waiting right here.",go:"Resume"},
+ fr:{t:"Tu joues trop !",p:"Tu joues depuis {0} minutes d'affilée. Une pause ?",ok:"OK",no:"Annuler",pt:"En pause",pp:"Ta partie t'attend ici.",go:"Reprendre"},
+ de:{t:"Du spielst zu viel!",p:"Du spielst seit {0} Minuten am Stück. Machst du eine Pause?",ok:"OK",no:"Abbrechen",pt:"Pause",pp:"Dein Spiel wartet hier auf dich.",go:"Weiter"},
+ es:{t:"¡Estás jugando demasiado!",p:"Llevas {0} minutos seguidos jugando. ¿Haces una pausa?",ok:"OK",no:"Cancelar",pt:"En pausa",pp:"Tu partida te espera aquí.",go:"Seguir"},
+ ru:{t:"Ты слишком много играешь!",p:"Ты играешь уже {0} минут подряд. Сделаешь перерыв?",ok:"ОК",no:"Отмена",pt:"Пауза",pp:"Игра ждёт тебя здесь.",go:"Продолжить"}
+};
+/* play: millisecondi di gioco; seen: l'ultimo tocco; said: quanti avvisi ha gia' dato */
+var rest={play:0,seen:0,said:0};
+try{var rs0=JSON.parse(sessionStorage.getItem(RKEY)||"null");if(rs0)rest={play:+rs0.play||0,seen:+rs0.seen||0,said:rs0.said|0};}catch(e){}
+function restSave(){try{sessionStorage.setItem(RKEY,JSON.stringify(rest));}catch(e){}}
+function restCard(min){
+  var t=REST_T[lang]||REST_T.en,ov=el("div","ck-ovl ck-rest on"),card=el("div","ck-card"),before=document.activeElement,at=Date.now();
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.appendChild(card);
+  function fill(title,text,btns){
+    card.textContent="";var cv=document.createElement("canvas");cv.width=cv.height=144;A.paintInto(cv,6);card.appendChild(cv);
+    var h=el("h2","ck-title",title);h.id="ckRestT";ov.setAttribute("aria-labelledby",h.id);card.appendChild(h);card.appendChild(el("p","ck-say",text));
+    var row=el("div","ck-row");card.appendChild(row);
+    btns.forEach(function(b,i){var bt=el("button","ck-btn"+(i===btns.length-1?" primary":""),b[0]);bt.type="button";
+      bt.onclick=function(){if(Date.now()-at>500)b[1]();};row.appendChild(bt);}); /* chi stava toccando a raffica non lo chiude per sbaglio */
+    try{row.lastChild.focus({preventScroll:true});}catch(e){}
+  }
+  function close(){window.removeEventListener("keydown",keys,true);ov.remove();C.resting=false;try{if(before&&before!==document.body)before.focus({preventScroll:true});}catch(e){}}
+  /* i tasti non devono arrivare al gioco sotto */
+  function keys(e){e.stopPropagation();if(e.key==="Escape"){e.preventDefault();if(Date.now()-at>500)close();}
+    else if(e.key==="Tab"){var bs=card.querySelectorAll("button"),i=[].indexOf.call(bs,document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus();}}
+  C.resting=true;window.addEventListener("keydown",keys,true);document.body.appendChild(ov);
+  fill(t.t,t.p.replace("{0}",min),[[t.no,close],[t.ok,function(){at=0;fill(t.pt,t.pp,[[t.go,close]]);}]]);
+}
+(function(){
+  var prev=Date.now(),down=false,wait=0;
+  function touch(){var n=Date.now();if(n-rest.seen>REST_GAP){rest.play=0;rest.said=0;}rest.seen=n;}
+  ["pointerdown","pointermove","keydown"].forEach(function(ev){window.addEventListener(ev,touch,true);});
+  window.addEventListener("pointerdown",function(){down=true;},true);
+  ["pointerup","pointercancel"].forEach(function(ev){window.addEventListener(ev,function(){down=false;},true);});
+  window.addEventListener("pagehide",restSave);
+  setInterval(function(){
+    var n=Date.now(),d=Math.min(n-prev,2000);prev=n;
+    if(document.hidden||C.resting||n-rest.seen>REST_GAP)return;
+    rest.play+=d;restSave();
+    if(rest.said>=REST_AT.length||rest.play<REST_AT[rest.said]*6e4){wait=0;return;}
+    if(down&&++wait<30)return; /* non a meta' di un tiro, ma nemmeno mai per chi tiene sempre il dito giu' */
+    wait=0;restCard(REST_AT[rest.said++]);restSave();
+  },1000);
+})();
+
 /* ---------- negozio: comprare, scegliere, potenziamenti ---------- */
 function buy(id){var it=item(id)||boostDef(id);if(!it)return false;if(P.gusci<it.price)return false;
   P.gusci-=it.price;P.spent+=it.price;
@@ -580,6 +658,7 @@ var C=window.Cocchia={
   equip:equip,equipSet:equipSet,owns:owns,buy:buy,boost:boost,
   load:gload,save:gsave,saveProfile:save,exportData:exportData,importData:importData,
   blip:blip,buzz:buzz,setMuted:setMuted,audioOn:audioOn,
+  resting:false,
   banner:banner,backUrl:backUrl,toast:toast,track:track,text:S,donate:DONATE,payLinks:payLinks
 };
 })();

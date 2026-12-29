@@ -690,7 +690,7 @@ function mySweep(){var p=G&&G.proj;return state==="roll"&&p&&p.t==="P"&&!auto&&p
 function frame(now){
   var dt=Math.min(.05,(now-(last||now))/1000);last=now;tNow+=dt;
   var sp=auto?autoSpeed:(hold&&!mySweep()&&(state==="roll"||state==="cpuaim"||state==="wait"||state==="count")?3:1);
-  if(!(ov.classList.contains("on")&&state!=="intro"))update(dt*sp,dt);updCam(dt*Math.max(1,Math.min(sp,4)));render();requestAnimationFrame(frame);
+  if(!C.resting&&!(ov.classList.contains("on")&&state!=="intro"))update(dt*sp,dt);updCam(dt*Math.max(1,Math.min(sp,4)));render();requestAnimationFrame(frame);
 }
 function update(dt,rdt){
   if(!G)return;

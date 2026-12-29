@@ -806,7 +806,7 @@ soundBtn();
 var last=0,manual=false;
 function frame(ts){
   var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
-  if(!manual){lastDt=state==="pause"||state==="menu"||state==="done"?0:dt;update(dt);}
+  if(!manual&&!C.resting){lastDt=state==="pause"||state==="menu"||state==="done"?0:dt;update(dt);}
   render();hudUpdate();
   requestAnimationFrame(frame);
 }

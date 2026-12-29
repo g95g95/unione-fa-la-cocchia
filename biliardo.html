@@ -838,7 +838,7 @@ $("shotsLab").textContent=tx("shots");
 /* ---------- il ciclo ---------- */
 var last=performance.now();
 function frame(now){
-  var dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  var dt=Math.min(.05,(now-last)/1000);last=now;if(C.resting)dt=0;clock+=dt;
   if(G){
     if(G.state==="roll"){acc+=dt;var n=0;while(acc>=PH.DT&&n<40){PH.step(world,PH.DT);handleEvents();acc-=PH.DT;n++;}
       if(!PH.moving(world)||world.time>20){world.balls.forEach(function(b){b.vx=b.vy=0;});if(!sinks.length||world.time>20)endShot();}}

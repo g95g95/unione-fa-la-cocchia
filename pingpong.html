@@ -685,7 +685,7 @@ var last=0,acc=0,STEP=1/240;
 function frame(ts){
   requestAnimationFrame(frame);
   var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
-  if(!paused&&G.phase!=="idle"&&!PP.manual){acc+=dt;var n=0;while(acc>=STEP&&n<60){step(STEP);acc-=STEP;n++;}}else acc=0;
+  if(!paused&&!C.resting&&G.phase!=="idle"&&!PP.manual){acc+=dt;var n=0;while(acc>=STEP&&n<60){step(STEP);acc-=STEP;n++;}}else acc=0;
   var b=ball;b.pop=Math.max(0,b.pop-dt*4);b.squash=Math.max(0,b.squash-dt*7);G.shake=Math.max(0,G.shake-dt*30);G.flash=Math.max(0,G.flash-dt*1.2);
   if(cpu.moodK>0)cpu.moodK=Math.max(0,cpu.moodK-dt*1.4);
   if(!PP.norender)draw(paused?0:dt);

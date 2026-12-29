@@ -1421,7 +1421,7 @@ var picks=0;
 function twin(l){var n=[],i,t;for(i=0;i<bodies.length;i++){t=bodies[i].t;if(t<l)n[t]=(n[t]||0)+1;}for(t=0;t<l;t++)if(n[t]%2)return t;return -1;}
 function pick(){var h=hiTier(),l=Math.max(0,h-4);if(CH&&++picks%7===0){var w=twin(l);if(w>=0)return w;}return l+Math.floor((CK&&CK.mode!=="libero"?CK.rand():Math.random())*(h-l+1));}
 function fresh(){
-  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;picks=0;shakeAt=-9;shakeK=4;graceAt=0;obT=0;
+  bodies=[];parts=[];pops=[];rings=[];score=0;time=0;over=false;dropQ=null;overT=0;winAt=0;shakes=2;maxTier=0;combo=0;seen=[];tickets=[];tkCount=0;tkOpen=null;lastMerge=-9;canDrop=true;holdX=W/2;dropsN=0;picks=0;shakeAt=-9;shakeK=4;graceAt=0;obT=0;
   if(ND){holdZ=GEO.v2?GEO.cz:GEO.dz/2;holdU=GEO.du/2;$("uAim").value=50;}
   cur=pick();next=pick();if(CH)clampHoldN();
   var seed=[[0,70],[0,190],[0,300]];
@@ -1609,14 +1609,17 @@ function setX(e){
   var q=g.du?1/(1+g.ku*holdU/g.du):1,s=g.F/(g.F+g.dz/2+(holdZ-g.dz/2)*q);
   holdX=W/2+(((fx*W-g.ox)/g.kk-g.vx)/s+g.vx-W/2)/q;clampHold();
 }
+/* un tocco arrivato mentre la cocchia dopo non e' ancora pronta non si perde: cade appena puo', dove si e' toccato */
+var dropQ=null;
 function drop(){
+  dropQ=null;
   if(over||paused||!canDrop)return;audioOn();
   var b=mk(cur,holdX,HOLD_Y);b.vy=60;b.w=(Math.random()-.5)*2;if(ND){b.z=holdZ;b.u=holdU;dropsN++;}bodies.push(b);
   canDrop=false;dropAt=time;hint=false;blip(190,.07,"triangle",.14);buzz(6);save();
 }
-stage.addEventListener("pointerdown",function(e){if(over||paused||e.target.closest(".ovl,#rot"))return;audioOn();aiming=true;setX(e);try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+stage.addEventListener("pointerdown",function(e){if(over||paused||e.target.closest(".ovl,#rot"))return;audioOn();aiming=true;dropQ=null;setX(e);try{stage.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
 stage.addEventListener("pointermove",function(e){if(over)return;if(aiming||e.pointerType==="mouse")setX(e);});
-stage.addEventListener("pointerup",function(e){if(!aiming)return;aiming=false;setX(e);drop();});
+stage.addEventListener("pointerup",function(e){if(!aiming)return;aiming=false;setX(e);if(canDrop||over||paused||winAt)drop();else dropQ=[holdX,holdZ,holdU];});
 stage.addEventListener("pointercancel",function(){aiming=false;});
 stage.addEventListener("contextmenu",function(e){e.preventDefault();});
 window.addEventListener("keydown",function(e){
@@ -2186,8 +2189,9 @@ function fx(dt){
 var last=0,acc=0,saveT=0;
 function frame(ts){
   var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(!over&&!paused&&!document.hidden){acc+=dt;while(acc>=STEP){if(ND)stepN(STEP);else step(STEP);acc-=STEP;if(over)break;}if(!ND)rescue();
-    if(!canDrop&&!winAt&&time-dropAt>.5){cur=next;next=pick();canDrop=true;clampHold();paintNext();}
+  if(!over&&!paused&&!document.hidden&&!(CK&&CK.resting)){acc+=dt;while(acc>=STEP){if(ND)stepN(STEP);else step(STEP);acc-=STEP;if(over)break;}if(!ND)rescue();
+    if(!canDrop&&!winAt&&time-dropAt>.5){cur=next;next=pick();canDrop=true;clampHold();paintNext();
+      if(dropQ){holdX=dropQ[0];holdZ=dropQ[1];holdU=dropQ[2];clampHold();drop();}}
     if(tickets.length&&!winAt&&!over&&time>tkAt)openTicket();
     saveT+=dt;if(saveT>4){saveT=0;save();}}
   fx(dt);draw(dt);requestAnimationFrame(frame);

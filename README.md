@@ -55,6 +55,10 @@ L'indirizzo del sito apre come sempre L'unione fa la cocchia; sotto l'intestazio
 - Nel **negozio** si comprano i panni del biliardo, i tavoli del ping pong, i campi delle bocce, le scie della corsa e le cornici del ritratto, più cinque **potenziamenti** da una partita: scossa in più (cocchiodromo), mira lunga (biliardo), racchetta larga (ping pong), metro (bocce), scudo (corsa). Un potenziamento si usa da solo all'inizio della partita dopo, se è spuntato "Usalo nella prossima partita".
 - Chi aveva già vinto livelli del cocchiodromo o di Ascoli, entrando la prima volta nel viaggio, riceve 25 gusci per livello vinto e 30 per livello di Ascoli.
 
+## L'avviso di chi gioca troppo
+
+Dopo 15 e dopo 30 minuti di gioco di fila compare «Stai giocando troppo!», in tutte le pagine della suite: il conto continua passando da un gioco all'altro, e riparte da zero dopo cinque minuti senza toccare niente. OK mette in pausa finché non si preme Riprendi, Annulla fa continuare subito. Sotto l'avviso il gioco sta fermo. I minuti sono in `suite/core.js`, in `REST_AT`.
+
 ## La sfida del giorno
 
 Una sfida nuova ogni giorno, uguale per tutti: il gioco cambia da un giorno all'altro e la difficoltà sale dal lunedì alla domenica. Basta una stella per farla. Farla più giorni di fila allunga la **serie**, che alza il premio (fino a 50 gusci in più); saltare un giorno la fa ripartire. Nei giochi, le cose casuali della preparazione (disposizione, percorso, campo, avversario) vengono da un seme fisso, così la sfida e le tappe sono uguali per tutti e uguali a ogni tentativo.
